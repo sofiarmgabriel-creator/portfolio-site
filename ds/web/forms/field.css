@@ -1,0 +1,64 @@
+/* Form field. Spec: components/form-field/README.md. Needs build/web/tokens.css (+ icons.css, icon.css for the error icon).
+   Add field.js for error timing, the counter and the submit check.
+
+   <div class="ds-field" data-validate>                                   data-validate: field.js checks it
+     <label class="ds-field__label" for="email">Email <span class="ds-field__optional">(optional)</span></label>
+     <div class="ds-input"><input class="ds-input__field" id="email" type="email" aria-describedby="email-hint"></div>
+     <div class="ds-field__footer">
+       <p class="ds-field__hint" id="email-hint">We'll send receipts here.</p>
+       <span class="ds-field__counter" aria-hidden="true"></span>         optional, needs maxlength on the control
+     </div>
+   </div>
+   Groups: <fieldset class="ds-field"><legend class="ds-field__label">…</legend> checkboxes… <div class="ds-field__footer">…</div></fieldset>
+   field.js adds the error message: <p class="ds-field__error" id="email-error"><span class="ds-icon" data-icon="warning-circle"></span>…</p> */
+
+.ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ds-field__label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-inline-xs);
+  padding: 0;
+  font: var(--type-label);
+  letter-spacing: var(--type-label-letter-spacing);
+  color: var(--color-text-primary);
+}
+legend.ds-field__label { margin-block-end: var(--space-stack-xs); }
+.ds-field__optional { font: var(--type-body-sm); color: var(--color-text-secondary); }
+
+.ds-field__footer { display: flex; align-items: flex-start; gap: var(--space-inline-md); }
+.ds-field__footer:empty { display: none; }
+.ds-field__hint, .ds-field__error { margin: 0; font: var(--type-body-sm); letter-spacing: var(--type-body-sm-letter-spacing); }
+.ds-field__hint { color: var(--color-text-secondary); }
+.ds-field__error { display: flex; align-items: flex-start; gap: var(--space-inline-xs); color: var(--color-text-error); animation: ds-field-in var(--duration-150) var(--easing-enter); }
+.ds-field__error > .ds-icon { --_size: var(--size-icon-sm); margin-block-start: calc((1lh - var(--_size)) / 2); }
+.ds-field__error[hidden] { display: none; }
+/* While an error shows, it takes the hint's place */
+.ds-field:has(.ds-field__error:not([hidden])) .ds-field__hint { display: none; }
+
+.ds-field__counter { margin-inline-start: auto; font: var(--type-caption); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-field__counter[data-over] { color: var(--color-text-error); }
+
+@keyframes ds-field-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .ds-field__error { animation: none; } }
+
+/* Form layout: how far apart fields sit. Spec: docs/styles/spacing.md (Spacing rules)
+   <form class="ds-form">                                         between sections: 32px
+     <section class="ds-form__section" aria-labelledby="s1">       related fields: 16px apart
+       <h2 class="ds-form__title" id="s1">Payment</h2>              optional
+       <div class="ds-form__row">…two fields side by side…</div>    16px gutter; stacks on phones
+       <div class="ds-field">…</div>
+     </section>
+     <div class="ds-actions">…</div>                                32px above the buttons
+   </form> */
+.ds-form { display: flex; flex-direction: column; gap: var(--space-stack-lg); }
+.ds-form__section { display: flex; flex-direction: column; gap: var(--space-stack-md); min-width: 0; margin: 0; padding: 0; border: 0; }
+.ds-form__title { margin: 0; font: var(--type-heading-sm); letter-spacing: var(--type-heading-sm-letter-spacing); color: var(--color-text-primary); }
+.ds-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-stack-md); align-items: start; }

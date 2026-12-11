@@ -1,0 +1,27 @@
+/* Utilities every component can use. Spec: components/utilities/README.md. Needs build/web/tokens.css. */
+
+/* Text only screen readers hear, e.g. "(opens in a new tab)" */
+/* hidden always wins over a component's own display (an Alert, Steps…) */
+[hidden] { display: none !important; }
+
+.ds-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The system focus ring for custom interactive elements: 3px, 2px away, keyboard only */
+.ds-focus-ring {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  transition: outline-offset var(--duration-150) var(--easing-enter), outline-color var(--duration-150) var(--easing-standard);
+}
+.ds-focus-ring:focus-visible { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+@media (forced-colors: active) { .ds-focus-ring:focus-visible { outline-color: Highlight; } }
+
+/* Headings and regions that get focus from script (tabindex="-1", e.g. the new step's title) so screen readers
+   announce them: no focus ring, since people can't Tab to them and the ring would look like a bug */
+[tabindex="-1"]:focus { outline: none; }

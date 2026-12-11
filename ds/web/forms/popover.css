@@ -1,0 +1,137 @@
+/* Dropdown panel, Select and Menu. Specs: components/select/README.md, components/menu/README.md
+   Needs build/web/tokens.css, icons.css, ../icon/icon.css, input.css (Select's field) and popover.js.
+
+   Select (inside a Form field):
+     <label class="ds-field__label" id="cur-label">Currency</label>
+     <button class="ds-input ds-select" type="button" id="cur" aria-labelledby="cur-label" aria-controls="cur-list">
+       <span class="ds-select__value">Choose a currency</span><span class="ds-icon ds-select__caret" data-icon="caret-down" aria-hidden="true"></span>
+     </button>
+     <ul class="ds-popover" id="cur-list" role="listbox" aria-labelledby="cur-label" hidden>
+       <li class="ds-option" role="option" data-value="eur"><span class="ds-option__label">Euro</span><span class="ds-option__hint">EUR</span></li>
+     </ul>
+     <input type="hidden" name="currency">   (optional, filled by popover.js for forms)
+
+   Menu:
+     <button class="ds-button" data-variant="secondary" aria-haspopup="menu" aria-controls="m1">…</button>
+     <div class="ds-popover" id="m1" role="menu" hidden>
+       <button class="ds-option" role="menuitem" type="button"><span class="ds-icon" data-icon="pencil-simple" aria-hidden="true"></span><span class="ds-option__label">Edit</span></button>
+       <div class="ds-popover__divider" role="separator"></div>
+       <button class="ds-option" role="menuitem" type="button" data-tone="danger">…Delete…</button>
+     </div>
+   Alignment: the panel lines up with the trigger's left edge, or its right edge if it doesn't fit there.
+   data-align="end" on the panel: prefer the right edge (for ⋯ buttons at the end of a row or card).
+   Choices in a menu: role="menuitemradio" aria-checked="true|false" (a ✓ shows on the current one). */
+
+/* ---------- Select field: an Input that opens a panel ---------- */
+/* It's a button underneath: remove the browser's own button look, so it matches Input exactly */
+.ds-select { -webkit-appearance: none; appearance: none; width: 100%; margin: 0; border: 0; text-align: start; cursor: pointer; font: inherit; }
+.ds-select__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--_font); color: var(--color-text-primary); }
+.ds-select__value[data-placeholder] { color: var(--color-text-secondary); }
+.ds-select__caret { --_size: var(--size-icon-md); color: var(--color-text-secondary); transition: transform var(--duration-250) var(--easing-liquid); }
+.ds-select[aria-expanded="true"] .ds-select__caret { transform: rotate(180deg); }
+.ds-select:focus-visible { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+.ds-select:focus:not(:focus-visible) { outline-color: transparent; }
+.ds-select[aria-expanded="true"] { outline-color: transparent; --_outline: var(--color-border-focus); }
+.ds-select[aria-invalid="true"] { --_outline: var(--color-border-error); }
+.ds-select:disabled { --_outline: var(--color-border-subtle); background: var(--color-background-subtle); cursor: not-allowed; }
+.ds-select:disabled .ds-select__value, .ds-select:disabled .ds-select__caret { color: var(--color-text-disabled); }
+
+/* ---------- The panel ---------- */
+.ds-popover {
+  position: fixed;
+  inset: auto; /* undo the browser's popover centering; popover.js places it */
+  width: auto;
+  height: auto;
+  z-index: var(--z-index-dropdown);
+  min-width: 200px;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-inline-xs);
+  list-style: none;
+  background: var(--surface-raised-bg);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  backdrop-filter: var(--surface-backdrop);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: min(var(--radius-card), 20px);
+  box-shadow: var(--surface-raised-shadow);
+  color: var(--color-text-primary);
+  transform-origin: top center;
+}
+.ds-popover[data-side="top"] { transform-origin: bottom center; }
+/* It grows from the corner it's attached to */
+.ds-popover[data-edge="start"] { transform-origin: top left; }
+.ds-popover[data-edge="end"] { transform-origin: top right; }
+.ds-popover[data-side="top"][data-edge="start"] { transform-origin: bottom left; }
+.ds-popover[data-side="top"][data-edge="end"] { transform-origin: bottom right; }
+.ds-popover[hidden] { display: none; }
+/* Liquid open: it drips down from its trigger */
+.ds-popover[data-open] { animation: ds-popover-in var(--duration-200) var(--easing-liquid); }
+@keyframes ds-popover-in { from { opacity: 0; transform: scale(0.98, 0.88); } }
+.ds-popover__title { display: none; }
+
+/* ---------- Options and menu items ---------- */
+.ds-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  width: 100%;
+  min-height: var(--size-control-desktop-md);
+  margin: 0;
+  padding: var(--space-inline-sm) var(--space-inline-md);
+  border: 0;
+  border-radius: max(calc(min(var(--radius-card), 20px) - var(--space-inline-xs)), 4px);
+  background: transparent;
+  color: inherit;
+  font: var(--type-body-md);
+  letter-spacing: var(--type-body-md-letter-spacing);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.ds-option > .ds-icon { --_size: var(--size-icon-md); color: var(--color-text-secondary); }
+.ds-option__label { flex: 1; min-width: 0; }
+.ds-option__hint { font: var(--type-body-sm); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.ds-option__check { visibility: hidden; color: var(--color-text-primary) !important; }
+/* Hover and the keyboard's current item */
+.ds-option:hover, .ds-option[data-active], .ds-option:focus-visible { background: var(--color-background-hover); }
+.ds-option:active { background: var(--color-background-pressed); }
+/* Chosen (Select) or checked (menu choice): semibold with a ✓ */
+.ds-option[aria-selected="true"], .ds-option[aria-checked="true"] { font-weight: var(--font-weight-semibold); }
+.ds-option:is([aria-selected="true"], [aria-checked="true"]) .ds-option__check { visibility: visible; }
+/* Destructive */
+.ds-option:is([data-tone="error"], [data-tone="danger"]), .ds-option:is([data-tone="error"], [data-tone="danger"]) > .ds-icon { color: var(--color-text-error); }
+/* Disabled */
+.ds-option:is([aria-disabled="true"], :disabled) { color: var(--color-text-disabled); cursor: not-allowed; background: transparent; }
+.ds-option:is([aria-disabled="true"], :disabled) > .ds-icon { color: var(--color-text-disabled); }
+
+.ds-popover__divider { height: 1px; margin: var(--space-inline-xs) calc(var(--space-inline-xs) * -1); background: var(--color-border-subtle); }
+.ds-popover__label { padding: var(--space-inline-sm) var(--space-inline-md) var(--space-inline-xs); font: var(--type-caption); color: var(--color-text-secondary); }
+
+/* ---------- Phones: the panel becomes a bottom sheet ---------- */
+.ds-scrim { position: fixed; inset: 0; z-index: calc(var(--z-index-dropdown) - 1); background: var(--color-background-inverse); opacity: 0.32; animation: ds-scrim-in var(--duration-200) var(--easing-standard); }
+.ds-scrim[hidden] { display: none; }
+@keyframes ds-scrim-in { from { opacity: 0; } }
+.ds-popover[data-sheet] {
+  inset: auto 0 0 0 !important;
+  width: auto !important;
+  max-height: 70vh;
+  padding: var(--space-inline-sm) var(--space-inline-sm) calc(var(--space-inline-md) + env(safe-area-inset-bottom));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-4);
+  transform-origin: bottom center;
+}
+.ds-popover[data-sheet][data-open] { animation: ds-sheet-in var(--duration-300) var(--easing-liquid); }
+@keyframes ds-sheet-in { from { transform: translateY(100%); } }
+.ds-popover[data-sheet] .ds-popover__title { display: block; padding: var(--space-inline-sm) var(--space-inline-md) var(--space-inline-sm); font: var(--type-label); color: var(--color-text-secondary); }
+.ds-popover[data-sheet] .ds-option { min-height: var(--size-touch-target); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-popover[data-open], .ds-popover[data-sheet][data-open] { animation: ds-scrim-in var(--duration-150) var(--easing-standard); }
+  .ds-select__caret { transition: none; }
+}
+@media (forced-colors: active) {
+  .ds-popover { border: 1px solid CanvasText; }
+  .ds-option[data-active], .ds-option:focus-visible { outline: 2px solid Highlight; }
+}

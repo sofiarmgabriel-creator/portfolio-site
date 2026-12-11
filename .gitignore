@@ -1,0 +1,18 @@
+# Files listed here stay on this Mac and are never uploaded to GitHub,
+# so they never appear on the public site or in the public repository.
+
+# Mac system files
+.DS_Store
+
+# Old saved versions of pages, styles and scripts
+*backup*
+
+# Drafts and test pages that are not part of the site
+_font-options.html
+index.broken-cursor.html
+
+# Screenshots not used on any page
+img/New/
+
+# Design-system preview pages (internal; they point at files that are not in this folder)
+ds/web/**/preview.html

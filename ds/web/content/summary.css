@@ -1,0 +1,46 @@
+/* Summary list (label → value pairs: a review step, a transaction's details). Spec: components/summary-list/README.md
+   Needs build/web/tokens.css.
+
+   <dl class="ds-summary" data-dividers>
+     <div class="ds-summary__row"><dt>To</dt><dd>Ana Silva</dd></div>
+     <div class="ds-summary__row"><dt>Fee</dt><dd>Free <a class="ds-link ds-summary__action" href="#">Change<span class="ds-visually-hidden"> fee</span></a></dd></div>
+     <div class="ds-summary__row" data-total><dt>Total</dt><dd>€42.50</dd></div>      optional total, bigger
+   </dl>
+   data-layout="stacked": label above value (long values, narrow columns) · data-dividers: a line between rows */
+
+.ds-summary { display: flex; flex-direction: column; margin: 0; font: var(--type-body-md); color: var(--color-text-primary); }
+.ds-summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-inline-md);
+  padding-block: var(--space-inline-sm);
+}
+.ds-summary[data-dividers] > .ds-summary__row:not(:last-child) { box-shadow: inset 0 calc(var(--border-width-1) * -1) 0 var(--color-border-subtle); }
+.ds-summary dt { flex: none; max-width: 45%; font: var(--type-body-sm); color: var(--color-text-secondary); }
+.ds-summary dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px var(--space-inline-sm);
+  font: var(--type-label);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ds-summary__action { font: var(--type-body-sm); }
+
+/* Total: the sum that matters, bigger and set apart */
+.ds-summary__row[data-total] { align-items: center; padding-top: var(--space-inline-md); }
+.ds-summary__row[data-total] dt { font: var(--type-label); color: var(--color-text-primary); }
+.ds-summary__row[data-total] dd { font: var(--type-heading-sm); letter-spacing: var(--type-heading-sm-letter-spacing); }
+.ds-summary[data-dividers] > .ds-summary__row[data-total] { box-shadow: inset 0 var(--border-width-1) 0 var(--color-border-default); }
+
+/* Stacked: label on top */
+.ds-summary[data-layout="stacked"] > .ds-summary__row { flex-direction: column; align-items: stretch; gap: 2px; }
+.ds-summary[data-layout="stacked"] dt { max-width: none; }
+.ds-summary[data-layout="stacked"] dd { justify-content: flex-start; text-align: start; font: var(--type-body-md); }

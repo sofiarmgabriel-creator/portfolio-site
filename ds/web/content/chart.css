@@ -1,0 +1,201 @@
+/* Bar chart. Spec: components/chart/README.md. Needs build/web/tokens.css, button.css (the Table toggle) and chart.js:
+
+   <figure class="ds-chart" id="spend" aria-labelledby="spend-title">
+     <figcaption class="ds-chart__header">
+       <div class="ds-chart__titles">
+         <h3 class="ds-chart__title" id="spend-title">Spending by month</h3>
+         <p class="ds-chart__subtitle">Last 6 months</p>                                   optional
+       </div>
+     </figcaption>
+   </figure>
+   import { renderBarChart } from './chart.js';
+   renderBarChart(document.getElementById('spend'), {
+     categories: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+     series: [{ name: 'Spending', values: [1480, 1720, 1390, 1810, 1650, 1930] }],   one series → tinted bars, no legend
+     highlight: 5,                       optional: the bar that matters (current month) → full color + its value in a pill
+     orientation: 'vertical',            or 'horizontal' (long category names, rankings)
+     stack: false,                       several series: side by side (grouped) or stacked
+     format: (v) => '€' + v,             optional; defaults to the page's number format
+   });
+   Several series take --color-chart-series-1…6 in order (theme first, then helper hues); past the theme's
+   --chart-series-max the rest fold into "Other". A Table button shows the same numbers as a table. */
+
+.ds-chart {
+  --_h: var(--chart-height, 200px);
+  --_bw: 24px;                         /* bars are never thicker than 24px; the rest of the slot is air */
+  --_gap: 2px;                         /* the surface gap between touching bars and stacked segments */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+  min-width: 0;
+  margin: 0;
+}
+.ds-chart__header { display: flex; align-items: flex-start; gap: var(--space-inline-md); }
+.ds-chart__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ds-chart__title { margin: 0; font: var(--type-label); letter-spacing: var(--type-label-letter-spacing, 0); color: var(--color-text-primary); }
+.ds-chart__subtitle { margin: 0; font: var(--type-body-sm); color: var(--color-text-secondary); }
+.ds-chart__toggle { flex: none; margin-block: calc(var(--space-inline-xs) * -1); margin-inline-end: calc(var(--space-inline-md) * -1); }
+
+/* ---- Frame: y-axis labels | plot, then the x-axis labels under the plot ---- */
+.ds-chart__frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: var(--_h) auto;
+  column-gap: var(--space-inline-sm);
+  row-gap: var(--space-inline-sm);
+  padding-top: var(--space-stack-lg);   /* room for the value pill above the tallest bar */
+}
+.ds-chart__y { grid-column: 1; grid-row: 1; position: relative; min-width: 2ch; }
+.ds-chart__y > span {
+  position: absolute; right: 0; bottom: var(--p); translate: 0 50%;
+  font: var(--type-caption); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ds-chart__plot { grid-column: 2; grid-row: 1; position: relative; display: flex; margin: 0; padding: 0; list-style: none; }
+/* Gridlines: hairline, solid, one step off the surface. The baseline is a step stronger. */
+.ds-chart__line { position: absolute; left: 0; right: 0; bottom: var(--p); height: var(--border-width-1); background: var(--color-chart-grid); pointer-events: none; }
+.ds-chart__line[data-base] { background: var(--color-border-default); }
+.ds-chart__x { grid-column: 2; grid-row: 2; display: flex; }
+.ds-chart__x > span { flex: 1; min-width: 0; text-align: center; font: var(--type-caption); color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-chart__x > span[data-highlight] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+
+/* ---- One column per category: the hit target is the whole slot, not just the painted bar ---- */
+.ds-chart__col {
+  position: relative; flex: 1; min-width: 0; height: 100%;
+  display: flex; justify-content: center; align-items: flex-end;
+  outline: none; cursor: default;
+}
+.ds-chart__marks { display: flex; justify-content: center; align-items: flex-end; gap: var(--_gap); width: 100%; height: 100%; padding-inline: 12%; }
+/* Grouped: the bars share the slot (each at most 24px), with the 2px surface gap between them */
+.ds-chart__marks > .ds-chart__bar { flex: 0 1 var(--_bw); min-width: 2px; }
+.ds-chart__bar {
+  display: block; flex: none;
+  width: var(--_bw);
+  height: var(--v);
+  border-radius: var(--radius-chart-end, 4px) var(--radius-chart-end, 4px) 0 0;   /* rounded data end, square at the baseline */
+  background: var(--c, var(--color-chart-bar));
+  transition: height var(--duration-500) var(--easing-liquid), opacity var(--duration-150) var(--easing-standard);
+}
+.ds-chart__bar[data-highlight] { background: var(--color-chart-bar-highlight); }
+/* Stacked: segments sit on each other with the surface gap; only the top segment gets the rounded end */
+.ds-chart[data-stack] .ds-chart__marks { flex-direction: column-reverse; justify-content: flex-start; align-items: center; gap: 0; }
+.ds-chart[data-stack] .ds-chart__marks > .ds-chart__bar { flex: none; width: var(--_bw); max-width: 100%; border-radius: 0; }
+.ds-chart[data-stack] .ds-chart__bar + .ds-chart__bar { margin-bottom: var(--_gap); }
+.ds-chart[data-stack] .ds-chart__bar:last-child { border-radius: var(--radius-chart-end, 4px) var(--radius-chart-end, 4px) 0 0; }
+
+/* The value of the highlighted bar, in a pill above it */
+.ds-chart__pill {
+  position: absolute; left: 50%; bottom: calc(var(--v) + var(--space-inline-sm)); translate: -50% 0;
+  padding: 2px var(--space-inline-sm); border-radius: var(--radius-full);
+  background: var(--color-background-primary); color: var(--color-text-on-primary);   /* the button pair: its text contrast is checked in every theme */
+  font: var(--type-caption); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: bottom var(--duration-500) var(--easing-liquid);
+  pointer-events: none;
+}
+
+/* Hover and keyboard focus: the other columns step back, the tooltip shows every series */
+.ds-chart__plot:has(.ds-chart__col:is(:hover, :focus-visible)) .ds-chart__col:not(:hover, :focus-visible) .ds-chart__bar { opacity: 0.45; }
+.ds-chart__col:focus-visible::after {
+  content: ""; position: absolute; inset: calc(var(--space-inline-xs) * -1) 2px; border-radius: var(--radius-small);
+  outline: var(--focus-ring-width) solid var(--color-border-focus); pointer-events: none;
+}
+.ds-chart__tooltip {
+  position: absolute; z-index: var(--z-index-tooltip); left: var(--x); top: var(--y); translate: -50% calc(-100% - var(--space-inline-sm));
+  display: grid; gap: 2px; min-width: 8rem; padding: var(--space-inline-sm) var(--space-inline-md);
+  border-radius: var(--radius-small); background: var(--color-background-inverse); color: var(--color-text-inverse);
+  box-shadow: var(--shadow-3); font: var(--type-caption); pointer-events: none; white-space: nowrap;
+}
+.ds-chart__tooltip[hidden] { display: none; }
+.ds-chart__tooltip-head { opacity: 0.8; }
+.ds-chart__tooltip-row { display: flex; align-items: center; gap: var(--space-inline-sm); }
+.ds-chart__tooltip-row > b { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }   /* the value leads */
+.ds-chart__tooltip-row > span:last-child { opacity: 0.8; }
+.ds-chart__key { flex: none; width: 12px; height: 2px; border-radius: 1px; background: var(--c); }   /* line keys, not boxes */
+.ds-chart__tooltip .ds-chart__key { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-inverse) 40%, transparent); }
+
+/* ---- Legend: always there for 2+ series, never for one (the title says what it is) ---- */
+.ds-chart__legend { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs) var(--space-inline-md); margin: 0; padding: 0; list-style: none; font: var(--type-caption); color: var(--color-text-secondary); }
+.ds-chart__legend > li { display: inline-flex; align-items: center; gap: var(--space-inline-xs); }
+.ds-chart__swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+
+/* ---- Horizontal: one row per category, bars grow from the left ---- */
+.ds-chart[data-orientation="horizontal"] .ds-chart__frame { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; padding-top: 0; }
+.ds-chart[data-orientation="horizontal"] .ds-chart__plot { flex-direction: column; gap: var(--space-inline-sm); padding-block: var(--space-inline-xs); }
+.ds-chart[data-orientation="horizontal"] .ds-chart__line { top: 0; bottom: 0; left: var(--p); right: auto; width: var(--border-width-1); height: auto; }
+.ds-chart[data-orientation="horizontal"] .ds-chart__col { height: auto; min-height: var(--_bw); justify-content: flex-start; align-items: center; }
+.ds-chart[data-orientation="horizontal"] .ds-chart__marks { flex-direction: column; align-items: flex-start; height: auto; width: 100%; padding-inline: 0; }
+.ds-chart[data-orientation="horizontal"] .ds-chart__marks > .ds-chart__bar { flex: none; }
+.ds-chart[data-orientation="horizontal"] .ds-chart__bar { width: var(--v); height: var(--_bh, var(--_bw)); border-radius: 0 var(--radius-chart-end, 4px) var(--radius-chart-end, 4px) 0; transition-property: width, opacity; }
+.ds-chart[data-orientation="horizontal"][data-stack] .ds-chart__marks { flex-direction: row; align-items: center; }
+.ds-chart[data-orientation="horizontal"][data-stack] .ds-chart__marks > .ds-chart__bar { height: var(--_bw); border-radius: 0; }
+.ds-chart[data-orientation="horizontal"][data-stack] .ds-chart__bar + .ds-chart__bar { margin: 0 0 0 var(--_gap); }
+.ds-chart[data-orientation="horizontal"][data-stack] .ds-chart__bar:last-child { border-radius: 0 var(--radius-chart-end, 4px) var(--radius-chart-end, 4px) 0; }
+.ds-chart[data-orientation="horizontal"] .ds-chart__pill { left: calc(var(--v) + var(--space-inline-sm)); bottom: auto; top: 50%; translate: 0 -50%; transition-property: left; }
+.ds-chart__names { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: var(--space-inline-sm); padding-block: var(--space-inline-xs); }
+.ds-chart__names > span { display: flex; align-items: center; justify-content: flex-end; min-height: var(--_row, var(--_bw)); font: var(--type-body-sm); color: var(--color-text-secondary); text-align: end; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-chart__names > span[data-highlight] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+.ds-chart__xh { grid-column: 2; grid-row: 2; position: relative; height: 1.25rem; }
+.ds-chart__xh > span { position: absolute; left: var(--p); translate: -50% 0; font: var(--type-caption); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---- Table view: the same numbers, readable without hovering ---- */
+.ds-chart__table { width: 100%; border-collapse: collapse; font: var(--type-body-sm); color: var(--color-text-primary); }
+.ds-chart__table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ds-chart__table th, .ds-chart__table td { padding: var(--space-inline-sm) var(--space-inline-md); text-align: end; border-bottom: var(--border-width-1) solid var(--color-border-subtle); font-variant-numeric: tabular-nums; }
+.ds-chart__table th:first-child, .ds-chart__table td:first-child { text-align: start; padding-inline-start: 0; }
+.ds-chart__table th:last-child, .ds-chart__table td:last-child { padding-inline-end: 0; }
+.ds-chart__table thead th { font: var(--type-caption); color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
+.ds-chart__table tbody th { font-weight: var(--font-weight-regular, 400); }
+.ds-chart[data-view="table"] :is(.ds-chart__frame, .ds-chart__legend) { display: none; }
+.ds-chart:not([data-view="table"]) .ds-chart__table-wrap { display: none; }
+.ds-chart__table-wrap { overflow-x: auto; }
+
+@media (max-width: 599px) { .ds-chart { --_h: var(--chart-height-mobile, 160px); } }
+@media (prefers-reduced-motion: reduce) { .ds-chart__bar, .ds-chart__pill { transition: none; } }
+@media (forced-colors: active) {
+  .ds-chart__bar { background: CanvasText; forced-color-adjust: none; }
+  .ds-chart__bar[data-highlight] { background: Highlight; }
+  .ds-chart__line { background: GrayText; }
+}
+
+/* =====================================================================================================
+   Line chart (renderLineChart). Spec: components/line-chart/README.md. Same frame, axis, legend, tooltip and
+   table as the bar chart; the marks are 2px lines, an optional 10% area wash, and dots with a 2px ring.
+   ===================================================================================================== */
+.ds-chart[data-kind="line"] .ds-chart__plot { display: block; border-radius: var(--radius-small); outline: var(--focus-ring-width) solid transparent; outline-offset: 4px; cursor: crosshair; touch-action: pan-y; }
+.ds-chart[data-kind="line"] .ds-chart__plot:focus-visible { outline-color: var(--color-border-focus); }
+.ds-chart__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ds-chart__path { fill: none; stroke: var(--c); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ds-chart__area { fill: var(--c); fill-opacity: 0.1; stroke: none; }
+.ds-chart__svg[data-draw] { animation: ds-chart-draw var(--duration-1000) var(--easing-liquid) both; }
+@keyframes ds-chart-draw { from { clip-path: inset(-10% 100% -10% -10%); } to { clip-path: inset(-10% -10% -10% -10%); } }
+/* The crosshair: a hairline that snaps to the nearest point */
+.ds-chart__cross { position: absolute; top: 0; bottom: 0; left: var(--x); width: var(--border-width-1); background: var(--color-border-strong); pointer-events: none; }
+.ds-chart__cross[hidden], .ds-chart__dot[hidden] { display: none; }
+/* Points: 10px, filled with the series color, with a 2px ring in the card's color so they read where lines cross */
+.ds-chart__dot {
+  position: absolute; left: var(--x); bottom: var(--y); translate: -50% 50%;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--c);
+  box-shadow: 0 0 0 2px var(--color-background-surface); pointer-events: none;
+}
+/* One series: the last value in a pill, above and to the left of the last point */
+.ds-chart__pill[data-line] { left: var(--x); bottom: calc(var(--y) + var(--space-inline-md)); translate: calc(-100% + var(--space-inline-sm)) 0; }
+/* Several series: their names at the line ends (only when they don't collide; otherwise the legend carries them) */
+.ds-chart[data-end-labels] .ds-chart__frame { padding-right: var(--chart-end-labels, 5.5rem); }
+.ds-chart__end { position: absolute; left: calc(100% + var(--space-inline-md)); bottom: var(--y); translate: 0 50%; font: var(--type-caption); color: var(--color-text-secondary); white-space: nowrap; pointer-events: none; }
+/* x labels sit under their points; the first and last line up with the plot's edges */
+.ds-chart__x[data-line] { position: relative; display: block; height: 1.25rem; }
+.ds-chart__x[data-line] > span { position: absolute; left: var(--x); translate: -50% 0; flex: none; width: auto; overflow: visible; }
+.ds-chart__x[data-line] > span[data-edge="start"] { translate: 0 0; }
+.ds-chart__x[data-line] > span[data-edge="end"] { translate: -100% 0; }
+@media (prefers-reduced-motion: reduce) { .ds-chart__svg[data-draw] { animation: none; } }
+@media (forced-colors: active) { .ds-chart__path { stroke: CanvasText; } .ds-chart__dot { background: CanvasText; forced-color-adjust: none; } }
+/* Phones: the plot needs the width, so series names stay in the legend only */
+@media (max-width: 599px) {
+  .ds-chart[data-end-labels] .ds-chart__frame { padding-right: 0; }
+  .ds-chart__end { display: none; }
+}
+/* End dots and the pill appear when the line reaches them */
+.ds-chart__svg[data-draw] ~ :is(.ds-chart__dot[data-end], .ds-chart__pill, .ds-chart__end) { animation: ds-chart-arrive var(--duration-200) ease-out var(--duration-1000) both; }
+@keyframes ds-chart-arrive { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ds-chart__svg[data-draw] ~ * { animation: none; } }

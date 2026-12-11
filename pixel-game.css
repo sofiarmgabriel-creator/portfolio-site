@@ -1,0 +1,63 @@
+/* Pixel Collector. Everything is scoped to .pxg, so it can't affect the rest of the page. */
+.pxg { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.pxg > * { margin: 0; }
+.pxg { position: relative; }
+.pxg-top { display: flex; align-items: center; gap: 24px; }
+.pxg-title { margin: 0 auto 0 0; font: var(--type-heading-sm); }
+.pxg-score { margin: 0; font: 500 1.125rem "Space Mono", monospace; font-variant-numeric: tabular-nums; }
+.pxg-stage { position: relative; flex: 1; min-height: 0; background: var(--color-background-surface); border: 2px solid var(--color-border-subtle); border-radius: 8px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.pxg-stage:focus-visible, .pxg button:focus-visible { outline: 3px solid var(--color-text-link); outline-offset: 2px; }
+.pxg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.pxg-panel { position: absolute; inset: 0 0 56px; display: grid; gap: 16px; align-content: center; justify-items: center; text-align: center; padding: 24px; }
+.pxg-panel[hidden] { display: none; }
+.pxg-head { margin: 0; font: var(--type-heading-lg); color: var(--color-text-primary); text-wrap: balance; }
+.pxg-head[hidden] { display: none; }
+.pxg-emoji { font-size: clamp(40px, 8svh, 64px); line-height: 1; }
+.pxg-emoji[hidden] { display: none; }
+.pxg-msg { margin: 0; font: var(--type-heading-xs); color: var(--color-text-primary); text-wrap: balance; }
+.pxg-btn { min-width: 128px; }
+.pxg-help { font: var(--type-caption); color: var(--color-text-secondary); text-align: center; }
+.pxg-help kbd { font: 500 .75rem "Space Mono", monospace; border: 1px solid var(--color-border-default); border-radius: 4px; padding: 1px 6px; }
+.pxg-skip { align-self: center; }
+.pxg-fingers, .pxg-touch { display: none; }
+.pxg-touch .ds-button.ds-icon-button { width: 100%; height: 56px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pxg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse), (max-width: 767px) {
+  .pxg-touch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pxg-keys { display: none; }
+  .pxg-fingers { display: inline; }
+}
+
+/* landing page: only the title, the goal and Play, over the floor she runs in on */
+.pxg-brand { display: none; }
+.pxg-landing > .pxg-top, .pxg-landing > .pxg-help, .pxg-landing > .pxg-touch { visibility: hidden; }
+.pxg-landing .pxg-stage { background: transparent; border-color: transparent; }
+.pxg-landing .pxg-panel { gap: 24px; }
+.pxg-landing .pxg-brand { display: block; margin: 0; font: 700 clamp(32px, 6vw, 72px)/1.1 "Space Mono", monospace; color: var(--color-text-primary); text-wrap: balance; }
+.pxg-landing .pxg-msg { font: 400 clamp(16px, 2vw, 22px)/1.4 "Space Mono", monospace; }
+.pxg-landing .pxg-btn { font-family: "Space Mono", monospace; font-weight: 700; }
+
+/* the counter: bigger while you play, and it pops on every catch */
+.pxg-score { font-size: 1.75rem; font-weight: 700; padding: 4px 16px; border-radius: 999px; border: 2px solid var(--color-border-subtle); transform-origin: right center; }
+.pxg-score.is-hit { animation: pxg-hit .6s ease-out; }
+@keyframes pxg-hit { 0% { transform: none; } 25% { transform: scale(1.45); background: var(--color-background-accent); border-color: var(--color-background-accent); color: var(--color-text-on-accent); box-shadow: 0 0 24px var(--color-background-accent); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { @keyframes pxg-hit { 25% { background: var(--color-background-accent); border-color: var(--color-background-accent); color: var(--color-text-on-accent); } } }
+
+/* short windows (a small laptop window, a phone on its side): tighten up so everything still fits */
+@media (max-height: 560px) {
+  .pxg, .pxg-touch { gap: 8px; }
+  .pxg-panel, .pxg-landing .pxg-panel { inset: 0; gap: 8px; padding: 8px; }
+  .pxg-emoji { display: none; }
+  .pxg-head { font: var(--type-heading-xs); }
+  .pxg-msg, .pxg-landing .pxg-msg { font: var(--type-body-sm); }
+  .pxg-landing .pxg-brand { font-size: 32px; }
+  .pxg-score { font-size: 1.25rem; padding-block: 0; }
+  .pxg-touch .ds-button.ds-icon-button { height: 48px; }
+  #v-home .hm-play { padding-block: var(--space-inset-sm); }
+}
+
+/* The whole game is set in Space Mono, buttons and counter included */
+.pxg, .pxg * { font-family: "Space Mono", monospace !important; }
+
+/* round finished: the menu is back, so the game sits in the space under it */
+#v-home .hm-play.pxg-over { height: calc(100svh - 64px); scroll-margin-top: 64px; }

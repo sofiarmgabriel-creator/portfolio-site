@@ -1,0 +1,141 @@
+/* Checkbox & Radio (they share their layout). Specs: components/checkbox/README.md, components/radio/README.md
+   Needs build/web/tokens.css.
+
+   <label class="ds-choice">
+     <input class="ds-choice__input" type="checkbox">               or type="radio" name="…"
+     <span class="ds-choice__control" aria-hidden="true">
+       <svg viewBox="0 0 24 24"><path class="ds-choice__check" d="M5 12.5l4.5 4.5L19 7.5"/><path class="ds-choice__dash" d="M6.5 12h11"/></svg>
+     </span>                                                          (radios need no svg)
+     <span class="ds-choice__text">
+       <span class="ds-choice__label">Email me receipts</span>
+       <span class="ds-choice__hint">Optional hint</span>
+     </span>
+   </label>
+   Group: <fieldset class="ds-choice-group"><legend class="ds-choice-group__legend">Question
+            <span class="ds-choice-group__hint">Optional hint</span></legend>…</fieldset>
+   States come from the input: :checked, :indeterminate, :disabled, aria-invalid="true". */
+
+.ds-choice {
+  --_s: var(--size-icon-md);
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-inline-md);
+  font: var(--type-body-md);
+  letter-spacing: var(--type-body-md-letter-spacing);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-choice__text { display: flex; flex-direction: column; }
+.ds-choice__hint { font: var(--type-body-sm); color: var(--color-text-secondary); }
+
+/* The real input sits invisibly on top of the drawn control, so clicks, keyboard and screen readers all work */
+.ds-choice__input {
+  position: absolute;
+  inset-block-start: calc((1lh - var(--_s)) / 2);
+  inset-inline-start: 0;
+  width: var(--_s);
+  height: var(--_s);
+  margin: 0;
+  font: inherit; /* so 1lh matches the label's line */
+  opacity: 0;
+  cursor: inherit;
+}
+
+.ds-choice__control {
+  --_ring: var(--color-border-strong);
+  --_fill: var(--color-background-surface);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--_s);
+  height: var(--_s);
+  margin-block-start: calc((1lh - var(--_s)) / 2);
+  border-radius: min(var(--radius-small), calc(var(--_s) / 4)); /* follows roundness, never a circle */
+  background: var(--_fill);
+  box-shadow: inset 0 0 0 var(--border-width-2) var(--_ring);
+  color: var(--color-text-on-primary);
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  transition:
+    background-color var(--duration-150) var(--easing-standard),
+    box-shadow var(--duration-250) var(--easing-liquid),
+    transform var(--duration-250) var(--easing-liquid),
+    outline-offset var(--duration-150) var(--easing-enter),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+.ds-choice__control svg { width: 100%; height: 100%; overflow: visible; }
+.ds-choice__control path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ds-choice__check { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.ds-choice__dash { stroke-dasharray: 12; stroke-dashoffset: 12; }
+
+/* Hover, press (liquid squash), focus */
+@media (hover: hover) {
+  .ds-choice:hover .ds-choice__input:not(:disabled, :checked, :indeterminate) + .ds-choice__control { --_fill: var(--color-background-hover); }
+  .ds-choice:hover .ds-choice__input[type="checkbox"]:is(:checked, :indeterminate):not(:disabled) + .ds-choice__control { --_fill: var(--color-background-primary-hover); --_ring: var(--color-background-primary-hover); }
+}
+.ds-choice:active .ds-choice__input:not(:disabled) + .ds-choice__control { transform: scale(1.08, 0.86); }
+.ds-choice__input:focus-visible + .ds-choice__control { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+
+/* Checkbox: checked and indeterminate */
+.ds-choice__input[type="checkbox"]:is(:checked, :indeterminate) + .ds-choice__control {
+  --_fill: var(--color-background-primary);
+  --_ring: var(--color-background-primary);
+}
+.ds-choice__input[type="checkbox"]:checked:not(:indeterminate) + .ds-choice__control .ds-choice__check,
+.ds-choice__input[type="checkbox"]:indeterminate + .ds-choice__control .ds-choice__dash {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--duration-250) var(--easing-enter) var(--duration-50);
+}
+
+/* Radio: always a circle; selected = the ring flows inward, leaving a dot */
+.ds-choice__input[type="radio"] + .ds-choice__control { border-radius: var(--radius-full); }
+.ds-choice__input[type="radio"]:checked + .ds-choice__control {
+  --_ring: var(--color-background-primary);
+  box-shadow: inset 0 0 0 calc(var(--_s) * 0.3) var(--_ring);
+}
+@media (hover: hover) {
+  .ds-choice:hover .ds-choice__input[type="radio"]:checked:not(:disabled) + .ds-choice__control { --_ring: var(--color-background-primary-hover); }
+}
+
+/* Error (message from Form field) */
+.ds-choice__input[aria-invalid="true"]:not(:checked) + .ds-choice__control { --_ring: var(--color-border-error); }
+
+/* Disabled */
+.ds-choice:has(.ds-choice__input:disabled) { color: var(--color-text-disabled); cursor: not-allowed; }
+.ds-choice:has(.ds-choice__input:disabled) .ds-choice__hint { color: var(--color-text-disabled); }
+/* The check, dash and radio dot stay readable when disabled (text/secondary on the grey box: 5:1+ in every theme),
+   so "disabled and checked" never looks like "disabled and unchecked" */
+.ds-choice__input:disabled + .ds-choice__control,
+.ds-choice__input[type="checkbox"]:disabled:is(:checked, :indeterminate) + .ds-choice__control { --_fill: var(--color-background-disabled); --_ring: var(--color-border-subtle); color: var(--color-text-secondary); }
+.ds-choice__input[type="radio"]:disabled:checked + .ds-choice__control { --_ring: var(--color-text-secondary); }
+
+/* Mobile: every row is at least 48px tall to tap */
+@media (max-width: 599px) {
+  .ds-choice::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: max(100%, var(--size-touch-target));
+    transform: translateY(-50%);
+  }
+}
+
+/* Group */
+.ds-choice-group { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-stack-sm); }
+.ds-choice-group__legend { padding: 0; margin-block-end: var(--space-stack-xs); font: var(--type-label); letter-spacing: var(--type-label-letter-spacing); color: var(--color-text-primary); }
+.ds-choice-group__hint { display: block; margin-top: 2px; font: var(--type-body-sm); color: var(--color-text-secondary); }
+@media (max-width: 599px) { .ds-choice-group { gap: var(--space-stack-md); } }
+
+/* Reduced motion: no squash, no drawing, no flowing ring; the state still changes */
+@media (prefers-reduced-motion: reduce) {
+  .ds-choice__control, .ds-choice__control path { transition: none !important; }
+  .ds-choice:active .ds-choice__control { transform: none; }
+}
+
+/* Windows high-contrast mode */
+@media (forced-colors: active) {
+  .ds-choice__control { border: 2px solid CanvasText; }
+  .ds-choice__input:is(:checked, :indeterminate) + .ds-choice__control { background: Highlight; color: Canvas; }
+}

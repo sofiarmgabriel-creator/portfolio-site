@@ -1,0 +1,69 @@
+/* Tabs. Spec: components/tabs/README.md. Needs build/web/tokens.css and tabs.js (indicator, keyboard, panels).
+
+   <div class="ds-tabs" role="tablist" aria-label="Account">                 optional data-fill: tabs share the width
+     <button class="ds-tab" role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+     <button class="ds-tab" role="tab" id="t-activity" aria-controls="p-activity" aria-selected="false">
+       <span class="ds-icon" data-icon="list" aria-hidden="true"></span>Activity<span class="ds-badge" data-size="sm" data-tone="primary">3</span></button>
+   </div>
+   <div class="ds-tabpanel" role="tabpanel" id="p-overview" aria-labelledby="t-overview" tabindex="0">…</div>
+   <div class="ds-tabpanel" role="tabpanel" id="p-activity" aria-labelledby="t-activity" tabindex="0" hidden>…</div> */
+
+.ds-tabs {
+  position: relative;
+  display: flex;
+  gap: var(--space-inline-xs);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  box-shadow: inset 0 calc(var(--border-width-1) * -1) 0 var(--color-border-subtle);
+}
+.ds-tabs::-webkit-scrollbar { display: none; }
+
+.ds-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline-sm);
+  min-height: var(--size-touch-target);
+  margin: 0;
+  padding: 0 var(--space-inset-md);
+  border: 0;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: calc(var(--focus-ring-width) * -1);
+  transition: color var(--duration-150) var(--easing-standard), background-color var(--duration-150) var(--easing-standard), transform var(--duration-250) var(--easing-liquid);
+}
+.ds-tab > .ds-icon { --_size: var(--size-icon-md); }
+.ds-tabs[data-fill] .ds-tab { flex: 1 1 0; }
+@media (hover: hover) { .ds-tab:hover { background: var(--color-background-hover); color: var(--color-text-primary); } }
+.ds-tab:active { transform: scale(0.97, 0.94); }
+.ds-tab:focus-visible { outline-color: var(--color-border-focus); }
+.ds-tab[aria-selected="true"] { color: var(--color-text-primary); }
+.ds-tab:disabled { color: var(--color-text-disabled); cursor: not-allowed; background: transparent; }
+
+/* The indicator flows between tabs (tabs.js moves it) */
+.ds-tabs__indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: var(--border-width-3);
+  border-radius: var(--border-width-3) var(--border-width-3) 0 0;
+  background: var(--color-background-primary);
+  pointer-events: none;
+}
+
+.ds-tabpanel { padding-block: var(--space-stack-md); outline: var(--focus-ring-width) solid transparent; border-radius: var(--radius-small); }
+.ds-tabpanel:focus-visible { outline-color: var(--color-border-focus); }
+
+@media (prefers-reduced-motion: reduce) { .ds-tab:active { transform: none; } }
+@media (forced-colors: active) { .ds-tabs__indicator { background: Highlight; } }

@@ -1,0 +1,35 @@
+/* Icon. Spec: components/icon/README.md
+   Needs build/web/tokens.css and build/web/icons.css (npm run icons).
+
+   <span class="ds-icon" data-icon="arrow-right" aria-hidden="true"></span>
+   Optional: data-size="sm|md|lg|xl" (default md, 20px) · data-weight="outline|filled" (default: the theme's icon style)
+
+   The icon takes the color of the text around it, so it always matches its label.
+   Theme setting: <html data-icon-style="outline|filled"> switches every icon at once. */
+
+.ds-icon {
+  --_size: var(--size-icon-md);
+  display: inline-block;
+  flex: none;
+  width: var(--_size);
+  height: var(--_size);
+  background-color: currentColor;
+  -webkit-mask: var(--_outline) center / contain no-repeat;
+  mask: var(--_outline) center / contain no-repeat;
+  vertical-align: middle;
+}
+
+/* Sizes */
+.ds-icon[data-size="sm"] { --_size: var(--size-icon-sm); }
+.ds-icon[data-size="lg"] { --_size: var(--size-icon-lg); }
+.ds-icon[data-size="xl"] { --_size: var(--size-icon-xl); }
+
+/* Style: the theme decides, a single icon can override */
+[data-icon-style="filled"] .ds-icon,
+.ds-icon[data-weight="filled"] { -webkit-mask-image: var(--_filled); mask-image: var(--_filled); }
+.ds-icon[data-weight="outline"] { -webkit-mask-image: var(--_outline); mask-image: var(--_outline); }
+
+/* Windows high-contrast mode: masks disappear there, so draw the icon in the system text color */
+@media (forced-colors: active) {
+  .ds-icon { forced-color-adjust: none; background-color: CanvasText; }
+}

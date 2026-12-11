@@ -1,0 +1,88 @@
+/* Toast. Spec: components/toast/README.md. Needs build/web/tokens.css, icons.css, ../icon/icon.css, ../utilities.css and toast.js:
+   import { showToast } from './toast.js';
+   showToast({ message: 'Ana removed', action: 'Undo', onAction: undo });                neutral (default): dark, for plain confirmations
+   showToast({ message: '€250.00 sent to Ana Silva', tone: 'success' });                  tones, like the Alert banner:
+   tone: success | info | warning | error  → the tone's pale background, colored text, a faint tone outline and the tone's icon (always shown)
+   Where: desktop top right, phones top center. Always just under the sticky header (toast.js measures it and sets --toast-top),
+   so it never covers the back button, profile or menu. */
+
+.ds-toast-region {
+  position: fixed;
+  z-index: var(--z-index-toast);
+  inset: calc(var(--toast-top, 0px) + var(--space-inset-md)) 0 auto 0;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+  padding-inline: var(--space-inset-lg);
+}
+.ds-toast {
+  --_bg: var(--color-background-inverse);
+  --_fg: var(--color-text-inverse);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  width: max-content;
+  max-width: min(360px, 100%);
+  min-height: var(--size-control-desktop-lg);
+  padding: var(--space-inline-sm) var(--space-inline-sm) var(--space-inline-sm) var(--space-inset-md);
+  border-radius: min(var(--radius-control), 20px);
+  background: var(--_bg);
+  color: var(--_fg);
+  box-shadow: var(--shadow-4);
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  pointer-events: auto;
+  animation: ds-toast-in var(--duration-400) var(--easing-liquid);
+}
+/* Tones: the same look as the Alert banner (pale background, colored text, a faint outline in the tone).
+   The tone's own icon is always shown, so the tone is clear even without color perception */
+.ds-toast[data-tone] { box-shadow: inset 0 0 0 var(--border-width-1) color-mix(in srgb, var(--_bar) 30%, transparent), var(--shadow-4); }
+.ds-toast[data-tone="info"]    { --_bg: var(--color-background-info-subtle);    --_fg: var(--color-text-info);    --_bar: var(--color-background-info); }
+.ds-toast[data-tone="success"] { --_bg: var(--color-background-success-subtle); --_fg: var(--color-text-success); --_bar: var(--color-background-success); }
+.ds-toast[data-tone="warning"] { --_bg: var(--color-background-warning-subtle); --_fg: var(--color-text-warning); --_bar: var(--color-background-warning); }
+.ds-toast[data-tone="error"]   { --_bg: var(--color-background-error-subtle);   --_fg: var(--color-text-error);   --_bar: var(--color-background-error); }
+.ds-toast[data-leaving] { animation: ds-toast-out var(--duration-700) var(--easing-exit) forwards; }
+.ds-toast > .ds-icon { --_size: var(--size-icon-md); }
+.ds-toast__message { flex: 1; min-width: 0; margin: 0; }
+.ds-toast__action, .ds-toast__close {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 1px;
+  transition: background-color var(--duration-150) var(--easing-standard);
+}
+.ds-toast__action {
+  min-height: var(--size-control-desktop-sm);
+  padding: 0 var(--space-inline-md);
+  border-radius: var(--radius-control);
+  font: var(--type-label);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ds-toast__close { display: grid; place-items: center; width: var(--size-control-desktop-sm); height: var(--size-control-desktop-sm); border-radius: var(--radius-control); }
+.ds-toast__close .ds-icon { --_size: var(--size-icon-sm); }
+.ds-toast__action:hover, .ds-toast__close:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.ds-toast__action:active, .ds-toast__close:active { background: color-mix(in srgb, currentColor 22%, transparent); }
+.ds-toast__action:focus-visible, .ds-toast__close:focus-visible { outline-color: var(--color-border-focus); }
+
+/* In: drops down from the top in about 400ms (the time it takes to shift attention). Out: a slower 700ms fade, so people see it leave */
+@keyframes ds-toast-in { from { opacity: 0; transform: translateY(-24px) scale(0.96, 0.9); } 60% { transform: translateY(3px) scale(1.01, 1.02); } }
+@keyframes ds-toast-out { to { opacity: 0; transform: translateY(-8px); } }
+
+/* Phones: top center, full width, below the notch / status bar and the header */
+@media (max-width: 599px) {
+  .ds-toast-region { justify-content: center; padding-inline: var(--space-inset-md); inset-block-start: calc(max(var(--toast-top, 0px), env(safe-area-inset-top)) + var(--space-inline-sm)); }
+  .ds-toast { width: 100%; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-toast { animation: ds-toast-fade var(--duration-150) linear; }
+  .ds-toast[data-leaving] { animation: ds-toast-fade var(--duration-150) linear reverse forwards; }
+  @keyframes ds-toast-fade { from { opacity: 0; } }
+  .ds-toast[data-leaving] { animation-duration: var(--duration-400); }
+}
+@media (forced-colors: active) { .ds-toast { border: 1px solid CanvasText; } }

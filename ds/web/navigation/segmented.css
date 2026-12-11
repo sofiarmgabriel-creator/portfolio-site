@@ -1,0 +1,81 @@
+/* Segmented control. Spec: components/segmented-control/README.md. Needs build/web/tokens.css and segmented.js (the thumb).
+
+   <div class="ds-segmented" role="radiogroup" aria-label="Period">        optional data-size="sm" · data-fill
+     <label class="ds-segment"><input class="ds-segment__input" type="radio" name="period" value="week" checked>Week</label>
+     <label class="ds-segment"><input class="ds-segment__input" type="radio" name="period" value="month">Month</label>
+     <label class="ds-segment"><input class="ds-segment__input" type="radio" name="period" value="year">Year</label>
+   </div>
+   Icon-only option: <label class="ds-segment"><input … aria-label="Grid"><span class="ds-icon" data-icon="…" aria-hidden="true"></span></label> */
+
+.ds-segmented {
+  --_h: var(--size-control-desktop-md);
+  --_pad: var(--space-inline-xs);
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: var(--_h);
+  padding: var(--_pad);
+  border-radius: var(--radius-control);
+  background: var(--color-background-subtle);
+  box-shadow: inset 0 0 0 var(--border-width-1) var(--color-border-subtle), var(--surface-field-shadow);
+}
+.ds-segmented[data-size="sm"] { --_h: var(--size-control-desktop-sm); }
+.ds-segmented[data-fill] { display: grid; width: 100%; }
+@media (max-width: 599px) {
+  .ds-segmented { --_h: var(--size-control-mobile-md); }
+  .ds-segmented[data-size="sm"] { --_h: var(--size-control-mobile-sm); }
+}
+
+.ds-segment {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline-xs);
+  min-width: 0;
+  padding: 0 var(--space-inline-md);
+  border-radius: max(calc(var(--radius-control) - var(--_pad)), 2px);
+  color: var(--color-text-secondary);
+  font: var(--type-label);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--type-label-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 1px;
+  transition: color var(--duration-150) var(--easing-standard);
+}
+.ds-segmented[data-size="sm"] .ds-segment { padding: 0 var(--space-inline-sm); font: var(--type-caption); font-weight: var(--font-weight-medium); }
+.ds-segment > .ds-icon { --_size: var(--size-icon-md); }
+.ds-segmented[data-size="sm"] .ds-segment > .ds-icon { --_size: var(--size-icon-sm); }
+.ds-segment__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+@media (hover: hover) { .ds-segment:hover { color: var(--color-text-primary); } }
+.ds-segment:has(.ds-segment__input:checked) { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+.ds-segment:has(.ds-segment__input:focus-visible) { outline-color: var(--color-border-focus); }
+.ds-segment:has(.ds-segment__input:disabled) { color: var(--color-text-disabled); cursor: not-allowed; }
+
+/* The thumb behind the chosen option (segmented.js moves it). Without JS, the chosen option still gets a fill. */
+.ds-segmented__thumb {
+  position: absolute;
+  z-index: 0;
+  top: var(--_pad);
+  bottom: var(--_pad);
+  left: 0;
+  width: 0;
+  border-radius: max(calc(var(--radius-control) - var(--_pad)), 2px);
+  background: var(--surface-raised-bg);
+  box-shadow: var(--surface-shadow), var(--shadow-1);
+  pointer-events: none;
+}
+.ds-segmented:not(:has(.ds-segmented__thumb)) .ds-segment:has(:checked) { background: var(--color-background-surface-raised); }
+
+@media (forced-colors: active) {
+  .ds-segmented { border: 1px solid CanvasText; }
+  .ds-segmented__thumb { background: Highlight; }
+  .ds-segment:has(:checked) { color: HighlightText; }
+}

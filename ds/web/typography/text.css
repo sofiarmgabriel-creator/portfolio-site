@@ -1,0 +1,47 @@
+/* Text. Spec: components/text/README.md. Needs build/web/tokens.css.
+
+   <p class="ds-text">Body text</p>
+   Optional: data-role="body-lg|body-md|body-sm|label|caption|code" · data-tone="secondary|disabled|success|warning|error|info|inverse"
+             data-lines="1|2|3" (cut with …) · data-numeric="tabular" · data-measure="readable" */
+
+.ds-text {
+  --_font: var(--type-body-md);
+  --_tracking: var(--type-body-md-letter-spacing);
+  margin: 0;
+  font: var(--_font);
+  letter-spacing: var(--_tracking);
+  color: var(--color-text-primary);
+}
+
+/* Roles */
+.ds-text[data-role="body-lg"] { --_font: var(--type-body-lg); --_tracking: var(--type-body-lg-letter-spacing); }
+.ds-text[data-role="body-sm"] { --_font: var(--type-body-sm); --_tracking: var(--type-body-sm-letter-spacing); }
+.ds-text[data-role="label"] { --_font: var(--type-label); --_tracking: var(--type-label-letter-spacing); }
+.ds-text[data-role="caption"] { --_font: var(--type-caption); --_tracking: var(--type-caption-letter-spacing); }
+.ds-text[data-role="code"] { --_font: var(--type-code); --_tracking: var(--type-code-letter-spacing); }
+
+/* Tones */
+.ds-text[data-tone="secondary"] { color: var(--color-text-secondary); }
+.ds-text[data-tone="disabled"] { color: var(--color-text-disabled); }
+.ds-text[data-tone="success"] { color: var(--color-text-success); }
+.ds-text[data-tone="warning"] { color: var(--color-text-warning); }
+.ds-text[data-tone="error"] { color: var(--color-text-error); }
+.ds-text[data-tone="info"] { color: var(--color-text-info); }
+.ds-text[data-tone="inverse"] { color: var(--color-text-inverse); }
+
+/* Bold words inside a paragraph */
+.ds-text :is(strong, b) { font-weight: var(--font-weight-semibold); }
+
+/* Options */
+.ds-text[data-numeric="tabular"] { font-variant-numeric: tabular-nums; }
+.ds-text[data-measure="readable"] { max-inline-size: 68ch; }
+.ds-text[data-lines="1"] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ds-text:is([data-lines="2"], [data-lines="3"]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--_lines);
+  line-clamp: var(--_lines);
+  overflow: hidden;
+}
+.ds-text[data-lines="2"] { --_lines: 2; }
+.ds-text[data-lines="3"] { --_lines: 3; }

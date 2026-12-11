@@ -1,0 +1,44 @@
+/* Stat: one number that matters, with what it means and how it changed. Spec: components/stat/README.md
+   Needs build/web/tokens.css (+ badge, icon).
+
+   <div class="ds-stat" data-size="lg">
+     <span class="ds-stat__label" id="bal">Total balance</span>
+     <span class="ds-stat__value" aria-describedby="bal-change">€12,480.20</span>
+     <span class="ds-stat__change" id="bal-change">
+       <span class="ds-badge" data-size="sm" data-tone="success"><span class="ds-icon" data-icon="arrow-up" aria-hidden="true"></span>2.4%</span>
+       <span class="ds-stat__context">than last month</span>
+     </span>
+   </div>
+   data-size="sm|md|lg|display" (default md) · data-align="center" · value parts: <small class="ds-stat__unit">/mo</small>
+   Changing numbers: animateStat(valueEl, to, format) from stat.js counts to the new value (instant with Reduce motion). */
+
+.ds-stat {
+  --_value: var(--type-heading-md);
+  --_value-ls: var(--type-heading-md-letter-spacing);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-stack-xs);
+  min-width: 0;
+}
+.ds-stat[data-size="sm"] { --_value: var(--type-heading-sm); --_value-ls: var(--type-heading-sm-letter-spacing); }
+.ds-stat[data-size="lg"] { --_value: var(--type-heading-lg); --_value-ls: var(--type-heading-lg-letter-spacing); }
+.ds-stat[data-size="display"] { --_value: var(--type-display); --_value-ls: var(--type-display-letter-spacing); }
+.ds-stat[data-align="center"] { align-items: center; text-align: center; }
+
+.ds-stat__label { font: var(--type-label); color: var(--color-text-secondary); }
+.ds-stat__value {
+  font: var(--_value);
+  letter-spacing: var(--_value-ls);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ds-stat[data-size="display"] .ds-stat__value { font-size: clamp(40px, 6vw, var(--_display-max, 64px)); line-height: 1.05; }
+.ds-stat__unit { font: var(--type-body-md); color: var(--color-text-secondary); margin-inline-start: 2px; }
+.ds-stat__change { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-xs, 4px) var(--space-inline-sm); }
+.ds-stat__context { font: var(--type-body-sm); color: var(--color-text-secondary); }
+.ds-stat[data-align="center"] .ds-stat__change { justify-content: center; }
+
+/* A row of stats: equal columns that wrap on narrow screens */
+.ds-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: var(--space-stack-md); }

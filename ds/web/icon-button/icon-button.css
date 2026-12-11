@@ -1,0 +1,27 @@
+/* Icon button. Spec: components/icon-button/README.md
+   Builds on the Button: load tokens.css, icons.css, icon.css and button.css first, and button.js for the squash.
+
+   <button class="ds-button ds-icon-button" data-variant="ghost" data-size="sm|md|lg" aria-label="Close">
+     <span class="ds-icon ds-button__icon" data-icon="x" aria-hidden="true"></span>
+   </button>
+   Toggle: add aria-pressed="false|true" (Ghost or Secondary only). Selected = filled icon + soft tint.
+   The aria-label is required: there's no visible word. */
+
+.ds-button.ds-icon-button {
+  --_icon: var(--size-icon-md);
+  width: var(--_h);
+  height: var(--_h);
+  padding: 0;
+}
+/* Square, so the shape follows the theme's roundness: a circle in the pill theme */
+.ds-icon-button > .ds-button__icon { --_size: var(--_icon); }
+.ds-icon-button[data-size="sm"] { --_icon: var(--size-icon-sm); }
+.ds-icon-button[data-size="lg"] { --_icon: var(--size-icon-lg); }
+
+/* Selected (toggle) */
+.ds-icon-button[aria-pressed="true"]:not([aria-disabled="true"], :disabled) {
+  --_bg: var(--color-background-primary-subtle);
+  --_bg-hover: var(--color-background-primary-subtle);
+  --_fg: var(--color-text-on-primary-subtle);
+}
+.ds-icon-button[aria-pressed="true"] > .ds-icon { -webkit-mask-image: var(--_filled); mask-image: var(--_filled); }

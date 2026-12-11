@@ -1,0 +1,172 @@
+/* List & List item. Spec: components/list-item/README.md. Needs build/web/tokens.css (+ icon, avatar, badge, switch… for slots).
+
+   <ul class="ds-list" data-dividers>                     data-dividers: inset lines between rows ("full" = edge to edge)
+     <li>
+       <a class="ds-list-item" href="/tx/1">               a, button or label = interactive; div = static
+         <span class="ds-list-item__lead">…icon or avatar…</span>
+         <span class="ds-list-item__content">
+           <span class="ds-list-item__overline">Yesterday</span>            optional
+           <span class="ds-list-item__title">Ana Silva</span>
+           <span class="ds-list-item__text">Dinner on Friday</span>          optional
+         </span>
+         <span class="ds-list-item__trail">−€42.50 <span class="ds-icon ds-list-item__chevron" data-icon="caret-right" aria-hidden="true"></span></span>
+       </a>
+     </li>
+   </ul>
+   Toggle row: <label class="ds-list-item">…content… <span class="ds-switch"><input class="ds-switch__input" type="checkbox" role="switch">…track…</span></label>
+   Current page: aria-current="page" · selected row in a list → detail view: aria-current="true" · disabled: aria-disabled="true". */
+
+.ds-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ds-list > li { position: relative; }
+
+.ds-list-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  width: 100%;
+  min-height: var(--size-control-desktop-lg);
+  margin: 0;
+  padding: var(--space-inline-md) var(--space-inset-md);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--type-body-md);
+  letter-spacing: var(--type-body-md-letter-spacing);
+  text-align: start;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 599px) { .ds-list-item { min-height: var(--size-control-mobile-lg); } }
+.ds-list-item[data-lines="3"] { align-items: flex-start; }
+
+.ds-list-item__lead { flex: none; display: inline-flex; color: var(--color-text-secondary); }
+.ds-list-item__lead > .ds-icon { --_size: var(--size-icon-lg); }
+.ds-list-item__content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ds-list-item__overline { font: var(--type-caption); color: var(--color-text-secondary); }
+.ds-list-item__title { font: var(--type-body-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-list-item__text { font: var(--type-body-sm); color: var(--color-text-secondary); }
+.ds-list-item__trail { flex: none; display: inline-flex; align-items: center; gap: var(--space-inline-sm); font: var(--type-body-sm); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.ds-list-item__trail strong { font: var(--type-label); color: var(--color-text-primary); }
+.ds-list-item__chevron { --_size: var(--size-icon-md); }
+
+/* Interactive rows */
+:is(a, button, label).ds-list-item {
+  cursor: pointer;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: calc(var(--focus-ring-width) * -1);
+  transition:
+    background-color var(--duration-150) var(--easing-standard),
+    transform var(--duration-250) var(--easing-liquid),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+/* Hover, press and selected: a see-through tint (not a solid grey), so it sits well on every surface (glass, clay…).
+   It's drawn as a rounded layer behind the row that follows the theme's roundness, with a small gap above and below,
+   so it never touches the container's outline or squares off its rounded corners.
+     Plain list (page, side menu):     the control's radius, like a button
+     List in a card, dialog or sheet:  the container's radius minus the gap, so the corners run parallel (concentric)
+     Edge-to-edge list in a card:      also pulled in from the card's sides */
+.ds-list {
+  --_hover-gap: 2px;
+  --_hover-inset: var(--_hover-gap) 0;
+  --_hover-radius: var(--radius-control);
+}
+:where(.ds-card, .ds-dialog) .ds-list { --_hover-radius: max(var(--radius-small), calc(var(--radius-card) - var(--space-inline-sm))); }
+.ds-card > .ds-list { --_hover-inset: var(--_hover-gap) var(--space-inline-sm); }
+.ds-list-item { isolation: isolate; }
+.ds-list-item::after {
+  content: "";
+  position: absolute;
+  inset: var(--_hover-inset, 0);
+  z-index: -1;
+  border-radius: var(--_hover-radius, var(--radius-control));
+  background: transparent;
+  pointer-events: none;
+  transition: background-color var(--duration-150) var(--easing-standard);
+}
+@media (hover: hover) {
+  :is(a, button, label).ds-list-item:hover::after,
+  .ds-list > li:has(> .ds-list-item__actions :hover) > .ds-list-item::after { background: color-mix(in srgb, var(--color-text-primary) 7%, transparent); }
+}
+:is(a, button, label).ds-list-item:active::after { background: color-mix(in srgb, var(--color-text-primary) 12%, transparent); }
+:is(a, button, label).ds-list-item:active { transform: scale(0.995, 0.98); }
+
+/* Row actions (Edit, Remove…): icon buttons that sit inside the row, so the hover covers them too.
+   Rule: 1–2 actions show as icons; 3 or more go in a ⋯ menu. With data-collapse, phones always use the ⋯ menu.
+   <li>
+     <button class="ds-list-item">…</button>
+     <div class="ds-list-item__actions" data-collapse>
+       <button class="ds-button ds-icon-button" data-variant="ghost" aria-label="Edit Ana Silva" data-tooltip>…pencil…</button>
+       <button class="ds-button ds-icon-button" data-variant="ghost" aria-label="Remove Ana Silva" data-tooltip>…trash…</button>
+       <button class="ds-button ds-icon-button ds-list-item__more" data-variant="ghost" aria-label="Options for Ana Silva" aria-haspopup="menu" aria-controls="m1">…⋯…</button>
+       <div class="ds-popover" id="m1" role="menu" hidden>…the same actions…</div>
+     </div>
+   </li> */
+.ds-list > li:has(> .ds-list-item__actions) { --_n: 1; }
+.ds-list > li:has(> .ds-list-item__actions > .ds-button:nth-child(2):not(.ds-list-item__more)) { --_n: 2; }
+.ds-list > li:has(> .ds-list-item__actions) > .ds-list-item {
+  padding-inline-end: calc(var(--_n) * var(--size-control-desktop-md) + (var(--_n) - 1) * var(--space-inline-xs) + var(--_row-pad, var(--space-inset-md)));
+}
+.ds-list > li > .ds-list-item__actions {
+  position: absolute; top: 50%; right: calc(var(--_row-pad, var(--space-inset-md)) - var(--space-inline-sm)); translate: 0 -50%; z-index: 2;
+  display: flex; align-items: center; gap: var(--space-inline-xs);
+}
+/* With data-collapse the ⋯ is only the phone fallback; without it (3+ actions) the ⋯ is the only button and always shows */
+.ds-list-item__actions[data-collapse] > .ds-list-item__more { display: none; }
+@media (max-width: 599px) {
+  .ds-list > li:has(> .ds-list-item__actions[data-collapse]) { --_n: 1; }
+  .ds-list-item__actions[data-collapse] > .ds-button:not(.ds-list-item__more) { display: none; }
+  .ds-list-item__actions[data-collapse] > .ds-list-item__more { display: inline-flex; }
+}
+/* The focus ring is drawn on the same rounded layer as the hover, so its shape matches */
+:is(a, button, label).ds-list-item:focus-visible, label.ds-list-item:has(:focus-visible) { outline-color: transparent; }
+:is(a, button, label).ds-list-item:focus-visible::after, label.ds-list-item:has(:focus-visible)::after { outline: var(--focus-ring-width) solid var(--color-border-focus); outline-offset: calc(var(--focus-ring-width) * -1); }
+label.ds-list-item :focus-visible + .ds-switch__track, label.ds-list-item :focus-visible + .ds-choice__control { outline-color: transparent; }
+
+/* Current page in a navigation list, or the selected row in a list → detail view (aria-current="true") */
+.ds-list-item:is([aria-current="page"], [aria-current="true"]) { color: var(--color-text-on-primary-subtle); }
+.ds-list-item:is([aria-current="page"], [aria-current="true"])::after { background: var(--color-background-primary-subtle) !important; }
+.ds-list-item:is([aria-current="page"], [aria-current="true"]) :is(.ds-list-item__lead, .ds-list-item__text, .ds-list-item__trail, .ds-list-item__trail strong) { color: inherit; }
+/* Disabled */
+.ds-list-item[aria-disabled="true"] { color: var(--color-text-disabled); cursor: not-allowed; background: transparent; transform: none; }
+.ds-list-item[aria-disabled="true"] :is(.ds-list-item__lead, .ds-list-item__text, .ds-list-item__trail) { color: var(--color-text-disabled); }
+
+/* Dividers: inset past the leading avatar or icon, so the line doesn't cut through them,
+   and stopping at the row's padding on the right, so they never touch the card's edge */
+.ds-list[data-dividers] > li + li::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--list-divider-end, var(--_row-pad, var(--space-inset-md))) auto var(--list-divider-inset, calc(var(--space-inset-md) + var(--size-avatar-md) + var(--space-inline-md)));
+  height: var(--border-width-1);
+  background: var(--color-border-subtle);
+  z-index: 1;
+}
+/* Full: the whole width of the content. In a plain list, edge to edge; in a card, from padding to padding */
+.ds-list[data-dividers="full"] > li + li::before { left: 0; right: 0; }
+.ds-card > .ds-list[data-dividers="full"] > li + li::before { left: var(--_pad); right: var(--_pad); }
+.ds-card > .ds-list[data-dividers] { --list-divider-inset: calc(var(--_pad) + var(--size-avatar-md) + var(--space-inline-md)); }
+
+@media (prefers-reduced-motion: reduce) { :is(a, button, label).ds-list-item:active { transform: none; } }
+@media (forced-colors: active) { .ds-list-item[aria-current="page"] { outline: 2px solid Highlight; } }
+
+/* List section header: groups rows under a heading ("Today", "Notifications"). Use a real heading element
+   at the right level, placed right before its list.
+   <div class="ds-list-header" data-sticky>                                    data-sticky: stays on top while its group scrolls
+     <h2 class="ds-list-header__title" id="today">Today</h2>
+     <span class="ds-list-header__meta">−€45.70</span>                         optional: a total or count
+     <a class="ds-button ds-list-header__action" data-variant="ghost" data-size="sm" href="/all"><span class="ds-button__label">See all</span><span class="ds-visually-hidden"> payments today</span></a>   optional: a small Ghost button
+   </div>
+   <ul class="ds-list" aria-labelledby="today">…</ul> */
+.ds-list-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-inline-md);
+  padding: var(--space-stack-md) var(--space-inset-md) var(--space-stack-xs);
+  color: var(--color-text-secondary);
+}
+.ds-list-header__title { flex: 1; min-width: 0; margin: 0; font: var(--type-label); letter-spacing: var(--type-label-letter-spacing); color: var(--color-text-secondary); }
+.ds-list-header__meta { font: var(--type-body-sm); font-variant-numeric: tabular-nums; }
+.ds-list-header__action { align-self: center; margin-block: calc(var(--space-inline-sm) * -1); margin-inline-end: calc(var(--space-inline-md) * -1); }
+.ds-list-header[data-sticky] { position: sticky; top: var(--list-header-top, 0); z-index: 2; background: var(--surface-bar-bg, var(--color-background-page)); -webkit-backdrop-filter: var(--surface-bar-backdrop); backdrop-filter: var(--surface-bar-backdrop); }
+.ds-card > .ds-list-header { margin-inline: calc(var(--_pad) * -1); padding-inline: var(--_pad); }
+.ds-card > .ds-list-header:first-child { padding-top: 0; }

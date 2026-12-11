@@ -1,0 +1,77 @@
+/* Button group / action bar: the buttons that finish a step, a form or a card. Spec: components/button/README.md (Groups of buttons)
+   Needs build/web/tokens.css (+ button).
+
+   <div class="ds-actions" data-sticky>
+     <button class="ds-button" data-variant="ghost" data-size="lg">Back</button>          less important first (left)
+     <span class="ds-actions__spacer"></span>                                              optional: pushes the rest to the end
+     <button class="ds-button" data-variant="primary" data-size="lg">Review</button>      most important last (right)
+   </div>
+   Rules: every button in a group has the same size · the most important action is on the right (end) ·
+   on phones, groups without a spacer stack with the most important on top.
+   data-sticky: on phones the bar is fixed to the bottom of the screen (leave ~96px free under the content).
+   data-sticky="always": on bigger screens too, the bar stays at the bottom of its column (sticky), for flows with steps
+     whose content changes height. Give the column the full height so the bar sits at the bottom even on short steps.
+   data-reserve on a button: hidden, but keeps its place (Back on the first step of a flow), so nothing moves.
+
+   In a flow with steps, the bar is ONE element outside the step's content, at the bottom of the panel:
+   it stays put while the content changes; only the labels change (Next → Create account).
+
+   Footers: a card's and a dialog's footer ARE an actions group, with the same rules (one place to fix them all):
+   <footer class="ds-card__footer">            or <div class="ds-dialog__footer">
+     <span class="ds-actions__info">€640 total</span>      optional: a short note on the left (on phones it goes on top)
+     <button class="ds-button" data-variant="secondary" data-size="sm">Directions</button>
+     <button class="ds-button" data-variant="primary" data-size="sm">Check in</button>
+   </footer> */
+
+:is(.ds-actions, .ds-card__footer, .ds-dialog__footer) { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-inline-sm); }
+.ds-actions[data-align="start"] { justify-content: flex-start; }
+.ds-actions__spacer { flex: 1; }
+/* Steps: a button that doesn't apply to this step (Back on step 1) is hidden but keeps its place,
+   so the other buttons never move between steps. Hidden from screen readers and the keyboard too. */
+:is(.ds-actions, .ds-card__footer, .ds-dialog__footer) > [data-reserve] { visibility: hidden; }
+.ds-actions__info { flex: 1; min-width: 0; font: var(--type-body-sm); color: var(--color-text-secondary); }
+.ds-actions__info strong { font: var(--type-label); color: var(--color-text-primary); }
+
+@media (max-width: 599px) {
+  /* A plain group stacks: most important on top, full width */
+  :is(.ds-actions, .ds-card__footer, .ds-dialog__footer):not(:has(.ds-actions__spacer:not([hidden]))) { flex-direction: column-reverse; align-items: stretch; }
+  :is(.ds-actions, .ds-card__footer, .ds-dialog__footer) > .ds-actions__info { order: 99; } /* the note goes on top of the stacked buttons */
+  /* Back + Next: Back keeps its size, the main action fills the rest */
+  :is(.ds-actions, .ds-card__footer, .ds-dialog__footer):has(.ds-actions__spacer:not([hidden])) > .ds-button:last-child { flex: 1; }
+  :is(.ds-actions, .ds-card__footer, .ds-dialog__footer):has(.ds-actions__spacer:not([hidden])) > .ds-actions__spacer { display: none; }
+
+  .ds-actions[data-sticky] {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-index-sticky, 10);
+    flex-wrap: nowrap;
+    padding: var(--space-inline-md) var(--space-inset-md) max(var(--space-inline-md), env(safe-area-inset-bottom));
+    background: var(--surface-bar-bg, var(--color-background-page));
+    -webkit-backdrop-filter: var(--surface-bar-backdrop);
+    backdrop-filter: var(--surface-bar-backdrop);
+    box-shadow: 0 calc(var(--border-width-1) * -1) 0 var(--color-border-subtle);
+    animation: ds-actions-up var(--duration-300) var(--easing-liquid);
+  }
+  /* In the bottom bar the buttons sit side by side, the most important on the right, where it is on every step */
+  .ds-actions[data-sticky]:not(:has(.ds-actions__spacer:not([hidden]))) { flex-direction: row; }
+  .ds-actions[data-sticky]:not(:has(.ds-actions__spacer:not([hidden]))) > .ds-button { flex: 1; }
+}
+/* Bigger screens, data-sticky="always": pinned to the bottom of its column, so the buttons are always in the same place */
+@media (min-width: 600px) {
+  .ds-actions[data-sticky="always"] {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-index-sticky, 10);
+    margin-top: auto;
+    padding-block: var(--space-inline-md) var(--space-inset-lg);
+    /* the bar's material, so content that scrolls under it stays readable */
+    background: var(--surface-bar-bg, var(--color-background-page));
+    -webkit-backdrop-filter: var(--surface-bar-backdrop);
+    backdrop-filter: var(--surface-bar-backdrop);
+    /* fades in at the top, so it reads as part of the page, not a box (a mask only uses the color's opacity) */
+    -webkit-mask-image: linear-gradient(transparent, var(--color-text-primary) var(--space-inline-md));
+    mask-image: linear-gradient(transparent, var(--color-text-primary) var(--space-inline-md));
+  }
+}
+@keyframes ds-actions-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .ds-actions[data-sticky] { animation: none; } }

@@ -1,0 +1,114 @@
+/* Switch. Spec: components/switch/README.md. Needs build/web/tokens.css.
+
+   <label class="ds-switch">
+     <input class="ds-switch__input" type="checkbox" role="switch">
+     <span class="ds-switch__track" aria-hidden="true"><span class="ds-switch__thumb"></span></span>
+     <span class="ds-switch__text"><span class="ds-switch__label">Notifications</span><span class="ds-switch__hint">Optional hint</span></span>
+   </label>
+   Optional: data-label="start" puts the label first and stretches the row (settings lists). */
+
+.ds-switch {
+  --_w: var(--size-control-desktop-md);   /* 40 */
+  --_h: var(--size-icon-lg);              /* 24 */
+  --_pad: var(--border-width-3);          /* 3px gap around the thumb */
+  --_t: calc(var(--_h) - 2 * var(--_pad));
+  --_stretch: 0px;
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-inline-md);
+  font: var(--type-body-md);
+  letter-spacing: var(--type-body-md-letter-spacing);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-switch[data-label="start"] { display: flex; flex-direction: row-reverse; justify-content: space-between; }
+.ds-switch__text { display: flex; flex-direction: column; }
+.ds-switch__hint { font: var(--type-body-sm); color: var(--color-text-secondary); }
+
+.ds-switch__input {
+  position: absolute;
+  inset-block-start: calc((1lh - var(--_h)) / 2);
+  width: var(--_w);
+  height: var(--_h);
+  margin: 0;
+  font: inherit;
+  opacity: 0;
+  cursor: inherit;
+}
+.ds-switch:not([data-label="start"]) .ds-switch__input { inset-inline-start: 0; }
+.ds-switch[data-label="start"] .ds-switch__input { inset-inline-end: 0; }
+
+.ds-switch__track {
+  position: relative;
+  flex: none;
+  width: var(--_w);
+  height: var(--_h);
+  margin-block-start: calc((1lh - var(--_h)) / 2);
+  border-radius: var(--radius-control);
+  background: var(--color-border-strong);
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  transition:
+    background-color var(--duration-150) var(--easing-standard),
+    outline-offset var(--duration-150) var(--easing-enter),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+.ds-switch__thumb {
+  position: absolute;
+  inset-block-start: var(--_pad);
+  inset-inline-start: var(--_pad);
+  width: calc(var(--_t) + var(--_stretch));
+  height: var(--_t);
+  border-radius: max(calc(var(--radius-control) - var(--_pad)), 0px);
+  background: var(--color-background-surface);
+  transition:
+    transform var(--duration-300) var(--easing-liquid),
+    width var(--duration-150) var(--easing-liquid),
+    background-color var(--duration-150) var(--easing-standard);
+}
+
+/* On */
+.ds-switch__input:checked + .ds-switch__track { background: var(--color-background-primary); }
+.ds-switch__input:checked + .ds-switch__track .ds-switch__thumb {
+  background: var(--color-text-on-primary);
+  transform: translateX(calc(var(--_w) - var(--_h) - var(--_stretch)));
+}
+@media (hover: hover) {
+  .ds-switch:hover .ds-switch__input:checked:not(:disabled) + .ds-switch__track { background: var(--color-background-primary-hover); }
+}
+/* Pressed: the thumb stretches like a drop */
+.ds-switch:active:has(.ds-switch__input:not(:disabled)) { --_stretch: var(--space-inline-xs); }
+.ds-switch__input:focus-visible + .ds-switch__track { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+
+/* Disabled */
+.ds-switch:has(.ds-switch__input:disabled) { color: var(--color-text-disabled); cursor: not-allowed; }
+.ds-switch:has(.ds-switch__input:disabled) .ds-switch__hint { color: var(--color-text-disabled); }
+.ds-switch__input:disabled + .ds-switch__track { background: var(--color-background-disabled); }
+.ds-switch__input:disabled + .ds-switch__track .ds-switch__thumb { background: var(--color-text-disabled); }
+
+/* Mobile: a 48px-tall row */
+@media (max-width: 599px) {
+  .ds-switch::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: max(100%, var(--size-touch-target));
+    transform: translateY(-50%);
+  }
+}
+
+/* Reduced motion: it jumps instead of sliding, no stretch */
+@media (prefers-reduced-motion: reduce) {
+  .ds-switch__thumb { transition: background-color var(--duration-150) var(--easing-standard); }
+  .ds-switch { --_stretch: 0px !important; }
+}
+
+/* Windows high-contrast mode */
+@media (forced-colors: active) {
+  .ds-switch__track { border: 1px solid CanvasText; }
+  .ds-switch__thumb { background: CanvasText; }
+  .ds-switch__input:checked + .ds-switch__track { background: Highlight; }
+  .ds-switch__input:checked + .ds-switch__track .ds-switch__thumb { background: Canvas; }
+}

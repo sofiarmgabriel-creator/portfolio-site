@@ -1,0 +1,128 @@
+/* Alert. Spec: components/alert/README.md. Needs build/web/tokens.css, icons.css, ../icon/icon.css.
+
+   <div class="ds-alert" data-tone="warning">               tone: info (default) | success | warning | error
+     <span class="ds-icon ds-alert__icon" data-icon="warning" aria-hidden="true"></span>
+     <div class="ds-alert__body">
+       <p class="ds-alert__title">Your card expires soon</p>          optional
+       <p class="ds-alert__message">It expires on 31 January.</p>
+       <button class="ds-alert__more" type="button" aria-expanded="false" aria-controls="exp-more">     optional
+         <span class="ds-alert__more-label">Show more</span><span class="ds-icon" data-icon="caret-down" aria-hidden="true"></span>
+       </button>
+     </div>
+     <button class="ds-button ds-alert__action" data-variant="ghost" data-size="sm">Order card</button>   optional: ONE action, on the right (a divider separates it from ✕)
+     <button class="ds-alert__close" type="button" aria-label="Dismiss">…x icon…</button>                   optional
+     <div class="ds-alert__details" id="exp-more" hidden>…more info…</div>       last: it opens under everything, the action included
+   </div>
+   Add alert.js: it opens/closes Show more and removes the alert on ✕ (it fires "ds-alert-dismiss" first).
+   On phones the action moves under the message, so the text keeps its width.
+   Icons per tone: info → info · success → check-circle · warning → warning · error → warning-circle
+   When it appears after something happens, add role="status" (info, success) or role="alert" (warning, error). */
+
+.ds-alert {
+  --_bg: var(--color-background-info-subtle);
+  --_fg: var(--color-text-info);
+  --_fg-tone: var(--_fg);
+  --_bar: var(--color-background-info);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-inline-md);
+  padding: var(--space-inset-md);
+  box-shadow: inset 0 0 0 var(--border-width-1) color-mix(in srgb, var(--_bar) 30%, transparent);
+  border-radius: min(var(--radius-card), 20px);
+  background: var(--_bg);
+  color: var(--_fg);
+  overflow: hidden;
+}
+/* No colored bar on the side: a faint outline in the tone, and each tone's own icon (always shown),
+   so the tone is clear even without color perception */
+.ds-alert[data-tone="success"] { --_bg: var(--color-background-success-subtle); --_fg: var(--color-text-success); --_bar: var(--color-background-success); }
+.ds-alert[data-tone="warning"] { --_bg: var(--color-background-warning-subtle); --_fg: var(--color-text-warning); --_bar: var(--color-background-warning); }
+.ds-alert[data-tone="error"]   { --_bg: var(--color-background-error-subtle);   --_fg: var(--color-text-error);   --_bar: var(--color-background-error); }
+
+.ds-alert__icon { --_size: var(--size-icon-md); margin-block-start: calc((1lh - var(--_size)) / 2); font: var(--type-body-sm); }
+.ds-alert__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-stack-xs); }
+.ds-alert__title, .ds-alert__message { margin: 0; }
+.ds-alert__title { font: var(--type-label); letter-spacing: var(--type-label-letter-spacing); }
+.ds-alert__message { font: var(--type-body-sm); letter-spacing: var(--type-body-sm-letter-spacing); }
+/* The action and ✕ sit centered on the banner's main row (title + message), so opening the details doesn't move them */
+.ds-alert:has(.ds-alert__details) { flex-wrap: wrap; }
+.ds-alert__action { flex: none; align-self: center; margin-block: calc(var(--space-inline-xs) * -1); }
+/* A text action in the banner's own color, with a tinted hover (no fill or outline, so it doesn't compete with the message) */
+.ds-alert .ds-alert__action:not([aria-disabled="true"], :disabled) {
+  --_fg: var(--_fg-tone);
+  --_bg-hover: color-mix(in srgb, var(--_fg-tone) 12%, transparent);
+  --_bg-pressed: color-mix(in srgb, var(--_fg-tone) 20%, transparent);
+}
+/* A thin divider between the action and ✕ */
+.ds-alert__action + .ds-alert__close { position: relative; margin-inline-start: var(--space-inline-sm); }
+.ds-alert__action + .ds-alert__close::before {
+  content: ""; position: absolute; top: var(--space-inline-xs); bottom: var(--space-inline-xs);
+  left: calc((var(--space-inline-md) + var(--space-inline-sm)) / -2);
+  width: var(--border-width-1); background: color-mix(in srgb, var(--_fg-tone) 30%, transparent);
+}
+@media (max-width: 599px) {
+  /* icon | text | ✕  on the first row; the action starts under the text */
+  .ds-alert:has(.ds-alert__action) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-inline-md); row-gap: var(--space-stack-sm); align-items: start; }
+  .ds-alert:has(.ds-alert__action) > .ds-alert__icon { grid-column: 1; grid-row: 1; }
+  .ds-alert:has(.ds-alert__action) > .ds-alert__body { grid-column: 2; grid-row: 1; }
+  .ds-alert:has(.ds-alert__action) > .ds-alert__close { grid-column: 3; grid-row: 1; align-self: center; margin-inline-start: 0; }
+  .ds-alert:has(.ds-alert__action) > .ds-alert__close::before { display: none; } /* the action is under the text here, so no divider */
+  .ds-alert:has(.ds-alert__action) > .ds-alert__action { margin-inline-start: calc(var(--space-inline-sm) * -1); } /* text lines up with the message */
+  .ds-alert:has(.ds-alert__action) > .ds-alert__action { grid-column: 2 / -1; grid-row: 2; justify-self: start; align-self: start; margin-block: 0; }
+  .ds-alert:has(.ds-alert__action) > .ds-alert__details { grid-column: 2 / -1; grid-row: 3; margin: 0; }
+}
+
+/* Show more: extra info folded under the message */
+.ds-alert__more {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: var(--space-inline-xs);
+  margin: var(--space-stack-xs) 0 0; padding: 0;
+  border: 0; background: none; color: inherit; cursor: pointer;
+  font: var(--type-label); letter-spacing: var(--type-label-letter-spacing);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  border-radius: var(--radius-small);
+  outline: var(--focus-ring-width) solid transparent; outline-offset: 2px;
+}
+.ds-alert__more:hover { text-decoration-thickness: 2px; }
+.ds-alert__more:focus-visible { outline-color: var(--color-border-focus); }
+.ds-alert__more .ds-icon { --_size: var(--size-icon-sm); transition: transform var(--duration-250) var(--easing-liquid); }
+.ds-alert__more[aria-expanded="true"] .ds-icon { transform: rotate(180deg); }
+/* The details open on their own row under the message, the action and ✕, lined up with the text */
+.ds-alert > .ds-alert__details { order: 10; flex: 0 0 calc(100% - var(--size-icon-md) - var(--space-inline-md)); margin-inline-start: calc(var(--size-icon-md) + var(--space-inline-md)); margin-block-start: calc(var(--space-stack-sm) - var(--space-inline-md)); }
+.ds-alert__details { font: var(--type-body-sm); letter-spacing: var(--type-body-sm-letter-spacing); }
+.ds-alert__details > * { margin: 0; }
+.ds-alert__details > * + * { margin-top: var(--space-stack-xs); }
+.ds-alert__details:not([hidden]) { animation: ds-alert-more var(--duration-250) var(--easing-liquid); }
+@keyframes ds-alert-more { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .ds-alert__details:not([hidden]) { animation: none; } .ds-alert__more .ds-icon { transition: none; } }
+
+/* Older inline links under the message (prefer __action on the right) */
+.ds-alert__actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); align-items: center; margin-top: var(--space-stack-xs); font: var(--type-label); }
+
+.ds-alert__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-control-desktop-sm);
+  height: var(--size-control-desktop-sm);
+  align-self: center;
+  margin: calc(var(--space-inline-xs) * -1) calc(var(--space-inline-sm) * -1) calc(var(--space-inline-xs) * -1) 0;
+  border: 0;
+  border-radius: var(--radius-control); /* follows the theme's roundness, like every hover shape */
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: var(--focus-ring-width) solid transparent;
+  transition: background-color var(--duration-150) var(--easing-standard);
+}
+.ds-alert__close .ds-icon { --_size: var(--size-icon-sm); }
+/* Same hover and press as the action: a tint of the banner's own color */
+.ds-alert__close:hover { background: color-mix(in srgb, var(--_fg-tone) 12%, transparent); }
+.ds-alert__close:active { background: color-mix(in srgb, var(--_fg-tone) 20%, transparent); }
+.ds-alert__close:focus-visible { outline-color: var(--color-border-focus); }
+
+.ds-alert[data-entering] { animation: ds-alert-in var(--duration-250) var(--easing-liquid); }
+@keyframes ds-alert-in { from { opacity: 0; transform: translateY(-6px) scale(0.99); } }
+@media (prefers-reduced-motion: reduce) { .ds-alert[data-entering] { animation: none; } }
+@media (forced-colors: active) { .ds-alert { border: 1px solid CanvasText; } }

@@ -1,0 +1,254 @@
+#v-about .ab { background: var(--color-background-page); color: var(--color-text-primary); }
+#v-about .ab :where(h1, h2, h3, p, figure, ol, ul) { margin: 0; padding: 0; }
+#v-about .ab h1 { font: var(--type-display); letter-spacing: var(--type-display-letter-spacing); }
+#v-about .ab h2 { font: var(--type-heading-lg); }
+#v-about .ab h3 { font: var(--type-heading-sm); }
+#v-about .ab p, #v-about .ab li, #v-about .ab summary { font: var(--type-body-md); max-width: 65ch; }
+#v-about .ab-sec { padding-block: var(--space-inset-xl); }
+#v-about .ab-alt { background: var(--color-background-surface); }
+#v-about .ab-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-desktop-gutter); row-gap: var(--space-stack-lg); max-width: var(--grid-desktop-max-width); margin: 0 auto; padding-inline: var(--grid-desktop-margin); box-sizing: content-box; }
+#v-about .ab-label { font: var(--type-label); color: var(--color-text-secondary); }
+#v-about .ab-text { display: grid; gap: var(--space-stack-md); justify-items: start; align-content: center; }
+#v-about .ab-text p { font: var(--type-body-lg); max-width: 52ch; }
+#v-about .ab-photo img { display: block; width: 100%; height: auto; border-radius: 24px; }
+#v-about .ab-me { cursor: pointer; max-width: none; }
+#v-about .ab-head { grid-column: 1 / -1; display: grid; gap: var(--space-stack-sm); }
+#v-about .ab-co { color: var(--color-text-secondary); font: var(--type-label); }
+#v-about .ab ul.ab-tags { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-stack-sm); }
+#v-about .ab ul.ab-tags li { margin: 0; }
+#v-about .ab-body { display: grid; gap: var(--space-stack-md); align-content: start; }
+#v-about .ab-body summary.ds-button { width: fit-content; font: var(--type-label); color: var(--color-text-primary); margin-inline-start: calc(-1 * var(--space-inset-md)); } /* ghost: its label lines up with the text above */
+#v-about .ab-body summary::after { content: none; }
+#v-about .ab-body summary::-webkit-details-marker { display: none; }
+#v-about .ab-chev { width: var(--size-icon-sm); height: var(--size-icon-sm); transition: transform var(--duration-150) var(--easing-standard); }
+#v-about .ab-body details[open] .ab-chev { transform: rotate(180deg); }
+#v-about .ab-body details:not([open]) .ab-open, #v-about .ab-body details[open] .ab-closed { display: none; }
+#v-about .ab .ab-body details ul { list-style: disc; padding-left: var(--space-inset-lg); display: grid; gap: var(--space-stack-md); margin-top: var(--space-stack-md); color: var(--color-text-secondary); }
+#v-about .ab .ab-body details li { margin: 0; font: var(--type-body-md); color: var(--color-text-secondary); }
+#v-about .ab .ab-body details li::marker { color: var(--color-background-primary); }
+#v-about .ab-floor { display: block; height: 6px; background: var(--color-background-accent); }
+
+/* A: side by side, then a vertical path the figure walks down */
+#v-about .ab-a .ab-photo { grid-column: 1 / 6; position: relative; align-self: center; padding-bottom: 58px; }
+#v-about .ab-a .ab-photo .ab-floor { position: absolute; bottom: 52px; left: -24px; right: -24px; }
+#v-about .ab-a .ab-photo .ab-me { position: absolute; left: -48px; bottom: 58px; }
+#v-about .ab-a .ab-text { grid-column: 7 / 13; }
+#v-about .ab-a .ab-path { grid-column: 1 / -1; list-style: none; position: relative; }
+#v-about .ab-a .ab-path li { display: grid; grid-template-columns: 220px 96px 1fr; max-width: none; padding-bottom: var(--space-stack-xl); }
+#v-about .ab-a .ab-years { font: var(--type-heading-sm); text-align: right; }
+#v-about .ab-a .ab-rail { justify-self: center; width: 4px; background: var(--color-background-accent); opacity: .5; margin-bottom: calc(-1 * var(--space-stack-xl)); }
+#v-about .ab-a .ab-path .ab-me { position: absolute; top: 0; left: 0; transition: transform .6s ease; }
+
+/* B: a big hello, then a level you walk from left to right */
+#v-about .ab-b .ab-text { grid-column: 1 / 7; }
+#v-about .ab-b .ab-duo { grid-column: 8 / 13; position: relative; align-self: center; padding-bottom: 140px; }
+#v-about .ab-b .ab-duo .ab-photo img { border-radius: 50%; width: 78%; margin-left: auto; aspect-ratio: 1; object-fit: cover; }
+#v-about .ab-b .ab-duo .ab-me { position: absolute; left: 0; bottom: 6px; z-index: 1; }
+#v-about .ab-b .ab-duo .ab-photo img { cursor: pointer; }
+#v-about .ab-build { position: absolute; inset: 0; pointer-events: none; }
+#v-about .ab-b .ab-text p { font: var(--type-body-md); max-width: 60ch; }
+#v-about .ab-b .ab-intro h1 { font: var(--type-heading-lg); letter-spacing: var(--type-heading-lg-letter-spacing); }
+#v-about .ab-b .ab-duo .ab-floor { position: absolute; bottom: 0; left: 0; right: 0; }
+#v-about .ab-b .ab-level { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; padding-top: var(--space-stack-xl); }
+#v-about .ab-b .ab-level button { white-space: normal; min-width: 0; border-radius: 0; justify-content: stretch; display: grid; gap: var(--space-stack-xs); align-content: start; justify-items: center; text-align: center; background: none; border: 0; border-top: 6px solid var(--color-background-accent); padding: var(--space-inset-md) var(--space-inset-sm); cursor: pointer; color: var(--color-text-secondary); font: var(--type-body-md); }
+#v-about .ab-b .ab-level button[aria-pressed="true"] { border-top-color: var(--color-background-primary); color: var(--color-text-primary); }
+#v-about .ab-b .ab-years { font: var(--type-label); }
+#v-about .ab-b .ab-level .ab-me { position: absolute; top: 0; left: 0; pointer-events: none; }
+#v-about .ab-b .ab-panel { grid-column: 3 / 11; min-height: 220px; }
+
+/* B: the rest of the page */
+#v-about .ab-skill { grid-column: span 4; display: grid; gap: var(--space-stack-md); align-content: start; }
+#v-about .ab-skill ul, #v-about .ab-edu ul { list-style: none; display: grid; gap: var(--space-stack-md); }
+#v-about .ab-edu { grid-column: 1 / -1; display: grid; gap: var(--space-stack-md); border-top: 1px solid var(--color-border-subtle); padding-top: var(--space-inset-xl); }
+#v-about .ab-edu ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-xl); }
+
+/* the personal paragraph, with pixel pictures inside the sentences */
+
+/* About: her five lines as short paragraphs, pictures closing each one */
+#v-about .ab-b .ab-text { grid-column: 1 / 8; gap: var(--space-stack-md); }
+#v-about .ab-b .ab-duo { grid-column: 9 / 13; padding-bottom: var(--space-128); }
+#v-about .ab-b .ab-text .ab-story { display: grid; gap: var(--space-stack-md); }
+#v-about .ab-b .ab-text .ab-story p { font: var(--type-body-md); max-width: 68ch; }
+#v-about .ab-b .ab-text .ab-story p { line-height: 32px; }
+#v-about .ab-keep { white-space: nowrap; }
+#v-about .ab-w { display: inline-block; vertical-align: top; }
+#v-about .ab-w > span { display: inline-block; vertical-align: top; }
+#v-about .ab-pi { display: inline-block; height: 32px; margin-inline: var(--space-inline-sm) var(--space-inline-xs); cursor: pointer; }
+#v-about .ab-pi canvas { display: block; height: 32px; width: auto; max-width: none; }
+/* each line rises out of a mask, the Tax center title's movement */
+#v-about .ab-wait .ab-w > span { visibility: hidden; }
+#v-about .ab-in .ab-w { overflow: clip; padding-block-end: .14em; margin-block-end: -.14em; }
+#v-about .ab-in .ab-w > span { animation: ab-rise var(--duration-1000) var(--easing-liquid) both; animation-delay: calc(var(--l, 0) * .45s + .1s); }
+@keyframes ab-rise { from { transform: translateY(110%) rotate(8deg); } }
+#v-about .ab-b > .ab-sec:first-child { padding-block: var(--space-inset-xl); }
+
+/* How I work: the intro centred, then a row of blocks to jump into */
+#v-about .ab-b .ab-mid, #v-about .ab-b .ab-bio { grid-column: 1 / -1; justify-items: center; text-align: center; }
+#v-about .ab-b .ab-bio { display: grid; gap: var(--space-stack-md); margin-top: calc(-1 * var(--space-stack-md)); }
+#v-about .ab-b .ab-bio p { font: var(--type-body-lg); max-width: 62ch; }
+#v-about .ab-values { grid-column: 1 / -1; list-style: none; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-stack-lg) var(--grid-desktop-gutter); text-align: center; }
+#v-about .ab-values li { display: grid; gap: var(--space-stack-md); align-content: start; justify-items: center; max-width: none; }
+#v-about .ab-block { display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: pointer; }
+#v-about .ab-block canvas { max-width: 64px; max-height: 64px; width: auto; height: auto; min-width: 48px; }
+#v-about .ab-ground { display: block; width: 120px; height: 4px; margin-top: var(--space-48); background: var(--color-background-accent); }
+#v-about .ab-runner { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; transition: transform .4s ease-in-out; }
+
+@media (max-width: 767px) {
+  #v-about .ab-keep { white-space: normal; }
+  #v-about .ab-values { grid-template-columns: 1fr; gap: var(--space-stack-lg); }
+  #v-about .ab-grid .ab-text, #v-about .ab-grid .ab-duo { grid-column: 1 / -1; }
+  #v-about .ab-grid .ab-skill { grid-column: 1 / -1; }
+  #v-about .ab-edu ul { grid-template-columns: 1fr; }
+  #v-about .ab-b .ab-duo .ab-photo img { margin: 0 auto; }
+  #v-about .ab-sec { padding-block: var(--space-inset-xl); }
+  #v-about .ab-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: var(--grid-mobile-margin); box-sizing: border-box; }
+  #v-about .ab-grid > *, #v-about .ab-grid .ab-photo, #v-about .ab-grid .ab-text, #v-about .ab-grid .ab-duo { grid-column: 1 / -1; }
+  #v-about .ab-a .ab-photo .ab-floor { left: 0; right: 0; }
+  #v-about .ab-a .ab-photo .ab-me { left: -16px; }
+  #v-about .ab-a .ab-path li { grid-template-columns: 56px 1fr; }
+  #v-about .ab-a .ab-years { grid-column: 2; grid-row: 1; text-align: left; margin-bottom: var(--space-stack-sm); }
+  #v-about .ab-a .ab-rail { grid-column: 1; grid-row: 1 / 3; }
+  #v-about .ab-a .ab-body { grid-column: 2; }
+  #v-about .ab-b .ab-level, #v-about .ab-b .ab-panel { grid-column: 1 / -1; }
+  #v-about .ab-b .ab-level { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-stack-xl); }
+  #v-about .ab-a .ab-path .ab-me { width: 57px; }
+}
+
+@media (max-width: 767px) {
+}
+
+/* My path so far: stops and their content share one left edge */
+#v-about .ab-b .ab-level button { justify-items: start; text-align: left; padding-inline: 0 var(--space-inset-md); }
+#v-about .ab-b .ab-panel { grid-column: 1 / 9; }
+
+/* one section per screen on desktop */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  #v-about .ab-b > .ab-sec { min-height: calc(100vh - 64px); box-sizing: border-box; display: grid; align-content: center; padding-block: var(--space-inset-xl); }
+  #v-about .ab-b > .ab-sec > .ab-grid { width: calc(100% - 2 * var(--grid-desktop-margin)); }
+}
+@media (max-width: 767px) {
+  #v-about .ab-b .ab-panel { grid-column: 1 / -1; }
+}
+
+#v-about .ab-body details { border: 0; padding: 0; }
+
+/* Soft blue glows down the whole page, swapping sides, on white */
+#v-about .ab {
+  --glow: color-mix(in srgb, var(--color-background-accent) 75%, transparent);
+  --glow-deep: color-mix(in srgb, var(--color-background-primary) 30%, transparent);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(75% 620px at 100% 2%, var(--glow), transparent),
+    radial-gradient(65% 640px at 0% 17%, var(--glow-deep), transparent),
+    radial-gradient(75% 760px at 100% 36%, var(--glow), transparent),
+    radial-gradient(70% 720px at 0% 55%, var(--glow), transparent),
+    radial-gradient(70% 700px at 100% 72%, var(--glow-deep), transparent),
+    radial-gradient(75% 700px at 0% 90%, var(--glow), transparent);
+}
+#v-about .ab .ab-sec, #v-about .ab .ab-alt { background: transparent; }
+
+/* Opening on white: the photo, the name in a white box over its edge, the story below */
+#v-about .ab-b > .ab-sec:first-child { padding-block: var(--space-stack-xl) var(--space-inset-xl); align-content: start; background: linear-gradient(var(--bg) 88%, transparent); }
+#v-about .ab-b > .ab-sec:first-child > .ab-grid.ab-intro { row-gap: 0; align-items: start; }
+#v-about .ab-b .ab-intro > .ab-duo { grid-column: 1 / 5; grid-row: 1; align-self: start; position: relative; padding: 0 0 112px; }
+#v-about .ab-b .ab-intro .ab-duo .ab-photo img { display: block; width: 100%; height: auto; aspect-ratio: 6 / 7; margin: 0; border-radius: 0; object-fit: cover; object-position: 62% 50%; cursor: pointer; }
+#v-about .ab-b .ab-intro .ab-duo .ab-floor { display: none; }
+#v-about .ab-b .ab-intro .ab-duo .ab-me { position: absolute; left: 0; bottom: 4px; cursor: pointer; }
+#v-about .ab-b .ab-intro > .ab-text { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; row-gap: var(--space-stack-md); align-content: start; align-self: start; position: relative; z-index: 1; pointer-events: none; padding-top: var(--space-inset-xl); }
+#v-about .ab-b .ab-intro .ab-text > * { pointer-events: auto; }
+#v-about .ab-b .ab-intro .ab-namebox { grid-column: 4 / -1; justify-self: start; display: grid; gap: var(--space-stack-sm); background: var(--bg); padding: var(--space-inset-lg) var(--space-inset-xl); }
+#v-about .ab-b .ab-intro .ab-text .ab-story { grid-column: 5 / -1; background: var(--bg); padding: var(--space-inset-md) var(--space-inset-lg); margin: 0; }
+#v-about .ab-b .ab-intro h1 { font: var(--type-display); letter-spacing: var(--type-display-letter-spacing); }
+#v-about .ab-b .ab-intro .ab-text .ab-story p { font: var(--type-body-lg); line-height: 36px; max-width: none; }
+#v-about .ab-b .ab-intro .ab-pi, #v-about .ab-b .ab-intro .ab-pi canvas { height: 32px; }
+/* nothing of the text shows until the photo is built */
+#v-about .ab-b .ab-intro .ab-namebox, #v-about .ab-b .ab-intro .ab-story { transition: opacity .3s var(--easing-standard); }
+#v-about .ab-b .ab-intro .ab-wait > * { opacity: 0; pointer-events: none; }
+@media (max-width: 767px) {
+  #v-about .ab-b .ab-intro > .ab-duo { grid-column: 1 / -1; }
+  #v-about .ab-b .ab-intro > .ab-text { grid-column: 1 / -1; grid-row: 2; grid-template-columns: minmax(0, 1fr); padding-top: var(--space-inset-md); }
+  #v-about .ab-b .ab-intro .ab-namebox, #v-about .ab-b .ab-intro .ab-text .ab-story { grid-column: 1; padding: 0; }
+}
+
+/* fit one screen: solid white, tighter story, face clear of the name box */
+#v-about .ab-b > .ab-sec:first-child { background: var(--bg); }
+#v-about .ab-b .ab-intro .ab-duo .ab-photo img { object-position: 85% 50%; }
+#v-about .ab-b .ab-intro .ab-text .ab-story { gap: var(--space-stack-sm); padding: 0 0 0 var(--space-inset-lg); }
+#v-about .ab-b .ab-intro .ab-text .ab-story p { line-height: 32px; }
+@media (max-width: 767px) {
+  #v-about .ab-b .ab-intro .ab-duo .ab-photo img { aspect-ratio: 1; }
+  #v-about .ab-b .ab-intro .ab-text .ab-story { padding: 0; }
+}
+#v-about .ab-b .ab-intro .ab-text .ab-story { gap: var(--space-inline-md); }
+
+/* rounded corners, the theme's card radius; the flying pixels settle into the same shape */
+#v-about .ab-b .ab-intro .ab-duo .ab-photo img, #v-about .ab-b .ab-intro .ab-namebox { border-radius: var(--radius-card); }
+
+/* where she is, under the name in the same box */
+#v-about .ab-b .ab-intro .ab-where { font: var(--type-body-lg); line-height: 32px; margin: 0; }
+
+/* a step to the right, to give her face room */
+@media (min-width: 768px) { #v-about .ab-b .ab-intro .ab-namebox { margin-left: var(--space-stack-lg); } }
+
+/* How I work: smaller point titles, a step down the type scale */
+#v-about .ab-values h3 { font: var(--type-heading-xs); letter-spacing: var(--type-heading-xs-letter-spacing); }
+/* narrow windows: two columns, so no title needs a third line */
+@media (min-width: 768px) and (max-width: 999px) { #v-about .ab-values { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* each picture sits right beside its words */
+#v-about .ab-b .ab-intro .ab-pi { margin-inline: var(--space-2) 0; }
+
+/* How I work: the line sits closer under its pixel icon */
+#v-about .ab-b .ab-values .ab-ground { margin-top: var(--space-stack-md); }
+
+/* Sofia at work: its own screen, the two paragraphs under the title */
+#v-about .ab-b .ab-work .ab-bio { margin-top: 0; }
+/* the six points fit one screen */
+@media (min-width: 768px) { #v-about .ab-b .ab-values { row-gap: var(--space-stack-md); } }
+
+/* every section title is centred */
+#v-about .ab-b .ab-head { justify-items: center; text-align: center; }
+#v-about .ab-b :is(.ab-skill, .ab-edu) { text-align: center; }
+#v-about .ab-b .ab-skill ul { justify-content: center; list-style-position: inside; padding-inline: 0; }
+#v-about .ab-b .ab-edu ul { padding-inline: 0; }
+
+/* Sofia at work leads this part of the page: the sections after it sit one step down the type scale */
+#v-about .ab-b .ab-work ~ .ab-sec h2 { font: var(--type-heading-md); letter-spacing: var(--type-heading-md-letter-spacing); }
+#v-about .ab-b .ab-work ~ .ab-sec h3 { font: var(--type-heading-xs); letter-spacing: var(--type-heading-xs-letter-spacing); }
+/* Education is a section of its own, so it matches the section titles */
+#v-about .ab-b .ab-work ~ .ab-sec .ab-edu h3 { font: var(--type-heading-md); letter-spacing: var(--type-heading-md-letter-spacing); }
+
+/* no line above Education; the space does the separating */
+#v-about .ab-b .ab-edu { border-top: 0; padding-top: var(--space-inset-md); }
+/* her desk, centred under the work text */
+#v-about .ab-b .ab-desk { grid-column: 1 / -1; justify-self: center; width: 150px; height: 108px; max-width: 100%; }
+
+/* one scroll, one section: native snapping, the same way the Projects page does it */
+@media (min-width: 768px) {
+  html:has(body:not(.demo-mode) #v-about:not([hidden])) { scroll-snap-type: y mandatory; scroll-padding-top: 64px; }
+  #v-about .ab-b > .ab-sec { scroll-snap-align: start; scroll-snap-stop: always; }
+}
+
+/* My path so far: the title and timeline stay put, only the content below grows */
+#v-about .ab-b > #ab-path.ab-sec { align-content: start; padding-top: var(--space-stack-xl); }
+/* the figure can run off the side without a sideways scroll */
+#v-about .ab-b > .ab-sec { overflow-x: clip; }
+
+/* the pixel field along the bottom of the first screen: she follows the cursor along it */
+#v-about .ab-b .ab-intro > .ab-duo { padding-bottom: 0; }
+#v-about .ab-b > .ab-sec:first-child { position: relative; padding-bottom: 104px; }
+#v-about .ab-b .ab-field { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; pointer-events: none; }
+#v-about .ab-field .ab-grass { position: absolute; inset: 0; width: 100%; height: 100%; }
+#v-about .ab-field .ab-me { position: absolute; left: 0; bottom: 18px; pointer-events: none; }
+
+/* Education: the same gap under its title as under Skills and technologies */
+#v-about .ab-b .ab-edu { row-gap: var(--space-stack-lg); }
+
+/* a small pixel icon over each skills group */
+#v-about .ab-skillpi { justify-self: center; height: 40px; }
+#v-about .ab-skillpi canvas { display: block; height: 40px; width: auto; }
+/* the last screen keeps the footer in view with the icons added */
+#v-about .ab-b > .ab-sec:last-child { padding-block: var(--space-inset-md); }
+
+/* phones: 64 between the field and the next section */
+@media (max-width: 767px) { #v-about .ab-b > .ab-sec.ab-work { padding-top: var(--space-stack-xl); } }

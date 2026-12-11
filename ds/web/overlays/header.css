@@ -1,0 +1,86 @@
+/* Header. Spec: components/header/README.md. Needs build/web/tokens.css (+ icon-button, link) and header.js.
+
+   App:    <header class="ds-header">
+             <div class="ds-header__bar">
+               <button class="ds-button ds-icon-button" data-variant="ghost" aria-label="Back">…arrow-left…</button>   optional
+               <h1 class="ds-header__title">Activity</h1>
+               <div class="ds-header__actions">…icon buttons…</div>
+             </div>
+           </header>
+   Large:  <header class="ds-header" data-variant="large"> …bar, with <span class="ds-header__title" aria-hidden="true">Activity</span>… </header>
+           <h1 class="ds-header__large">Activity</h1>      right after the header; the bar's title shows once it scrolls away
+   Website: <header class="ds-header" data-variant="site"><div class="ds-header__bar">
+              <a class="ds-header__brand" href="/">Studio</a>
+              <nav class="ds-header__nav" aria-label="Main"><a href="/work" aria-current="page">Work</a>…</nav>
+              <div class="ds-header__actions">…a Button… <button class="ds-button ds-icon-button ds-header__menu" data-variant="ghost" aria-label="Menu" data-dialog-open="menu">…list…</button></div>
+            </div></header>  + a Drawer <dialog class="ds-dialog" data-variant="drawer" id="menu"> with the same links */
+
+.ds-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-index-sticky);
+  background: var(--surface-bar-bg);
+  color: var(--color-text-primary);
+  -webkit-backdrop-filter: var(--surface-bar-backdrop);
+  backdrop-filter: var(--surface-bar-backdrop);
+  box-shadow: 0 var(--border-width-1) 0 transparent;
+  transition: box-shadow var(--duration-200) var(--easing-standard);
+}
+/* The line appears only once the page has scrolled (header.js sets data-scrolled) */
+.ds-header[data-scrolled] { box-shadow: 0 var(--border-width-1) 0 var(--color-border-subtle); }
+
+.ds-header__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-height: var(--size-control-mobile-lg);
+  max-width: var(--header-max-width, none);
+  margin: 0 auto;
+  padding: var(--space-inline-xs) var(--header-padding-inline, var(--space-inset-lg));
+}
+@media (min-width: 600px) { .ds-header__bar { min-height: 64px; } }
+.ds-header__bar > .ds-icon-button:first-child { margin-inline-start: calc(var(--space-inline-sm) * -1); }
+.ds-header__title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-heading-sm); letter-spacing: var(--type-heading-sm-letter-spacing); }
+.ds-header__actions { display: flex; align-items: center; gap: var(--space-inline-xs); margin-inline-start: auto; }
+.ds-header__actions > .ds-icon-button:last-child { margin-inline-end: calc(var(--space-inline-sm) * -1); }
+
+/* Large title: it flows up into the bar when you scroll past it */
+.ds-header[data-variant="large"] .ds-header__title { opacity: 0; transform: translateY(8px); transition: opacity var(--duration-200) var(--easing-standard), transform var(--duration-300) var(--easing-liquid); }
+.ds-header[data-variant="large"][data-collapsed] .ds-header__title { opacity: 1; transform: none; }
+.ds-header__large { margin: 0; padding: var(--space-stack-xs) var(--space-inset-lg) var(--space-stack-md); font: var(--type-heading-lg); letter-spacing: var(--type-heading-lg-letter-spacing); transition: opacity var(--duration-200) var(--easing-standard); }
+.ds-header[data-variant="large"][data-collapsed] + .ds-header__large { opacity: 0; }
+
+/* Website */
+.ds-header__brand { font: var(--type-heading-sm); font-size: 22px; letter-spacing: var(--type-heading-sm-letter-spacing); color: var(--color-text-primary); text-decoration: none; border-radius: var(--radius-small); outline: var(--focus-ring-width) solid transparent; }
+.ds-header__brand:focus-visible { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+.ds-header__nav { display: flex; align-items: center; gap: var(--space-inline-xs); margin-inline-start: auto; }
+.ds-header__nav a {
+  position: relative; display: inline-flex; align-items: center; min-height: var(--size-control-desktop-md); padding: 0 var(--space-inline-md);
+  border-radius: var(--radius-control); color: var(--color-text-primary); font: var(--type-label); text-decoration: none;
+  outline: var(--focus-ring-width) solid transparent; transition: background-color var(--duration-150) var(--easing-standard);
+}
+.ds-header__nav a:hover { background: var(--color-background-hover); }
+.ds-header__nav a:focus-visible { outline-color: var(--color-border-focus); }
+.ds-header__nav a[aria-current="page"]::after { content: ""; position: absolute; left: var(--space-inline-md); right: var(--space-inline-md); bottom: 4px; height: 2px; border-radius: 1px; background: var(--color-background-primary); }
+.ds-header[data-variant="site"] .ds-header__actions { margin-inline-start: var(--space-inline-md); }
+.ds-header__menu { display: none; }
+@media (max-width: 799px) {
+  .ds-header__nav { display: none; }
+  .ds-header__menu { display: inline-flex; }
+  .ds-header[data-variant="site"] .ds-header__actions { margin-inline-start: auto; }
+}
+@media (max-width: 599px) {
+  .ds-header__bar { padding: var(--space-inline-xs) var(--space-inset-md); }
+  .ds-header__large { padding-inline: var(--space-inset-md); }
+}
+/* Links inside the phone menu drawer */
+.ds-dialog .ds-header__nav { display: flex; flex-direction: column; align-items: stretch; margin: 0; }
+.ds-dialog .ds-header__nav a { min-height: var(--size-touch-target); font: var(--type-body-lg); border-radius: max(var(--radius-small), calc(var(--radius-card) - var(--space-inline-sm))); }
+.ds-dialog .ds-header__nav a[aria-current="page"] { background: var(--color-background-primary-subtle); color: var(--color-text-on-primary-subtle); }
+.ds-dialog .ds-header__nav a[aria-current="page"]::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .ds-header[data-variant="large"] .ds-header__title { transform: none; } }
+
+/* WCAG 2.2 · 2.4.11 Focus not obscured: when the keyboard moves focus, the page scrolls far enough that the
+   sticky header never covers the focused element */
+html:has(.ds-header) { scroll-padding-top: calc(64px + var(--space-stack-md)); }

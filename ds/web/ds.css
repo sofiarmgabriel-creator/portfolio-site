@@ -1,0 +1,43 @@
+/* The whole design system for the web in one file. Spec: components/<name>/README.md
+   Load the tokens and icons first, then this:
+     <link rel="stylesheet" href="build/web/tokens.css">
+     <link rel="stylesheet" href="build/web/icons.css">
+     <link rel="stylesheet" href="components/web/ds.css">
+   and the behavior: <script type="module" src="components/web/ds.js"></script> */
+@import "utilities.css";
+@import "surface.css";
+@import "icon/icon.css";
+@import "typography/text.css";
+@import "typography/heading.css";
+@import "typography/link.css";
+@import "button/button.css";
+@import "icon-button/icon-button.css";
+@import "forms/input.css";
+@import "forms/field.css";
+@import "forms/choice.css";
+@import "forms/switch.css";
+@import "forms/popover.css";
+@import "forms/search.css";
+@import "atoms/badge.css";
+@import "atoms/tag.css";
+@import "atoms/avatar.css";
+@import "atoms/feedback.css";
+@import "atoms/progress.css";
+@import "containers/card.css";
+@import "containers/list.css";
+@import "content/summary.css";
+@import "content/stat.css";
+@import "content/empty.css";
+@import "content/chart.css";
+@import "messages/alert.css";
+@import "messages/toast.css";
+@import "messages/tooltip.css";
+@import "navigation/tabs.css";
+@import "navigation/segmented.css";
+@import "navigation/breadcrumb.css";
+@import "navigation/pagination.css";
+@import "overlays/dialog.css";
+@import "overlays/header.css";
+@import "overlays/tabbar.css";
+@import "layout/footer.css";
+@import "layout/actions.css";

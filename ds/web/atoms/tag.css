@@ -1,0 +1,104 @@
+/* Tag. Spec: components/tag/README.md. Needs build/web/tokens.css, icons.css, ../icon/icon.css.
+
+   Filter:    <button class="ds-tag" type="button" aria-pressed="false">
+                <span class="ds-icon ds-tag__check" data-icon="check" aria-hidden="true"></span>Food</button>
+              (with a leading icon too: when selected, the check replaces it)
+   Removable: <span class="ds-tag">Lisbon<button class="ds-tag__remove" type="button" aria-label="Remove Lisbon">
+                <span class="ds-icon" data-icon="x" aria-hidden="true"></span></button></span>
+   Static:    <span class="ds-tag">Fintech</span>
+   Optional leading icon: <span class="ds-icon" data-icon="…" aria-hidden="true"></span> */
+
+.ds-tag {
+  --_h: var(--size-control-desktop-sm);
+  --_bg: var(--color-background-subtle);
+  --_fg: var(--color-text-primary);
+  --_ring: var(--color-border-default);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  height: var(--_h);
+  margin: 0;
+  padding-inline: var(--space-inline-md);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--_bg);
+  color: var(--_fg);
+  box-shadow: inset 0 0 0 var(--border-width-1) var(--_ring);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-letter-spacing);
+  white-space: nowrap;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  transition:
+    background-color var(--duration-150) var(--easing-standard),
+    color var(--duration-150) var(--easing-standard),
+    transform var(--duration-250) var(--easing-liquid),
+    outline-offset var(--duration-150) var(--easing-enter),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+.ds-tag > .ds-icon { --_size: var(--size-icon-sm); }
+
+/* Filter (a toggle button) */
+button.ds-tag { cursor: pointer; }
+@media (hover: hover) {
+  button.ds-tag:hover:not(:disabled, [aria-pressed="true"]) { --_bg: var(--color-background-hover); }
+}
+button.ds-tag:active:not(:disabled) { transform: scale(1.03, 0.92); }
+.ds-tag:focus-visible { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+.ds-tag__check { display: none; }
+.ds-tag[aria-pressed="true"] {
+  --_bg: var(--color-background-primary-subtle);
+  --_fg: var(--color-text-on-primary-subtle);
+  --_ring: transparent;
+  padding-inline-start: var(--space-inline-sm);
+}
+.ds-tag[aria-pressed="true"] > .ds-tag__check { display: inline-block; }
+.ds-tag[aria-pressed="true"] > .ds-icon:not(.ds-tag__check) { display: none; } /* the check takes the leading icon's place */
+
+/* Removable: the ✕ is its own small round button */
+.ds-tag:has(> .ds-tag__remove) { padding-inline-end: var(--space-inline-xs); }
+.ds-tag__remove {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: max(calc(var(--radius-control) - var(--space-inline-xs)), 2px); /* nested in the tag: its radius minus the gap */
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  outline: var(--focus-ring-width) solid transparent;
+  transition: background-color var(--duration-150) var(--easing-standard), color var(--duration-150) var(--easing-standard);
+}
+.ds-tag__remove > .ds-icon { --_size: var(--size-icon-sm); }
+@media (hover: hover) { .ds-tag__remove:hover { background: var(--color-background-hover); color: var(--color-text-primary); } }
+.ds-tag__remove:active { background: var(--color-background-pressed); }
+.ds-tag__remove:focus-visible { outline-color: var(--color-border-focus); }
+
+/* Disabled */
+button.ds-tag:disabled { --_bg: var(--color-background-subtle); --_fg: var(--color-text-disabled); --_ring: var(--color-border-subtle); cursor: not-allowed; }
+
+/* Mobile: taller, with a 48px tap area */
+@media (max-width: 599px) {
+  .ds-tag { --_h: var(--size-control-mobile-sm); }
+  button.ds-tag::before, .ds-tag__remove::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, var(--size-touch-target));
+    height: max(100%, var(--size-touch-target));
+    transform: translate(-50%, -50%);
+  }
+  .ds-tag__remove { position: relative; }
+}
+
+@media (prefers-reduced-motion: reduce) { button.ds-tag:active { transform: none; } }
+@media (forced-colors: active) {
+  .ds-tag { border: 1px solid CanvasText; }
+  .ds-tag[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+}

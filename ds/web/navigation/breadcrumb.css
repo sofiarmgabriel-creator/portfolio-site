@@ -1,0 +1,56 @@
+/* Breadcrumb: where this page sits ("Help › Payments › Refunds"). Spec: components/breadcrumb/README.md
+   Needs build/web/tokens.css (+ icon, link).
+
+   <nav class="ds-breadcrumb" aria-label="Breadcrumb">
+     <ol>
+       <li><a href="/help">Help</a></li>
+       <li><a href="/help/payments">Payments</a></li>
+       <li><a aria-current="page">Refunds</a></li>        the current page: not a link
+     </ol>
+   </nav>
+   Phones: only the parent shows, as a back link ("‹ Payments"). Long trails (5+): add data-collapse to show
+   first › … › last two. */
+
+.ds-breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; font: var(--type-body-sm); }
+.ds-breadcrumb li { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.ds-breadcrumb li + li::before {
+  content: "";
+  flex: none;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  background: var(--color-text-secondary);
+  -webkit-mask: var(--_sep) center / contain no-repeat;
+  mask: var(--_sep) center / contain no-repeat;
+}
+.ds-breadcrumb { --_sep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128 90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32Z'/%3E%3C/svg%3E"); }
+.ds-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-inline-xs);
+  border-radius: var(--radius-small);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 24ch;
+  outline: var(--focus-ring-width) solid transparent;
+  transition: color var(--duration-150) var(--easing-standard), background-color var(--duration-150) var(--easing-standard);
+}
+.ds-breadcrumb a[href]:hover { color: var(--color-text-primary); background: var(--color-background-hover); text-decoration: underline; text-underline-offset: 3px; }
+.ds-breadcrumb a[href]:focus-visible { outline-color: var(--color-border-focus); }
+.ds-breadcrumb a[aria-current="page"] { color: var(--color-text-primary); font-weight: 600; max-width: none; }
+
+/* Long trails: first › … › last two */
+.ds-breadcrumb[data-collapse] li:not(:first-child, :nth-last-child(-n + 2)) { display: none; }
+.ds-breadcrumb[data-collapse] li:first-child::after { content: "…"; padding-inline: 6px 2px; color: var(--color-text-secondary); }
+
+/* Phones: just the way back up */
+@media (max-width: 599px) {
+  .ds-breadcrumb li:not(:nth-last-child(2)) { display: none; }
+  .ds-breadcrumb li:first-child::after { content: none; }
+  .ds-breadcrumb li:nth-last-child(2)::before { transform: scaleX(-1); }
+  .ds-breadcrumb li:nth-last-child(2) a { min-height: var(--size-touch-target, 48px); }
+}
+@media (forced-colors: active) { .ds-breadcrumb li + li::before { background: CanvasText; } }

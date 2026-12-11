@@ -1,0 +1,144 @@
+/* Dialog (bottom sheet on phones) and Drawer. Spec: components/dialog/README.md
+   Needs build/web/tokens.css (+ icons, button, icon-button, layout/actions.css) and dialog.js.
+
+   <button class="ds-button" data-dialog-open="close-acct">Close account</button>
+   <dialog class="ds-dialog" id="close-acct" aria-labelledby="close-acct-title" aria-describedby="close-acct-desc" data-size="sm" data-tone="error" data-modal>
+     <div class="ds-dialog__header">                    icon · title · ✕ on one line; the description under the title
+       <span class="ds-dialog__icon"><span class="ds-icon" data-icon="warning-circle" aria-hidden="true"></span></span>   optional
+       <div class="ds-dialog__titles">
+         <h2 class="ds-dialog__title" id="close-acct-title">Close your account?</h2>
+         <p class="ds-dialog__description" id="close-acct-desc">This can't be undone.</p>        optional
+       </div>
+       <button class="ds-button ds-icon-button ds-dialog__close" data-variant="ghost" data-size="sm" aria-label="Close" data-dialog-close>…x…</button>
+     </div>
+     <div class="ds-dialog__body">…</div>
+     <div class="ds-dialog__footer">                    an actions group: layout/actions.css
+       <button class="ds-button" data-variant="secondary" data-dialog-close autofocus>Keep account</button>
+       <button class="ds-button" data-variant="primary" data-tone="danger" data-dialog-close="confirm">Close account</button>
+     </div>
+   </dialog>
+   The ✕ is standard: every dialog has one (destructive confirmations too: it's the same as the safe button).
+   data-size="sm|lg" · data-variant="drawer|fullscreen" · data-tone="error|warning|success|info" (icon color)
+   data-modal: clicking the dimmed page doesn't close it (for destructive confirmations). */
+
+.ds-dialog {
+  --_r: min(var(--radius-sheet), 28px);
+  width: calc(100% - 2 * var(--space-inset-md));
+  max-width: 560px;
+  max-height: calc(100dvh - 2 * var(--space-inset-lg));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--_r);
+  background: var(--surface-raised-bg);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  backdrop-filter: var(--surface-backdrop);
+  color: var(--color-text-primary);
+  box-shadow: var(--surface-raised-shadow);
+  overflow: hidden;
+  flex-direction: column;
+}
+.ds-dialog[open] { display: flex; animation: ds-dialog-in var(--duration-250) var(--easing-liquid); }
+.ds-dialog[data-closing] { animation: ds-dialog-out var(--duration-150) var(--easing-exit) forwards; }
+.ds-dialog::backdrop { background: var(--color-background-inverse); opacity: 0.4; animation: ds-backdrop-in var(--duration-250) var(--easing-standard); }
+.ds-dialog[data-closing]::backdrop { opacity: 0; transition: opacity var(--duration-150); }
+.ds-dialog[data-size="sm"] { max-width: 400px; }
+.ds-dialog[data-size="lg"] { max-width: 720px; }
+
+/* Header: the same pattern as the Card's header (titles group + a trailing icon button).
+   Row 1: icon · title · ✕, centered on each other. Row 2: the description, lined up with the title. */
+.ds-dialog__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-inline-md);
+  row-gap: var(--space-stack-xs);
+  align-items: center;
+  padding: var(--space-inset-lg) var(--space-inset-lg) 0;
+}
+.ds-dialog__titles { display: contents; }
+/* Icon: centered on the title's FIRST line, like the ✕ (it borrows the title's font only to measure 1lh) */
+.ds-dialog__icon { grid-column: 1; grid-row: 1; align-self: start; font: var(--type-heading-sm); margin-top: calc((1lh - 40px) / 2); }
+.ds-dialog__title { grid-column: 2; grid-row: 1; margin: 0; font: var(--type-heading-sm); letter-spacing: var(--type-heading-sm-letter-spacing); text-wrap: balance; }
+.ds-dialog__description { grid-column: 2 / 4; grid-row: 2; margin: 0; font: var(--type-body-sm); letter-spacing: var(--type-body-sm-letter-spacing); color: var(--color-text-secondary); text-wrap: pretty; }
+/* No icon: the title and description start at the edge */
+.ds-dialog__header:not(:has(> .ds-dialog__icon)) .ds-dialog__title { grid-column: 1 / 3; }
+.ds-dialog__header:not(:has(> .ds-dialog__icon)) .ds-dialog__description { grid-column: 1 / 4; }
+/* ✕: top-right corner, lined up with the title's FIRST line (so a two-line title doesn't push it down to the middle),
+   and pulled in on the right so its icon lines up with the edge of the content.
+   It borrows the title's font only to measure that line (1lh); it has no text of its own. */
+.ds-dialog .ds-dialog__header > .ds-icon-button {
+  --_x: var(--size-control-desktop-sm);
+  grid-column: 3; grid-row: 1; align-self: start;
+  font: var(--type-heading-sm);
+  margin: calc((1lh - var(--_x)) / 2) calc(var(--space-inline-sm) * -1) 0 0;
+}
+.ds-dialog__icon {
+  --_bg: var(--color-background-info-subtle); --_fg: var(--color-text-info);
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--_bg); color: var(--_fg);
+}
+.ds-dialog__icon .ds-icon { --_size: var(--size-icon-lg); }
+.ds-dialog[data-tone="error"] .ds-dialog__icon { --_bg: var(--color-background-error-subtle); --_fg: var(--color-text-error); }
+.ds-dialog[data-tone="warning"] .ds-dialog__icon { --_bg: var(--color-background-warning-subtle); --_fg: var(--color-text-warning); }
+.ds-dialog[data-tone="success"] .ds-dialog__icon { --_bg: var(--color-background-success-subtle); --_fg: var(--color-text-success); }
+
+/* A clear gap between the header and the content (16px), so the title block reads as its own group */
+.ds-dialog__body { flex: 1; overflow-y: auto; padding: var(--space-stack-md) var(--space-inset-lg) var(--space-stack-md); font: var(--type-body-md); color: var(--color-text-secondary); }
+.ds-dialog__body > :first-child { margin-top: 0; }
+/* The footer is an actions group (layout/actions.css): same order, size and phone stacking as everywhere */
+.ds-dialog__footer { padding: var(--space-inline-md) var(--space-inset-lg) var(--space-inset-lg); }
+
+/* Drawer: a panel from the right edge */
+.ds-dialog[data-variant="drawer"] {
+  width: min(360px, 100% - var(--space-inset-xl));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  border-radius: var(--_r) 0 0 var(--_r);
+}
+.ds-dialog[data-variant="drawer"][open] { animation: ds-drawer-in var(--duration-300) var(--easing-liquid); }
+.ds-dialog[data-variant="drawer"][data-closing] { animation: ds-drawer-out var(--duration-200) var(--easing-exit) forwards; }
+
+/* Fullscreen: fills the whole window, for a task that needs all of it (a demo, a long form). Same header, the body takes the rest. */
+.ds-dialog[data-variant="fullscreen"] {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+.ds-dialog[data-variant="fullscreen"] .ds-dialog__body { display: grid; align-content: center; }
+
+/* Phones: a dialog becomes a bottom sheet */
+@media (max-width: 599px) {
+  .ds-dialog:not([data-variant="drawer"]):not([data-variant="fullscreen"]) {
+    width: 100%;
+    max-width: none !important;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    border-radius: var(--_r) var(--_r) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .ds-dialog:not([data-variant="drawer"]):not([data-variant="fullscreen"])::before { content: ""; align-self: center; flex: none; width: 36px; height: 4px; margin-top: var(--space-inline-sm); border-radius: 2px; background: var(--color-border-default); }
+  .ds-dialog:not([data-variant="drawer"]):not([data-variant="fullscreen"])[open] { animation: ds-sheet-up var(--duration-300) var(--easing-liquid); }
+  .ds-dialog:not([data-variant="drawer"]):not([data-variant="fullscreen"])[data-closing] { animation: ds-sheet-down var(--duration-200) var(--easing-exit) forwards; }
+  .ds-dialog__header { padding: var(--space-inset-md) var(--space-inset-md) 0; }
+  .ds-dialog .ds-dialog__header > .ds-icon-button { --_x: var(--size-control-mobile-sm); }
+  .ds-dialog__body { padding-inline: var(--space-inset-md); }
+  .ds-dialog__footer { padding: var(--space-inline-md) var(--space-inset-md) var(--space-inset-md); }
+}
+
+@keyframes ds-dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes ds-dialog-out { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes ds-backdrop-in { from { opacity: 0; } }
+@keyframes ds-drawer-in { from { transform: translateX(100%); } }
+@keyframes ds-drawer-out { to { transform: translateX(100%); } }
+@keyframes ds-sheet-up { from { transform: translateY(100%); } }
+@keyframes ds-sheet-down { to { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-dialog[open], .ds-dialog[data-variant="drawer"][open], .ds-dialog:not([data-variant="drawer"]):not([data-variant="fullscreen"])[open] { animation: ds-backdrop-in var(--duration-150) linear; }
+  .ds-dialog[data-closing], .ds-dialog[data-variant="drawer"][data-closing], .ds-dialog:not([data-variant="drawer"]):not([data-variant="fullscreen"])[data-closing] { animation: ds-backdrop-in var(--duration-150) linear reverse forwards; }
+}
+@media (forced-colors: active) { .ds-dialog { border: 1px solid CanvasText; } }

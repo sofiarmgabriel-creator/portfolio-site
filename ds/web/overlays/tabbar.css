@@ -1,0 +1,60 @@
+/* Tab bar (phones). Spec: components/tab-bar/README.md. Needs build/web/tokens.css, icons.css, ../icon/icon.css.
+
+   <nav class="ds-tabbar" aria-label="Main">
+     <a class="ds-tabbar__item" href="/" aria-current="page"><span class="ds-tabbar__icon"><span class="ds-icon" data-icon="house" aria-hidden="true"></span></span>Home</a>
+     <a class="ds-tabbar__item" href="/activity"><span class="ds-tabbar__icon"><span class="ds-icon" data-icon="list" aria-hidden="true"></span>
+       <span class="ds-badge" data-attach data-emphasis="strong" data-tone="error" aria-hidden="true">3</span></span>Activity</a>
+     …
+   </nav>
+   Hidden from 600px up (use side navigation there); add data-always to keep it. Leave room for it: padding-bottom on the page. */
+
+.ds-tabbar {
+  position: fixed;
+  z-index: var(--z-index-sticky);
+  inset: auto 0 0 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 6px var(--space-inline-xs) calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface-bar-bg);
+  -webkit-backdrop-filter: var(--surface-bar-backdrop);
+  backdrop-filter: var(--surface-bar-backdrop);
+  box-shadow: 0 calc(var(--border-width-1) * -1) 0 var(--color-border-subtle);
+}
+@media (min-width: 600px) { .ds-tabbar:not([data-always]) { display: none; } }
+
+.ds-tabbar__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--size-touch-target);
+  padding: 4px 0;
+  border-radius: var(--radius-small);
+  color: var(--color-text-secondary);
+  font: var(--type-caption);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: -2px;
+}
+.ds-tabbar__icon { position: relative; display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; }
+.ds-tabbar__icon > .ds-icon { --_size: var(--size-icon-lg); }
+.ds-tabbar__icon > .ds-badge[data-attach] { inset-block-start: -4px; inset-inline-end: 6px; }
+.ds-tabbar__icon::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-background-primary-subtle); transform: scaleX(0); opacity: 0; }
+.ds-tabbar__icon > * { position: relative; }
+.ds-tabbar__item:focus-visible { outline-color: var(--color-border-focus); }
+.ds-tabbar__item:active .ds-tabbar__icon { transform: scale(1.06, 0.9); transition: transform var(--duration-150) var(--easing-liquid); }
+
+/* Current section: a pill grows in behind a filled icon */
+.ds-tabbar__item[aria-current="page"] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+.ds-tabbar__item[aria-current="page"] .ds-tabbar__icon { color: var(--color-text-on-primary-subtle); }
+.ds-tabbar__item[aria-current="page"] .ds-tabbar__icon::before { transform: none; opacity: 1; transition: transform var(--duration-300) var(--easing-liquid), opacity var(--duration-150) var(--easing-standard); }
+.ds-tabbar__item[aria-current="page"] .ds-tabbar__icon > .ds-icon { -webkit-mask-image: var(--_filled); mask-image: var(--_filled); }
+
+@media (prefers-reduced-motion: reduce) { .ds-tabbar__item[aria-current="page"] .ds-tabbar__icon::before { transition: none; } .ds-tabbar__item:active .ds-tabbar__icon { transform: none; } }
+@media (forced-colors: active) { .ds-tabbar { border-top: 1px solid CanvasText; } .ds-tabbar__item[aria-current="page"] { outline: 2px solid Highlight; } }
+
+/* WCAG 2.2 · 2.4.11 Focus not obscured: keep focused elements clear of the bottom tab bar on phones */
+@media (max-width: 599px) { html:has(.ds-tabbar) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom)); } }

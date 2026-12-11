@@ -1,0 +1,135 @@
+/* Home on the design system (Bluechip, like the other pages). Everything is scoped to #v-home so no other page is affected. */
+main:has(> #v-home:not([hidden])) { max-width: none; padding: 0; }
+.appbar.hm-away { transform: translateY(calc(-100% - 64px)); }
+
+#v-home .hm { background: var(--color-background-page); color: var(--color-text-primary); font: var(--type-body-lg); overflow-x: clip; }
+#v-home section { padding: 0; }
+#v-home h1:where(:not(#hm-game *)), #v-home h2:where(:not(#hm-game *)), #v-home h3:where(:not(#hm-game *)), #v-home p:where(:not(#hm-game *, .pj *)), #v-home ol:where(:not(#hm-game *)), #v-home ul:where(:not(#hm-game *)), #v-home figure:where(:not(#hm-game *)) { margin: 0; padding: 0; }
+#v-home ol, #v-home ul { list-style: none; }
+#v-home .hm h1:where(:not(#hm-game *)), #v-home .hm h2:where(:not(#hm-game *)), #v-home .hm h3:where(:not(#hm-game *)), #v-home p:where(:not(#hm-game *, .pj *)) { color: inherit; }
+#v-home .hm-pg { max-width: var(--grid-desktop-max-width); margin: 0 auto; padding-inline: var(--grid-desktop-margin); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-desktop-gutter); row-gap: var(--space-stack-lg); width: 100%; box-sizing: border-box; }
+#v-home .hm-lbl { font: var(--type-label); color: var(--color-text-secondary); }
+#v-home .hm-stack { display: grid; gap: var(--space-stack-md); align-content: center; justify-items: start; }
+#v-home .hm-disp { font: var(--type-display); letter-spacing: var(--type-display-letter-spacing); }
+#v-home .hm-lg { font: var(--type-heading-lg); letter-spacing: var(--type-heading-lg-letter-spacing); text-wrap: balance; }
+#v-home .hm-md { font: var(--type-heading-md); }
+#v-home .hm-sm { font: var(--type-heading-sm); }
+
+/* hero */
+#v-home .hm-hero { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--color-background-page), color-mix(in srgb, var(--color-background-accent) 16%, var(--color-background-page))); }
+#v-home .hm-top { padding-top: var(--space-stack-xl); align-items: end; }
+#v-home .hm-wave { grid-column: 1 / 6; grid-row: 1; display: flex; justify-content: center; position: relative; isolation: isolate; }
+#v-home .hm-wave::before { content: ""; position: absolute; z-index: -1; width: 150%; aspect-ratio: 1; left: 50%; top: 55%; transform: translate(-50%, -50%); pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-background-accent) 52%, transparent), color-mix(in srgb, var(--color-background-accent) 40%, transparent) 38%, color-mix(in srgb, var(--color-background-accent) 16%, transparent) 66%, transparent); }
+#v-home .hm-wavebtn { all: unset; display: block; width: 100%; max-width: 460px; cursor: pointer; }
+#v-home .hm-wavebtn:focus-visible { outline: 2px solid var(--color-text-link); }
+#v-home .hm-wavebtn picture, #v-home .hm-wavebtn img { display: block; width: 100%; height: auto; }
+/* the figure's flat bottom edge dissolves into the pixels */
+#v-home .hm-wavebtn img { -webkit-mask-image: linear-gradient(to top, transparent, #000 22%); mask-image: linear-gradient(to top, transparent, #000 22%); }
+#v-home .hm-copy { grid-column: 7 / 13; grid-row: 1; align-self: center; gap: var(--space-inline-xl); padding-bottom: var(--space-96); }
+#v-home .hm-quote { max-width: 28ch; text-wrap: balance; }
+/* the same two buttons as the footer, pulled left so their labels line up with the text above */
+#v-home .hm-contact { display: flex; flex-wrap: wrap; column-gap: var(--space-inline-xs); row-gap: 0; align-items: center; margin-inline-start: -16px; }
+#v-home .hm-contact .ft-i-ok, #v-home .hm-contact .ok .ft-i-copy { display: none; }
+#v-home .hm-contact .ok .ft-i-ok { display: inline-block; }
+#v-home .hm-pixwrap { position: relative; z-index: 2; margin-top: -48px; }
+#v-home .hm-pix { display: block; width: 100%; height: 144px; pointer-events: none; }
+#v-home .hm-invite { position: absolute; z-index: 3; top: 136px; left: 50%; translate: -50% 0; }
+
+/* game: a full screen of its own */
+#v-home .hm-play { height: 100svh; padding: var(--space-inset-lg) var(--grid-mobile-margin); box-sizing: border-box; background: var(--color-background-page); color: var(--color-text-primary); }
+#v-home .hm-play > div { height: 100%; }
+#v-home .pxg-title, #v-home .pxg-score { color: inherit; }
+
+/* featured projects: the bands themselves use the Projects page styles */
+#v-home .hm-work { background: var(--color-background-surface); padding-top: var(--space-stack-xl); }
+#v-home .hm-work-head { grid-column: 1 / 9; display: grid; gap: var(--space-stack-sm); }
+#v-home .hm-all { grid-column: 9 / 13; align-self: end; justify-self: end; }
+#v-home .hm-carousel { position: relative; margin-top: var(--space-stack-lg); padding-bottom: var(--space-stack-lg); --hm-edge: max(var(--grid-desktop-margin), (100% - var(--grid-desktop-max-width)) / 2 + var(--grid-desktop-margin)); }
+/* each arrow sits on the card's edge, next to the one peeking in */
+#v-home .hm-arrow { position: absolute; z-index: 2; top: calc(50% - 48px); width: 56px; height: 56px; border-radius: 999px; background: var(--color-background-surface); box-shadow: var(--shadow-2); }
+#v-home .hm-arrow:disabled { display: none; }
+#v-home .hm-arrow[data-step="-1"] { left: calc(var(--hm-edge) + 28px); }
+#v-home .hm-arrow[data-step="1"] { right: calc(var(--hm-edge) + 28px); }
+#v-home .hm-count { text-align: center; margin-top: var(--space-stack-md); font: var(--type-label); color: var(--color-text-secondary); }
+/* the track: one band per case study, with the next one showing at the edge */
+#v-home .hm-track { display: flex; gap: var(--space-stack-md); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--hm-edge); padding: var(--space-inset-sm) var(--hm-edge) var(--space-inset-md); scrollbar-width: none; }
+#v-home .hm-track::-webkit-scrollbar { display: none; }
+#v-home .hm-track .pj-band { flex: 0 0 calc(100% - 56px); min-width: 0; min-height: 0; box-sizing: border-box; scroll-snap-align: start; padding: var(--space-inset-xl); border-radius: var(--radius-card, 16px); background: var(--color-background-subtle); overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+#v-home .hm-track .pj-grid { max-width: none; width: 100%; margin: 0; padding: 0; }
+#v-home .hm-track .pj-shot { max-height: none; }
+@media (min-width: 1024px) { #v-home .hm-track .pj-vis { margin: 0 calc(-1 * var(--space-stack-lg)) 0 0; } }
+
+/* designing with AI: three quiet columns, each with a small, airy pixel picture */
+#v-home .hm-sec { padding-block: var(--space-stack-lg); background: var(--color-background-surface); }
+#v-home .hm-head { grid-column: 1 / 13; justify-items: center; text-align: center; margin-bottom: var(--space-stack-lg); }
+#v-home .hm-build { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-stack-xl); }
+#v-home .hm-step { display: grid; gap: var(--space-stack-sm); justify-items: center; align-content: start; text-align: center; }
+#v-home .hm-stage { width: 100%; height: 112px; margin-bottom: var(--space-inline-xl); }
+#v-home .hm-stage canvas { display: block; width: 100%; height: 100%; color: var(--color-background-primary); }
+#v-home .hm-node { font: var(--type-caption); color: var(--color-text-secondary); }
+#v-home .hm-before { color: var(--color-text-secondary); font: var(--type-body-md); margin-top: var(--space-stack-sm); }
+#v-home .hm-after { color: var(--color-text-link); font: var(--type-body-lg); max-width: 26ch; text-wrap: balance; }
+
+/* expertise: five open columns, each a small pixel picture and its name */
+#v-home .hm-exp { background: var(--color-background-page); padding-block: var(--space-stack-lg); }
+#v-home .hm-exp-head { grid-column: 1 / 13; display: grid; gap: var(--space-stack-sm); justify-items: center; text-align: center; margin-bottom: var(--space-stack-lg); }
+#v-home .hm-skills { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-stack-lg); }
+#v-home .hm-skill { display: grid; gap: var(--space-inline-xl); justify-items: center; align-content: start; text-align: center; }
+#v-home .hm-skill canvas { display: block; width: 90px; height: 90px; color: var(--color-background-primary); }
+#v-home .hm-skill h3 { font: var(--type-body-lg); max-width: 18ch; text-wrap: balance; }
+
+/* the minifigure from the game, walking under the pictures (home-guide.js) */
+#v-home .gd-host { position: relative; }
+#v-home .gd-me { position: absolute; top: 0; left: 0; z-index: 1; opacity: 0; transition: opacity .2s; cursor: pointer; }
+#v-home .gd-host.gd-row::before { content: ""; position: absolute; left: 0; right: 0; top: var(--gd-floor); height: 4px; background: var(--color-background-accent); opacity: .5; }
+#v-home .hm-step, #v-home .hm-skill { cursor: pointer; }
+#v-home .hm-step:focus-visible, #v-home .hm-skill:focus-visible { outline: 2px solid var(--color-text-link); outline-offset: var(--space-stack-sm); }
+#v-home .hm-stage { margin-bottom: var(--space-stack-xl); }
+#v-home .hm-skill canvas { margin-bottom: var(--space-48); }
+
+@media (min-width: 768px) and (max-width: 1150px) {
+  #v-home .hm-top { padding-top: var(--space-stack-xl); }
+  #v-home .hm-top .hm-disp { font: var(--type-heading-lg); font-size: 56px; }
+  #v-home .hm-wave { grid-column: 1 / 6; }
+  #v-home .hm-skills { gap: var(--space-stack-md); }
+  #v-home .hm-copy { grid-column: 6 / 13; gap: var(--space-stack-md); }
+}
+@media (max-width: 767px) {
+  #v-home .hm-pg { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: var(--grid-mobile-margin); column-gap: var(--grid-mobile-gutter); row-gap: var(--space-inline-xl); }
+  #v-home .hm-pg > * { grid-column: 1 / -1; grid-row: auto; }
+  #v-home .hm-top { padding-top: var(--space-stack-xl); padding-bottom: var(--space-48); row-gap: var(--space-stack-md); }
+  #v-home .hm-copy { padding-bottom: 0; gap: var(--space-inline-md); }
+  #v-home .hm-quote { font: var(--type-heading-sm); }
+  #v-home .hm-wavebtn { max-width: 210px; }
+  #v-home .hm-invite { top: 108px; }
+  #v-home .hm-all { justify-self: start; }
+  #v-home .hm-build { grid-template-columns: 1fr; }
+  #v-home .hm-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-48); }
+  #v-home .hm-skill:last-child { grid-column: 1 / -1; }
+  #v-home .hm-carousel { --hm-edge: var(--grid-mobile-margin); }
+  #v-home .hm-arrow { width: 48px; height: 48px; }
+  #v-home .hm-arrow[data-step="-1"] { left: calc(var(--hm-edge) + 4px); }
+  #v-home .hm-arrow[data-step="1"] { right: calc(var(--hm-edge) + 4px); }
+  #v-home .hm-track { gap: var(--space-inline-md); }
+  #v-home .hm-track .pj-band { flex-basis: calc(100% - 28px); padding: var(--space-inset-md); }
+  #v-home .hm-work { padding-top: var(--space-stack-xl); }
+  #v-home .hm-sec, #v-home .hm-exp { padding-block: var(--space-stack-lg); }
+  #v-home .hm-build { gap: var(--space-48); }
+}
+/* smallest phones: a smaller figure keeps the "Where the pixels go" button on the first screen */
+@media (max-width: 359px) { #v-home .hm-wavebtn { max-width: 160px; } }
+
+/* featured projects: white cards, and the ghost link's label lines up with the text above it */
+#v-home .hm-track .pj-band { background: var(--bg); }
+/* no grey strip behind the white cards: the section colour runs through */
+#v-home .hm-track { background: transparent; }
+@media (min-width: 1024px) { #v-home .hm-track .pj-copy > .ds-button { justify-self: start; align-self: flex-start; } }
+
+/* featured projects can be dragged with a mouse */
+@media (pointer: fine) { #v-home .hm-track { cursor: grab; } #v-home .hm-track.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; } }
+
+/* one scroll, one section: on a desktop screen each part of Home fills it, as About and Projects do */
+@media (min-width: 768px) and (min-height: 600px) {
+  #v-home .hm-work, #v-home .hm-sec, #v-home .hm-exp { box-sizing: border-box; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; }
+  #v-home .hm-work > *, #v-home .hm-sec > *, #v-home .hm-exp > * { width: 100%; box-sizing: border-box; }
+}

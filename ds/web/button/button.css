@@ -1,0 +1,190 @@
+/* Button. Spec: components/button/README.md
+   Uses theme roles only (checked by npm run lint:tokens). Needs build/web/tokens.css.
+
+   <button class="ds-button" data-variant="primary|accent|secondary|ghost" data-tone="danger" data-size="sm|md|lg">
+   data-tone="danger": for actions that delete, remove or can't be undone. Works with every variant (and Icon button).
+     <span class="ds-button__label">Send money</span>
+   </button>
+   Add button.js for the liquid press, loading and success states. */
+
+.ds-button {
+  /* each variant fills these in */
+  --_bg: var(--color-background-primary);
+  --_bg-hover: var(--color-background-primary-hover);
+  --_bg-pressed: var(--color-background-primary-pressed);
+  --_fg: var(--color-text-on-primary);
+  --_ring: transparent;
+  --_h: var(--size-control-desktop-md);
+  --_px: var(--space-inset-md);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline-sm);
+  min-height: var(--_h);
+  min-width: var(--_h);
+  padding: 0 var(--_px);
+  border: 0;
+  border-radius: var(--radius-control);
+  /* The surface style adds its material (highlight, sheen, puff) to filled and secondary buttons: surface.css */
+  --_material: var(--surface-button-shadow);
+  --_material-pressed: var(--surface-button-pressed-shadow);
+  background-color: var(--_bg);
+  background-image: var(--surface-button-sheen);
+  color: var(--_fg);
+  text-decoration: none; /* a link styled as a button looks like a button */
+  box-shadow: inset 0 0 0 var(--border-width-1-5) var(--_ring), var(--_material);
+  font: var(--type-label);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  transform-origin: center;
+  transition:
+    background-color var(--duration-150) var(--easing-standard),
+    box-shadow var(--duration-150) var(--easing-standard),
+    color var(--duration-150) var(--easing-standard),
+    outline-offset var(--duration-150) var(--easing-enter),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+
+/* Variants */
+.ds-button[data-variant="accent"] {
+  --_bg: var(--color-background-accent);
+  --_bg-hover: var(--color-background-accent-hover);
+  --_bg-pressed: var(--color-background-accent-pressed);
+  --_fg: var(--color-text-on-accent);
+}
+.ds-button[data-variant="secondary"] {
+  --_bg: var(--surface-secondary-bg);
+  --_bg-hover: var(--color-background-hover);
+  --_bg-pressed: var(--color-background-pressed);
+  --_fg: var(--color-text-primary);
+  --_ring: var(--color-border-strong);
+}
+.ds-button[data-variant="ghost"] {
+  --_bg: transparent;
+  --_bg-hover: var(--color-background-hover);
+  --_bg-pressed: var(--color-background-pressed);
+  --_fg: var(--color-text-primary);
+  --_material: 0 0 0 transparent;          /* ghost has no material: it's text until you touch it */
+  --_material-pressed: 0 0 0 transparent;
+  background-image: none;
+}
+/* Danger tone: the same variants, in the error color. Filled ones turn red; secondary and ghost get red text
+   (and a red ring for secondary) with a pale red hover. Disabled still wins. */
+.ds-button:is([data-tone="danger"], [data-variant="destructive"]):not([aria-disabled="true"], :disabled) {
+  --_bg: var(--color-background-error);
+  --_bg-hover: var(--color-background-error-hover);
+  --_bg-pressed: var(--color-background-error-pressed);
+  --_fg: var(--color-text-on-error);
+}
+.ds-button[data-tone="danger"]:is([data-variant="secondary"], [data-variant="ghost"]):not([aria-disabled="true"], :disabled) {
+  --_bg: transparent;
+  --_bg-hover: var(--color-background-error-subtle);
+  --_bg-pressed: color-mix(in srgb, var(--color-text-error) 16%, var(--color-background-error-subtle));
+  --_fg: var(--color-text-error);
+}
+.ds-button[data-tone="danger"][data-variant="secondary"]:not([aria-disabled="true"], :disabled) { --_bg: var(--surface-secondary-bg); --_ring: var(--color-border-error); }
+/* data-variant="destructive" is the older name for primary + danger; it still works */
+
+/* Sizes (desktop) */
+.ds-button[data-size="sm"] { --_h: var(--size-control-desktop-sm); --_px: var(--space-inline-md); }
+.ds-button[data-size="lg"] { --_h: var(--size-control-desktop-lg); --_px: var(--space-inset-lg); font: var(--type-body-md); font-weight: var(--font-weight-semibold); }
+
+/* Sizes (mobile): taller, and every button gets a 48×48 tap area */
+@media (max-width: 599px) {
+  .ds-button { --_h: var(--size-control-mobile-md); }
+  .ds-button[data-size="sm"] { --_h: var(--size-control-mobile-sm); }
+  .ds-button[data-size="lg"] { --_h: var(--size-control-mobile-lg); }
+  .ds-button::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, var(--size-touch-target));
+    height: max(100%, var(--size-touch-target));
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* States */
+@media (hover: hover) {
+  .ds-button:hover:not([aria-disabled="true"], :disabled, [aria-busy="true"]) { background-color: var(--_bg-hover); }
+}
+.ds-button:active:not([aria-disabled="true"], :disabled, [aria-busy="true"]),
+.ds-button[data-pressed] { background-color: var(--_bg-pressed); box-shadow: inset 0 0 0 var(--border-width-1-5) var(--_ring), var(--_material-pressed); }
+
+.ds-button:focus-visible {
+  outline-color: var(--color-border-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ds-button[aria-disabled="true"],
+.ds-button:disabled {
+  --_bg: var(--color-background-disabled);
+  --_fg: var(--color-text-disabled);
+  --_ring: transparent;
+  --_material: 0 0 0 transparent;
+  background-image: none;
+  cursor: not-allowed;
+}
+.ds-button[data-variant="ghost"][aria-disabled="true"],
+.ds-button[data-variant="ghost"]:disabled { --_bg: transparent; }
+.ds-button[data-variant="secondary"][aria-disabled="true"],
+.ds-button[data-variant="secondary"]:disabled { --_bg: transparent; --_ring: var(--color-border-subtle); }
+
+/* Content */
+.ds-button__label,
+.ds-button__icon { transition: opacity var(--duration-150) var(--easing-standard); }
+
+/* Icons (the Icon component, needs icon.css): 16px on small buttons, 20px otherwise.
+   The side with the icon gets 4px less padding, so the button looks balanced. */
+.ds-button .ds-button__icon { --_size: var(--size-icon-md); }
+.ds-button[data-size="sm"] .ds-button__icon { --_size: var(--size-icon-sm); }
+.ds-button:not(.ds-icon-button):has(> .ds-button__icon:first-child) { padding-left: calc(var(--_px) - var(--space-inline-xs)); }
+.ds-button:not(.ds-icon-button):has(> .ds-button__label + .ds-button__icon) { padding-right: calc(var(--_px) - var(--space-inline-xs)); }
+
+/* Loading: the label stays (invisible) so the width never jumps */
+.ds-button__spinner,
+.ds-button__check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-150) var(--easing-standard);
+}
+.ds-button__spinner {
+  border-radius: var(--radius-full);
+  border: var(--border-width-2) solid currentColor;
+  border-right-color: transparent;
+}
+.ds-button[aria-busy="true"] { cursor: progress; }
+.ds-button[aria-busy="true"] .ds-button__label,
+.ds-button[aria-busy="true"] .ds-button__icon,
+.ds-button[data-state="success"] .ds-button__label,
+.ds-button[data-state="success"] .ds-button__icon { opacity: 0; }
+.ds-button[aria-busy="true"] .ds-button__spinner { opacity: 1; animation: ds-button-spin 700ms linear infinite; }
+
+/* Success: a check that draws itself */
+.ds-button__check path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.ds-button[data-state="success"] .ds-button__check { opacity: 1; }
+.ds-button[data-state="success"] .ds-button__check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--duration-400) var(--easing-enter) var(--duration-100);
+}
+
+@keyframes ds-button-spin { to { transform: rotate(1turn); } }
+@keyframes ds-button-pulse { 50% { opacity: 0.35; } }
+
+/* Reduced motion: no spin, no squash, no drawing; color changes stay */
+@media (prefers-reduced-motion: reduce) {
+  .ds-button[aria-busy="true"] .ds-button__spinner { animation: ds-button-pulse 1.2s ease-in-out infinite; }
+  .ds-button__check path { transition: none !important; }
+}

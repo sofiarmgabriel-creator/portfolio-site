@@ -1,0 +1,68 @@
+/* Link. Spec: components/link/README.md. Needs build/web/tokens.css and ../utilities.css (+ icons.css and icon.css for icons).
+
+   Inline:      <a class="ds-link" href="/pricing">pricing guide</a>
+   Standalone:  <a class="ds-link" data-variant="standalone" href="/activity">See all transactions
+                  <span class="ds-icon ds-link__icon" data-icon="arrow-right" aria-hidden="true"></span></a>
+   External:    <a class="ds-link" href="https://…" target="_blank" rel="noopener">Phosphor Icons
+                  <span class="ds-icon ds-link__icon" data-icon="arrow-square-out" aria-hidden="true"></span>
+                  <span class="ds-visually-hidden">(opens in a new tab)</span></a>
+   Optional: data-tone="inherit" (takes the color of the text around it) */
+
+.ds-link {
+  color: var(--color-text-link);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--border-width-1);
+  text-underline-offset: 0.2em;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    text-decoration-thickness var(--duration-150) var(--easing-standard),
+    background-color var(--duration-150) var(--easing-standard),
+    outline-offset var(--duration-150) var(--easing-enter),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+.ds-link[data-tone="inherit"] { color: inherit; }
+
+@media (hover: hover) {
+  .ds-link:hover { text-decoration-thickness: var(--border-width-2); }
+}
+.ds-link:active { background-color: var(--color-background-primary-subtle); }
+.ds-link:focus-visible { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+
+/* Icons sit with the words and scale with them */
+.ds-link__icon { --_size: 1em; margin-inline-start: 0.15em; vertical-align: -0.1em; }
+
+/* Standalone */
+.ds-link[data-variant="standalone"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-letter-spacing);
+  text-decoration-color: transparent;
+}
+.ds-link[data-variant="standalone"] .ds-link__icon { --_size: var(--size-icon-sm); margin: 0; vertical-align: baseline; }
+@media (hover: hover) {
+  .ds-link[data-variant="standalone"]:hover { text-decoration-color: currentColor; }
+}
+/* Mobile: a 48px-tall tap area for standalone links */
+@media (max-width: 599px) {
+  .ds-link[data-variant="standalone"]::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: max(100%, var(--size-touch-target));
+    transform: translateY(-50%);
+  }
+}
+
+/* Windows high-contrast mode keeps the underline; the focus ring uses the system color */
+@media (forced-colors: active) {
+  .ds-link:focus-visible { outline-color: Highlight; }
+}

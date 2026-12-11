@@ -1,0 +1,23 @@
+/* Tooltip. Spec: components/tooltip/README.md. Needs build/web/tokens.css and tooltip.js.
+   Add data-tooltip to anything: <button class="ds-button ds-icon-button" aria-label="Share" data-tooltip>…</button>
+   (empty = show its aria-label) or data-tooltip="Copy the IBAN" for extra information. tooltip.js draws one shared bubble. */
+
+.ds-tooltip {
+  position: fixed;
+  z-index: var(--z-index-tooltip);
+  max-width: 240px;
+  padding: var(--space-inline-xs) var(--space-inline-sm);
+  border-radius: var(--radius-small);
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  pointer-events: auto;
+  transform-origin: bottom center;
+  animation: ds-tooltip-in var(--duration-150) var(--easing-enter);
+}
+.ds-tooltip[data-side="bottom"] { transform-origin: top center; }
+.ds-tooltip[hidden] { display: none; }
+@keyframes ds-tooltip-in { from { opacity: 0; transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .ds-tooltip { animation: ds-tooltip-fade var(--duration-150) linear; } @keyframes ds-tooltip-fade { from { opacity: 0; } } }
+@media (forced-colors: active) { .ds-tooltip { border: 1px solid CanvasText; } }

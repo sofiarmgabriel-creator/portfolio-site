@@ -1,0 +1,111 @@
+/* Input & Textarea. Spec: components/input/README.md. Needs build/web/tokens.css (+ icons.css, icon.css for icons).
+
+   <label for="amount">Amount</label>
+   <div class="ds-input" data-size="sm|md|lg">
+     <span class="ds-icon" data-icon="magnifying-glass" aria-hidden="true"></span>      optional leading icon
+     <span class="ds-input__affix">€</span>                                              optional prefix/suffix
+     <input class="ds-input__field" id="amount" inputmode="decimal">
+     <button class="ds-button ds-icon-button" data-variant="ghost" data-size="sm" aria-label="Clear">…</button>   optional action
+   </div>
+   Textarea: <div class="ds-input" data-multiline><textarea class="ds-input__field" rows="3"></textarea></div>
+   States come from the field: aria-invalid="true", disabled, readonly. */
+
+.ds-input {
+  --_h: var(--size-control-desktop-md);
+  --_px: var(--space-inline-md);
+  --_outline: var(--color-border-strong);
+  --_font: var(--type-body-md);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-height: var(--_h);
+  padding-inline: var(--_px);
+  /* The surface style gives fields their material (pressed into soft and clay, frosted on glass): surface.css */
+  background: var(--surface-field-bg);
+  -webkit-backdrop-filter: var(--surface-field-backdrop);
+  backdrop-filter: var(--surface-field-backdrop);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 var(--border-width-1-5) var(--_outline), var(--surface-field-shadow);
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  cursor: text;
+  transition:
+    box-shadow var(--duration-150) var(--easing-standard),
+    outline-offset var(--duration-150) var(--easing-enter),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+
+.ds-input__field {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--_font);
+  letter-spacing: var(--type-body-md-letter-spacing);
+  outline: none;
+}
+.ds-input__field::placeholder { color: var(--color-text-secondary); opacity: 1; }
+
+/* Leading/trailing icons and prefix/suffix take the secondary text color */
+.ds-input > .ds-icon { --_size: var(--size-icon-md); color: var(--color-text-secondary); }
+.ds-input__affix { font: var(--_font); color: var(--color-text-secondary); white-space: nowrap; }
+/* A trailing Icon button sits closer to the edge, so its icon lines up with the padding */
+.ds-input > .ds-icon-button:last-child { margin-inline-end: calc(var(--space-inline-sm) * -1); }
+
+/* Sizes (desktop) */
+.ds-input[data-size="sm"] { --_h: var(--size-control-desktop-sm); --_px: var(--space-inline-sm); --_font: var(--type-body-sm); }
+.ds-input[data-size="sm"] > .ds-icon { --_size: var(--size-icon-sm); }
+.ds-input[data-size="lg"] { --_h: var(--size-control-desktop-lg); --_px: var(--space-inline-lg); }
+
+/* Mobile: taller, and never under 16px text (iPhones zoom into smaller fields) */
+@media (max-width: 599px) {
+  .ds-input { --_h: var(--size-control-mobile-md); }
+  .ds-input[data-size="sm"] { --_h: var(--size-control-mobile-sm); --_font: var(--type-body-md); }
+  .ds-input[data-size="lg"] { --_h: var(--size-control-mobile-lg); }
+}
+
+/* States */
+@media (hover: hover) {
+  .ds-input:hover:not(:has(:disabled, [readonly])) { --_outline: var(--color-text-secondary); }
+}
+.ds-input:focus-within { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+.ds-input:has(.ds-input__field[aria-invalid="true"]) { --_outline: var(--color-border-error); }
+.ds-input:has(.ds-input__field:disabled) {
+  --_outline: var(--color-border-subtle);
+  background: var(--color-background-subtle);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.ds-input:has(.ds-input__field:disabled) :is(.ds-icon, .ds-input__affix, .ds-input__field::placeholder) { color: var(--color-text-disabled); }
+.ds-input__field:disabled { cursor: not-allowed; }
+.ds-input:has(.ds-input__field[readonly]) { --_outline: transparent; background: var(--color-background-subtle); }
+/* The error icon: <span class="ds-icon ds-input__error" data-icon="warning-circle" aria-hidden="true"></span> */
+.ds-input > .ds-input__error { color: var(--color-text-error); }
+
+/* Textarea: grows as people type (up to 10 lines), never becomes a pill */
+.ds-input[data-multiline] {
+  --_r: min(var(--radius-control), var(--radius-card));
+  align-items: flex-start;
+  border-radius: var(--_r);
+  /* Rounder corners need more room, or the first and last lines touch the curve */
+  padding-inline: max(var(--_px), calc(var(--_r) * 0.6));
+  padding-block: max(var(--space-inline-sm), calc(var(--_r) * 0.45));
+}
+.ds-input[data-multiline] > .ds-icon { margin-top: calc((1lh - var(--_size)) / 2); }
+.ds-input[data-multiline] .ds-input__field {
+  resize: vertical;
+  min-height: calc(3lh);
+  max-height: calc(10lh);
+  field-sizing: content;
+}
+
+/* Windows high-contrast mode: shadows vanish there, so draw a real border */
+@media (forced-colors: active) {
+  .ds-input { border: 1px solid CanvasText; }
+}

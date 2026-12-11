@@ -1,0 +1,70 @@
+/* Badge. Spec: components/badge/README.md. Needs build/web/tokens.css.
+
+   <span class="ds-badge" data-tone="success">Paid</span>
+   Optional: data-tone="neutral|primary|accent|success|warning|error|info" · data-emphasis="strong" · data-size="sm"
+             a dot: <span class="ds-badge__dot"></span> · an icon: <span class="ds-icon" data-icon="check"></span>
+   Count on an Icon button: <span class="ds-badge" data-attach data-emphasis="strong" data-tone="error" aria-hidden="true">3</span>
+   (empty = a small "something new" dot; add the count to the button's aria-label) */
+
+.ds-badge {
+  --_bg: var(--color-background-subtle);
+  --_fg: var(--color-text-primary);
+  --_h: var(--size-icon-lg);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  height: var(--_h);
+  padding-inline: var(--space-inline-sm);
+  border-radius: var(--radius-small);
+  background: var(--_bg);
+  color: var(--_fg);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-letter-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.ds-badge[data-size="sm"] { --_h: var(--size-icon-md); padding-inline: var(--space-inline-xs); font: var(--type-caption); }
+.ds-badge > .ds-icon { --_size: var(--size-icon-sm); }
+.ds-badge__dot { width: 0.5em; height: 0.5em; border-radius: var(--radius-full); background: currentColor; flex: none; }
+
+/* Subtle (default) */
+.ds-badge[data-tone="primary"] { --_bg: var(--color-background-primary-subtle); --_fg: var(--color-text-on-primary-subtle); }
+.ds-badge[data-tone="accent"]  { --_bg: var(--color-background-accent-subtle);  --_fg: var(--color-text-on-accent-subtle); }
+.ds-badge[data-tone="success"] { --_bg: var(--color-background-success-subtle); --_fg: var(--color-text-success); }
+.ds-badge[data-tone="warning"] { --_bg: var(--color-background-warning-subtle); --_fg: var(--color-text-warning); }
+.ds-badge[data-tone="error"]   { --_bg: var(--color-background-error-subtle);   --_fg: var(--color-text-error); }
+.ds-badge[data-tone="info"]    { --_bg: var(--color-background-info-subtle);    --_fg: var(--color-text-info); }
+
+/* Strong */
+.ds-badge[data-emphasis="strong"]                      { --_bg: var(--color-background-inverse); --_fg: var(--color-text-inverse); }
+.ds-badge[data-emphasis="strong"][data-tone="primary"] { --_bg: var(--color-background-primary); --_fg: var(--color-text-on-primary); }
+.ds-badge[data-emphasis="strong"][data-tone="accent"]  { --_bg: var(--color-background-accent);  --_fg: var(--color-text-on-accent); }
+.ds-badge[data-emphasis="strong"][data-tone="success"] { --_bg: var(--color-background-success); --_fg: var(--color-text-on-success); }
+.ds-badge[data-emphasis="strong"][data-tone="warning"] { --_bg: var(--color-background-warning); --_fg: var(--color-text-on-warning); }
+.ds-badge[data-emphasis="strong"][data-tone="error"]   { --_bg: var(--color-background-error);   --_fg: var(--color-text-on-error); }
+.ds-badge[data-emphasis="strong"][data-tone="info"]    { --_bg: var(--color-background-info);    --_fg: var(--color-text-on-info); }
+
+/* Count pinned to an Icon button's corner, with a ring in the page color */
+.ds-badge[data-attach] {
+  --_h: var(--size-icon-md);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-width: var(--_h);
+  justify-content: center;
+  padding-inline: var(--space-inline-xs);
+  border-radius: var(--radius-full);
+  font: var(--type-caption);
+  box-shadow: 0 0 0 var(--border-width-2) var(--color-background-page);
+  pointer-events: none;
+}
+.ds-badge[data-attach]:empty {
+  --_h: calc(var(--size-icon-sm) / 2);
+  min-width: var(--_h);
+  padding: 0;
+  inset-block-start: var(--space-inline-sm);
+  inset-inline-end: var(--space-inline-sm);
+}
+
+@media (forced-colors: active) { .ds-badge { border: 1px solid CanvasText; } }

@@ -1,0 +1,51 @@
+/* Empty state: what to show when there's nothing yet, nothing found, or it couldn't load. Spec: components/empty-state/README.md
+   Needs build/web/tokens.css (+ icon, button).
+
+   <div class="ds-empty">
+     <span class="ds-empty__art"><span class="ds-icon" data-icon="receipt" aria-hidden="true"></span></span>
+     <h2 class="ds-empty__title">No payments yet</h2>
+     <p class="ds-empty__text">Payments you send and receive show up here.</p>
+     <div class="ds-empty__actions"><button class="ds-button" data-variant="primary">…Send money…</button></div>
+   </div>
+   data-size="sm": inside a card, list or dropdown (smaller icon, no big padding) · data-tone="error": couldn't load */
+
+.ds-empty {
+  --_art: 64px;
+  --_icon: var(--size-icon-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-stack-sm);
+  max-width: 400px;
+  margin-inline: auto;
+  padding: var(--space-stack-xl) var(--space-inset-md);
+  text-align: center;
+}
+.ds-empty__art {
+  display: grid;
+  place-items: center;
+  width: var(--_art);
+  height: var(--_art);
+  margin-bottom: var(--space-stack-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-background-primary-subtle);
+  color: var(--color-text-on-primary-subtle);
+}
+.ds-empty__art > .ds-icon { --_size: var(--_icon); }
+.ds-empty__art > img, .ds-empty__art > svg { width: 100%; height: 100%; }
+.ds-empty__art:has(> img, > svg) { --_art: 120px; background: none; border-radius: 0; }
+.ds-empty__title { margin: 0; font: var(--type-heading-sm); letter-spacing: var(--type-heading-sm-letter-spacing); color: var(--color-text-primary); text-wrap: balance; }
+.ds-empty__text { margin: 0; font: var(--type-body-md); color: var(--color-text-secondary); text-wrap: pretty; }
+.ds-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-inline-sm); margin-top: var(--space-stack-xs); }
+
+.ds-empty[data-size="sm"] { --_art: 48px; --_icon: var(--size-icon-lg); gap: var(--space-stack-xs); padding: var(--space-stack-md) var(--space-inset-sm); }
+.ds-empty[data-size="sm"] .ds-empty__title { font: var(--type-label); }
+.ds-empty[data-size="sm"] .ds-empty__text { font: var(--type-body-sm); }
+
+.ds-empty[data-tone="error"] .ds-empty__art { background: var(--color-background-error-subtle); color: var(--color-text-error); }
+.ds-empty[data-tone="neutral"] .ds-empty__art { background: var(--color-background-subtle); color: var(--color-text-secondary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-empty { animation: ds-empty-in var(--duration-300) var(--easing-liquid); }
+  @keyframes ds-empty-in { from { opacity: 0; transform: translateY(6px); } }
+}

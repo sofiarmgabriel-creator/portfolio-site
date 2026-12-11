@@ -1,0 +1,25 @@
+/* Heading. Spec: components/heading/README.md. Needs build/web/tokens.css.
+
+   <h2 class="ds-heading">Recent activity</h2>
+   Level (h1–h6) is the page outline; size is the look. Without data-size, the size follows the level:
+   h1 → lg, h2 → md, h3–h6 → sm. Optional: data-size="display|lg|md|sm" · data-tone="secondary" */
+
+.ds-heading {
+  --_font: var(--type-heading-sm);
+  --_tracking: var(--type-heading-sm-letter-spacing);
+  margin: 0;
+  font: var(--_font);
+  letter-spacing: var(--_tracking);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+/* Default size from the level */
+h1.ds-heading:not([data-size]),
+.ds-heading[data-size="lg"] { --_font: var(--type-heading-lg); --_tracking: var(--type-heading-lg-letter-spacing); }
+h2.ds-heading:not([data-size]),
+.ds-heading[data-size="md"] { --_font: var(--type-heading-md); --_tracking: var(--type-heading-md-letter-spacing); }
+.ds-heading[data-size="sm"] { --_font: var(--type-heading-sm); --_tracking: var(--type-heading-sm-letter-spacing); }
+.ds-heading[data-size="display"] { --_font: var(--type-display); --_tracking: var(--type-display-letter-spacing); }
+
+.ds-heading[data-tone="secondary"] { color: var(--color-text-secondary); }

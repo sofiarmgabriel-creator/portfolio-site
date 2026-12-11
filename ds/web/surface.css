@@ -1,0 +1,58 @@
+/* Surface style → ready-to-use looks. Spec: docs/styles/elevation.md (Surfaces)
+   tokens.css gives each surface style its material (fill opacity, blur, edge, highlight, inner shade, elevation,
+   plus a few touches like glass's aurora page); this file turns them into the roles components use.
+   Components never pick a material themselves.
+
+     Cards:                 background: var(--surface-bg);  box-shadow: var(--surface-shadow);  backdrop-filter: var(--surface-backdrop)
+     Dialogs, menus:        --surface-raised-bg · --surface-raised-shadow
+     Header, tab bar:       --surface-bar-bg · --surface-bar-backdrop
+     The page behind:       var(--surface-page, var(--color-background-page))   (glass sets a soft aurora)
+
+   Also declared on any element with data-theme, data-mode or data-surface, so one area of a page can have its own
+   theme, mode or surface (a themed section, the docs' comparison). Custom properties that use var() are worked out
+   where they are declared, so without this a themed area would keep the surfaces of the page's own theme. */
+
+/* How strong highlights and shades are, per mode. Set on the mode, inherited by everything inside it. */
+:root, [data-mode="light"] { --_light-k: 1; --_ink-k: 1; }
+[data-mode="dark"] { --_light-k: 0.35; --_ink-k: 3; } /* softer highlights, so white edges don't glare */
+
+:root, [data-theme], [data-mode], [data-surface] {
+  --_light: color-mix(in srgb, var(--color-white) calc(var(--surface-highlight-opacity) * var(--_light-k) * 100%), transparent);
+  --_ink: #0D0B1A; /* the shadow color (same as the shadow tokens); lint-tokens-ignore */
+  --_ink-soft: color-mix(in srgb, var(--_ink) calc(22% * var(--_ink-k)), transparent);
+  --_shade: color-mix(in srgb, var(--_ink) calc(var(--surface-inner-shadow-opacity) * 100% * var(--_ink-k)), transparent);
+  --_btn-light: color-mix(in srgb, var(--color-white) calc(var(--surface-highlight-opacity) * 40% * var(--_light-k)), transparent);
+  --_edge: color-mix(in srgb, var(--surface-edge-color, var(--color-text-primary)) calc(var(--surface-border-opacity) * 100%), transparent);
+  --_fill: color-mix(in srgb, var(--surface-fill-color, var(--color-background-surface)) calc(var(--surface-fill-opacity) * 100%), transparent);
+  --_fill-raised: color-mix(in srgb, var(--surface-fill-color-raised, var(--color-background-surface-raised)) calc(var(--surface-fill-opacity) * 100%), transparent);
+  --_sheen: var(--surface-sheen, linear-gradient(transparent, transparent));
+
+  --surface-bg: var(--_sheen), linear-gradient(var(--_fill), var(--_fill));
+  --surface-raised-bg: var(--_sheen), linear-gradient(var(--_fill-raised), var(--_fill-raised));
+  --surface-backdrop: blur(var(--surface-blur)) saturate(calc(1 + var(--surface-blur) / 48px));
+  --surface-shadow:
+    inset 0 0 0 var(--surface-border-width) var(--_edge),
+    inset 0 1px 0 var(--_light),
+    inset 0 -10px 18px -10px var(--_shade),
+    var(--surface-glow, 0 0 0 transparent),
+    var(--surface-elevation);
+  --surface-raised-shadow:
+    inset 0 0 0 var(--surface-border-width) var(--_edge),
+    inset 0 1px 0 var(--_light),
+    var(--surface-glow, 0 0 0 transparent),
+    var(--shadow-5);
+  --surface-bar-bg: color-mix(in srgb, var(--color-background-page) calc(var(--surface-fill-opacity) * 100%), transparent);
+  --surface-bar-backdrop: var(--surface-backdrop);
+
+  /* Controls take the material too: fields sit IN the surface, buttons sit ON it.
+     Fields stay at least 80% solid, so typed text always keeps its contrast. */
+  --surface-field-bg: color-mix(in srgb, var(--surface-fill-color, var(--color-background-surface)) calc(max(var(--surface-fill-opacity), 0.8) * 100%), transparent);
+  --surface-field-shadow: var(--surface-field-extra, 0 0 0 transparent);
+  --surface-field-backdrop: var(--surface-backdrop);
+  --surface-button-shadow: inset 0 1px 0 var(--_btn-light), var(--surface-button-extra, 0 0 0 transparent);
+  --surface-button-pressed-shadow: var(--surface-button-pressed-extra, inset 0 1px 0 transparent);
+  --surface-button-sheen: var(--surface-button-sheen-x, none);
+  --surface-secondary-bg: var(--surface-secondary-fill, transparent);
+}
+
+@media (forced-colors: active) { :root, [data-theme], [data-mode], [data-surface] { --surface-backdrop: none; } }

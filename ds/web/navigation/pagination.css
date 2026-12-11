@@ -1,0 +1,47 @@
+/* Pagination: move through long results page by page. Spec: components/pagination/README.md
+   Needs build/web/tokens.css (+ icon, button, icon-button). pagination.js can build the page links for you.
+
+   <nav class="ds-pagination" aria-label="Pages">
+     <a class="ds-button ds-icon-button" data-variant="ghost" href="?p=2" aria-label="Previous page" rel="prev">…caret-left…</a>
+     <ol class="ds-pagination__pages">
+       <li><a class="ds-pagination__page" href="?p=1">1</a></li>
+       <li><span class="ds-pagination__gap" aria-hidden="true">…</span></li>
+       <li><a class="ds-pagination__page" href="?p=3" aria-current="page">3</a></li>
+       …
+     </ol>
+     <span class="ds-pagination__status">Page 3 of 12</span>               phones show this instead of the numbers
+     <a class="ds-button ds-icon-button" data-variant="ghost" href="?p=4" aria-label="Next page" rel="next">…caret-right…</a>
+   </nav>
+   First/last page: the Previous/Next button gets aria-disabled="true" and no href. */
+
+.ds-pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-inline-xs); font: var(--type-label); }
+.ds-pagination__pages { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ds-pagination__page {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--size-control-desktop-md);
+  height: var(--size-control-desktop-md);
+  padding: 0 var(--space-inline-sm);
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+  transition: background-color var(--duration-150) var(--easing-standard), color var(--duration-150) var(--easing-standard), transform var(--duration-250) var(--easing-liquid);
+}
+@media (hover: hover) { .ds-pagination__page:not([aria-current]):hover { background: var(--color-background-hover); } }
+.ds-pagination__page:active { transform: scale(0.94); }
+.ds-pagination__page:focus-visible { outline-color: var(--color-border-focus); }
+.ds-pagination__page[aria-current="page"] { background: var(--color-background-primary); color: var(--color-text-on-primary); }
+.ds-pagination__gap { display: inline-grid; place-items: center; min-width: 24px; color: var(--color-text-secondary); }
+.ds-pagination__status { display: none; padding: 0 var(--space-inline-sm); color: var(--color-text-secondary); font: var(--type-body-sm); font-variant-numeric: tabular-nums; }
+.ds-pagination > [aria-disabled="true"] { opacity: 1; color: var(--color-text-disabled); pointer-events: none; }
+
+@media (max-width: 599px) {
+  .ds-pagination__pages { display: none; }
+  .ds-pagination__status { display: inline; }
+  .ds-pagination { justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .ds-pagination__page:active { transform: none; } }
+@media (forced-colors: active) { .ds-pagination__page[aria-current="page"] { outline: 2px solid Highlight; } }

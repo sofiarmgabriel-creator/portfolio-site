@@ -1,0 +1,77 @@
+/* Footer for websites. Spec: components/footer/README.md. Needs build/web/tokens.css (+ link, icon-button).
+
+   <footer class="ds-footer">
+     <div class="ds-footer__inner">
+       <div class="ds-footer__brand"><a class="ds-footer__logo" href="/">Studio Lume</a><p class="ds-footer__tagline">…</p></div>
+       <nav class="ds-footer__nav" aria-label="Footer">
+         <div class="ds-footer__group"><h2 class="ds-footer__heading">Product</h2><ul><li><a href="/pricing">Pricing</a></li>…</ul></div>
+         …up to 4 groups…
+       </nav>
+       <div class="ds-footer__bottom">
+         <p class="ds-footer__legal">© 2026 Studio Lume</p>
+         <ul class="ds-footer__links"><li><a href="/privacy">Privacy</a></li>…</ul>
+         <div class="ds-footer__social">…icon buttons with aria-label…</div>
+       </div>
+     </div>
+   </footer>
+   data-variant="simple": only the bottom row (small sites) */
+
+.ds-footer {
+  margin-top: auto;
+  padding-block: var(--space-stack-xl) var(--space-stack-lg);
+  padding-bottom: max(var(--space-stack-lg), env(safe-area-inset-bottom));
+  border-top: var(--border-width-1) solid var(--color-border-subtle);
+  background: var(--color-background-page);
+  color: var(--color-text-secondary);
+  font: var(--type-body-sm);
+}
+.ds-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr;
+  gap: var(--space-stack-lg) var(--space-stack-xl);
+  width: 100%;
+  max-width: var(--footer-max, 1120px);
+  margin: 0 auto;
+  padding-inline: var(--space-inset-lg);
+}
+.ds-footer__brand { display: flex; flex-direction: column; gap: var(--space-stack-xs); max-width: 36ch; }
+.ds-footer__logo { font: var(--type-heading-sm); letter-spacing: var(--type-heading-sm-letter-spacing); color: var(--color-text-primary); text-decoration: none; }
+.ds-footer__tagline { margin: 0; }
+.ds-footer__nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-stack-md); }
+.ds-footer__heading { margin: 0 0 var(--space-stack-xs); font: var(--type-label); color: var(--color-text-primary); }
+.ds-footer ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ds-footer :is(.ds-footer__group, .ds-footer__links) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-small);
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 2px;
+}
+.ds-footer :is(.ds-footer__group, .ds-footer__links) a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.ds-footer a:focus-visible { outline-color: var(--color-border-focus); }
+.ds-footer__bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-sm) var(--space-inline-lg);
+  padding-top: var(--space-stack-md);
+  border-top: var(--border-width-1) solid var(--color-border-subtle);
+}
+.ds-footer__legal { margin: 0; margin-inline-end: auto; }
+.ds-footer__links { flex-direction: row !important; flex-wrap: wrap; gap: var(--space-inline-md) !important; }
+.ds-footer__social { display: flex; gap: var(--space-inline-xs); }
+
+.ds-footer[data-variant="simple"] { padding-top: var(--space-stack-lg); }
+.ds-footer[data-variant="simple"] .ds-footer__bottom { padding-top: 0; border-top: 0; }
+
+@media (max-width: 799px) { .ds-footer__inner { grid-template-columns: 1fr; } }
+@media (max-width: 599px) {
+  .ds-footer__inner { padding-inline: var(--space-inset-md); }
+  .ds-footer__nav { grid-template-columns: 1fr 1fr; }
+  .ds-footer :is(.ds-footer__group, .ds-footer__links) a { min-height: var(--size-touch-target, 44px); }
+  .ds-footer__bottom { flex-direction: column; align-items: flex-start; }
+}

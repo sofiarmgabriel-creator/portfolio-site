@@ -1,0 +1,199 @@
+/* Card. Spec: components/card/README.md. Needs build/web/tokens.css.
+
+   <article class="ds-card" data-variant="outlined|elevated|filled|highlight|glow|tinted|inverse|photo" data-tone="accent">
+       outlined is the default · highlight = the one card that sums things up · glow, tinted, inverse, photo = bold cards
+       data-tone="accent": glow, tinted and highlight use the accent color instead of the primary (optional)
+     <img class="ds-card__bg" src="…" alt="">                                   photo only: the full-bleed picture (decorative, so alt="")
+     <div class="ds-card__media"><img src="…" alt="…"></div>                    optional (not with photo)
+     <span class="ds-card__icon"><span class="ds-icon" data-icon="arrow-down" aria-hidden="true"></span></span>   optional icon tile
+     <p class="ds-card__value">€4,250</p>                                        optional big number, in the display font
+     <header class="ds-card__header">
+       <div class="ds-card__titles">
+         <h3 class="ds-card__title"><a class="ds-card__link" href="/trip">Trip to Lisbon</a></h3>   a link here = the whole card opens it
+         <p class="ds-card__subtitle">4 nights · 2 people</p>
+       </div>
+       …optional trailing action: an Icon button with a Menu, or a small Ghost button ("See all →")…
+     </header>
+     <div class="ds-card__body">…</div>
+     <footer class="ds-card__footer" data-divider>…note + buttons…</footer>      optional; an actions group (layout/actions.css)
+   </article> */
+
+.ds-card {
+  --_pad: var(--space-inset-lg);
+  --_ring: var(--color-border-subtle);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+  min-width: 0;
+  /* The card knows its own width, so the title can step down in narrow cards (see .ds-card__title) */
+  container: ds-card / inline-size;
+  padding: var(--_pad);
+  border-radius: var(--radius-card);
+  /* The material comes from the theme's surface style (flat, glass, clay, soft, skeuo): components/web/surface.css */
+  background: var(--surface-bg);
+  box-shadow: var(--surface-shadow);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  backdrop-filter: var(--surface-backdrop);
+  color: var(--color-text-primary);
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  transition:
+    box-shadow var(--duration-200) var(--easing-standard),
+    transform var(--duration-250) var(--easing-liquid),
+    outline-offset var(--duration-150) var(--easing-enter),
+    outline-color var(--duration-150) var(--easing-standard);
+}
+.ds-card[data-variant="elevated"] { box-shadow: var(--surface-shadow), var(--shadow-1); }
+.ds-card[data-variant="filled"] { background: var(--color-background-subtle); box-shadow: none; backdrop-filter: none; }
+/* Highlight: the one card on a screen that sums things up (an order summary, a total). Tinted with the theme's
+   primary; everything inside uses the matching text color, so contrast holds in every theme. */
+.ds-card[data-variant="highlight"] {
+  --color-text-primary: var(--color-text-on-primary-subtle);
+  --color-text-secondary: var(--color-text-on-primary-subtle);
+  --color-border-subtle: color-mix(in srgb, var(--color-text-on-primary-subtle) 18%, transparent);
+  --color-border-default: color-mix(in srgb, var(--color-text-on-primary-subtle) 32%, transparent);
+  background: var(--color-background-primary-subtle);
+  box-shadow: var(--surface-shadow);
+}
+.ds-card[data-variant="highlight"][data-tone="accent"] {
+  --color-text-primary: var(--color-text-on-accent-subtle);
+  --color-text-secondary: var(--color-text-on-accent-subtle);
+  --color-border-subtle: color-mix(in srgb, var(--color-text-on-accent-subtle) 18%, transparent);
+  --color-border-default: color-mix(in srgb, var(--color-text-on-accent-subtle) 32%, transparent);
+  background: var(--color-background-accent-subtle);
+}
+
+/* ── Bold cards (2026-12-04). Built only from theme roles, so they work in every palette, mode and roundness. ──
+   Tinted, Inverse and Photo change the card's color, so they recolor everything inside it: text, lines, and
+   Secondary/Ghost buttons all switch to one "on" color (--_on). Primary and Accent buttons keep their own colors. */
+.ds-card:is([data-variant="tinted"], [data-variant="inverse"], [data-variant="photo"]) {
+  --color-text-primary: var(--_on);
+  --color-text-secondary: color-mix(in srgb, var(--_on) 80%, transparent);
+  --color-border-subtle: color-mix(in srgb, var(--_on) 18%, transparent);
+  --color-border-default: color-mix(in srgb, var(--_on) 32%, transparent);
+  --color-border-strong: color-mix(in srgb, var(--_on) 60%, transparent);
+  --color-background-hover: color-mix(in srgb, var(--_on) 10%, transparent);
+  --color-background-pressed: color-mix(in srgb, var(--_on) 16%, transparent);
+  --surface-secondary-bg: transparent;
+  --color-background-subtle: color-mix(in srgb, var(--_on) 16%, transparent);   /* tracks (Progress) */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Glow: soft light from the theme's primary and accent, in the top-right and bottom-right corners.
+   Keeps the theme's material (glass, clay…). Text starts on the left, away from the strongest light. */
+.ds-card[data-variant="glow"] { --_glow-1: var(--color-background-primary); --_glow-2: var(--color-background-accent); }
+.ds-card[data-variant="glow"][data-tone="accent"] { --_glow-1: var(--color-background-accent); --_glow-2: var(--color-background-primary); }
+.ds-card[data-variant="glow"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 65% at 100% 0%, color-mix(in srgb, var(--_glow-1) 70%, transparent), transparent 100%),
+    radial-gradient(45% 60% at 80% 110%, color-mix(in srgb, var(--_glow-2) 55%, transparent), transparent 100%);
+}
+
+/* Tinted: a pale wash of the primary (or accent) that fades into the surface. Made for a grid of numbers:
+   alternate the tone from card to card. */
+.ds-card[data-variant="tinted"] {
+  --_tint: var(--color-background-primary-subtle);
+  --_on: var(--color-text-on-primary-subtle);
+  background: linear-gradient(160deg, var(--_tint) 10%, var(--color-background-surface) 90%);
+  box-shadow: inset 0 0 0 var(--border-width-1) var(--color-border-subtle);
+}
+.ds-card[data-variant="tinted"][data-tone="accent"] { --_tint: var(--color-background-accent-subtle); --_on: var(--color-text-on-accent-subtle); }
+
+/* Inverse: dark on a light page, light on a dark page. The strongest contrast: for the one card that matters most */
+.ds-card[data-variant="inverse"] { --_on: var(--color-text-inverse); background: var(--color-background-inverse); box-shadow: none; }
+
+/* Photo: a full-bleed picture with the text sitting on a dark fade, so it stays readable on any photo.
+   Dark in every mode, like a real photo. The content sits at the bottom. */
+.ds-card[data-variant="photo"] {
+  --_on: var(--color-white);
+  min-height: 15rem;
+  justify-content: flex-end;
+  background: #15131c; /* lint-tokens-ignore: dark while the photo loads, in every mode */
+  box-shadow: var(--shadow-1);
+}
+.ds-card[data-variant="photo"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(rgb(0 0 0 / .45), rgb(0 0 0 / .2) 30%, rgb(0 0 0 / .3) 50%, rgb(0 0 0 / .75)); /* lint-tokens-ignore: a photo scrim; never fully clear, so text anywhere on the card stays readable */
+}
+.ds-card__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
+
+/* Big number: the display font, for the one figure the card is about */
+.ds-card__value { margin: 0; font: var(--type-heading-md); letter-spacing: var(--type-heading-md-letter-spacing, -0.01em); font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+/* With a big number, the title steps down to a small label above it, so the number leads */
+.ds-card__titles:has(.ds-card__value) > .ds-card__title { font: var(--type-label); letter-spacing: var(--type-label-letter-spacing, 0); }
+/* Icon tile: a small raised square with one icon, top-left (Tinted cards in a grid) */
+.ds-card__icon {
+  display: grid; place-items: center; flex: none; align-self: flex-start;
+  width: var(--size-control-desktop-lg); height: var(--size-control-desktop-lg);
+  border-radius: max(var(--radius-small), calc(var(--radius-card) - var(--space-inline-sm)));
+  background: var(--color-background-surface); color: var(--color-text-primary); box-shadow: var(--shadow-1);
+}
+.ds-card__icon > .ds-icon { --_size: var(--size-icon-lg); }
+.ds-card:is([data-variant="inverse"], [data-variant="photo"]) .ds-card__icon { background: color-mix(in srgb, var(--_on) 14%, transparent); box-shadow: none; }
+
+@media (max-width: 599px) { .ds-card { --_pad: var(--space-inset-md); } }
+
+/* Media: edge to edge, takes the card's top corners */
+.ds-card__media {
+  margin: calc(var(--_pad) * -1) calc(var(--_pad) * -1) 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-background-subtle);
+}
+.ds-card__media > img, .ds-card__media > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.ds-card__header { display: flex; align-items: flex-start; gap: var(--space-inline-md); }
+.ds-card__header > .ds-icon-button { margin: calc(var(--space-inline-sm) * -1) calc(var(--space-inline-sm) * -1) 0 0; }
+/* A header action like "See all →": a small Ghost button (an <a> when it opens a page). Its label lines up with the card's padding */
+.ds-card__header > .ds-button:not(.ds-icon-button) { align-self: center; margin-block: calc(var(--space-inline-xs) * -1); margin-inline-end: calc(var(--space-inline-md) * -1); }
+.ds-card__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ds-card__title { margin: 0; font: var(--type-heading-sm); letter-spacing: var(--type-heading-sm-letter-spacing); text-wrap: balance; }
+/* Narrow cards (under ~360px wide, i.e. 312px inside the padding): the title steps down to heading-xs,
+   so long titles in a grid of three or on a phone don't wrap to four lines. Wide cards keep heading-sm. */
+@container ds-card (max-width: 312px) {
+  .ds-card__title { font: var(--type-heading-xs); letter-spacing: var(--type-heading-xs-letter-spacing); }
+}
+.ds-card__subtitle { margin: 0; font: var(--type-body-sm); color: var(--color-text-secondary); }
+.ds-card__body { font: var(--type-body-md); color: var(--color-text-primary); }
+.ds-card__body > :first-child { margin-top: 0; }
+.ds-card__body > :last-child { margin-bottom: 0; }
+/* The footer is an actions group (layout/actions.css): same order, size and phone stacking as dialogs and forms */
+.ds-card__footer { margin-top: auto; }
+.ds-card__footer[data-divider] { padding-top: var(--space-stack-md); box-shadow: inset 0 var(--border-width-1) 0 var(--color-border-subtle); }
+
+/* A list inside a card runs edge to edge, aligned with the card's padding */
+.ds-card > .ds-list { margin-inline: calc(var(--_pad) * -1); }
+.ds-card > .ds-list { --_row-pad: var(--_pad); }
+.ds-card > .ds-list .ds-list-item { padding-inline: var(--_pad); }
+.ds-card:has(> .ds-list) { overflow: clip; }
+
+/* Clickable card: the title's link is stretched over the whole card */
+.ds-card__link { color: inherit; text-decoration: none; outline: none; }
+.ds-card__link::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
+.ds-card:has(.ds-card__link) { cursor: pointer; }
+/* Only in a clickable card, and with zero weight (:where), so it never overrides a component's own positioning */
+:where(.ds-card:has(.ds-card__link)) :where(button, a:not(.ds-card__link), input, select, textarea, label, [tabindex]) { position: relative; z-index: 1; }
+@media (hover: hover) {
+  .ds-card:has(.ds-card__link):hover { box-shadow: var(--surface-shadow), var(--shadow-2); }
+  .ds-card[data-variant="filled"]:has(.ds-card__link):hover { box-shadow: var(--shadow-1); }
+}
+.ds-card:has(.ds-card__link:active) { transform: scale(0.99, 0.985); }
+.ds-card:has(.ds-card__link:focus-visible) { outline-color: var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
+
+@media (prefers-reduced-motion: reduce) { .ds-card:has(.ds-card__link:active) { transform: none; } }
+@media (forced-colors: active) { .ds-card { border: 1px solid CanvasText; } }

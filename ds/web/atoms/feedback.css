@@ -1,0 +1,97 @@
+/* Divider, Spinner, Skeleton. Specs: components/divider/, components/spinner/, components/skeleton/ (README.md)
+   Needs build/web/tokens.css. */
+
+/* Divider
+   <hr class="ds-divider">  (a real section break)  ·  <div class="ds-divider" aria-hidden="true"></div>  (decorative)
+   Optional: data-strong · data-orientation="vertical" · data-inset (lists with a leading avatar or icon)
+   With a label: <div class="ds-divider-label">or</div> */
+.ds-divider {
+  flex: none;
+  align-self: stretch;
+  height: var(--border-width-1);
+  margin: 0;
+  border: 0;
+  background: var(--color-border-subtle);
+}
+.ds-divider[data-strong] { background: var(--color-border-default); }
+.ds-divider[data-orientation="vertical"] { width: var(--border-width-1); height: auto; min-height: 1em; }
+.ds-divider[data-inset] { margin-inline-start: var(--divider-inset, calc(var(--size-avatar-md) + var(--space-inline-md))); }
+.ds-divider-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  font: var(--type-caption);
+  color: var(--color-text-secondary);
+}
+.ds-divider-label::before, .ds-divider-label::after { content: ""; flex: 1; height: var(--border-width-1); background: var(--color-border-subtle); }
+@media (forced-colors: active) { .ds-divider, .ds-divider-label::before, .ds-divider-label::after { background: CanvasText; } }
+
+/* Spinner
+   <span class="ds-spinner" role="status" aria-label="Loading"></span>
+   Optional: data-size="sm|md|lg|xl". Takes the color of the text around it. */
+.ds-spinner {
+  --_size: var(--size-icon-md);
+  display: inline-block;
+  flex: none;
+  width: var(--_size);
+  height: var(--_size);
+  border-radius: var(--radius-full);
+  border: var(--border-width-2) solid currentColor;
+  border-inline-end-color: transparent;
+  vertical-align: middle;
+  animation: ds-spinner-spin 700ms linear infinite;
+}
+.ds-spinner[data-size="sm"] { --_size: var(--size-icon-sm); }
+.ds-spinner[data-size="lg"] { --_size: var(--size-icon-lg); }
+.ds-spinner[data-size="xl"] { --_size: var(--size-icon-xl); border-width: var(--border-width-3); }
+@keyframes ds-spinner-spin { to { transform: rotate(1turn); } }
+@keyframes ds-spinner-pulse { 50% { opacity: 0.35; } }
+
+/* Skeleton
+   <div aria-busy="true" aria-label="Loading transactions">
+     <span class="ds-skeleton" data-shape="circle" aria-hidden="true"></span>
+     <span class="ds-skeleton-lines" aria-hidden="true"><span class="ds-skeleton"></span><span class="ds-skeleton"></span></span>
+   </div>
+   Shapes: text (default, as tall as the text around it) · circle (data-size like Avatar) · rect (set its size) */
+.ds-skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 1em;
+  margin-block: calc((1lh - 1em) / 2);
+  border-radius: var(--radius-small);
+  background: var(--color-background-subtle);
+}
+.ds-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--color-background-surface-raised) 50%, transparent);
+  animation: ds-skeleton-sweep 1.6s var(--easing-liquid) infinite;
+}
+.ds-skeleton-lines { display: flex; flex-direction: column; width: 100%; }
+.ds-skeleton-lines > .ds-skeleton:last-child:not(:first-child) { width: 60%; }
+.ds-skeleton[data-shape="circle"] {
+  --_s: var(--size-avatar-md);
+  flex: none;
+  width: var(--_s);
+  height: var(--_s);
+  margin: 0;
+  border-radius: var(--radius-full);
+}
+.ds-skeleton[data-shape="circle"][data-size="sm"] { --_s: var(--size-avatar-sm); }
+.ds-skeleton[data-shape="circle"][data-size="lg"] { --_s: var(--size-avatar-lg); }
+.ds-skeleton[data-shape="rect"] { height: auto; min-height: var(--size-avatar-md); margin: 0; border-radius: var(--radius-card); }
+@keyframes ds-skeleton-sweep { to { transform: translateX(100%); } }
+
+/* Reduced motion: the spinner pulses, the skeleton stays still */
+@media (prefers-reduced-motion: reduce) {
+  .ds-spinner { animation: ds-spinner-pulse 1.2s ease-in-out infinite; }
+  .ds-skeleton::after { display: none; }
+}
+@media (forced-colors: active) {
+  .ds-spinner { border-color: CanvasText; border-inline-end-color: transparent; }
+  .ds-skeleton { border: 1px solid CanvasText; }
+}

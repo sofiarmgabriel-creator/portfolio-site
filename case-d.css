@@ -1,0 +1,1061 @@
+/* Layout D · Magazine story, for design-system pilot case studies (first: Tax center, 2026-12-04).
+   Source: the design system's docs/scenarios/layout-magazine-story.html. Theme roles and tokens only.
+   Grid: 12 columns. Two alignment lines: column 1 (labels, title, the pinned counter) and column 4 (everything you read).
+   Spacing: stack tokens (label → content 16 · groups 32 · sections 64). */
+
+/* The page breaks out of the old 1100px column */
+#v-case:has(.dsd){max-width:none;padding:0}
+main:has(.dsd){overflow-x:clip}
+.dsd{position:relative;isolation:isolate;background:var(--color-background-page);box-shadow:none;clip-path:none;padding:0;color:var(--color-text-primary);font:var(--type-body-lg)}
+/* Soft color fields behind the whole page, so the glass parts have something to blur */
+.dsd::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(55% 60% at 80% 25%,color-mix(in srgb,var(--color-background-primary) 46%,transparent),transparent 74%),
+             radial-gradient(48% 55% at 6% 68%,color-mix(in srgb,var(--color-background-accent) 44%,transparent),transparent 72%),
+             radial-gradient(60% 48% at 58% 112%,color-mix(in srgb,var(--color-background-info) 36%,transparent),transparent 72%)}
+.dsd h1,.dsd h2,.dsd h3,.dsd p,.dsd ol,.dsd ul,.dsd figure{margin:0}
+.dsd img{max-width:100%;display:block}
+
+/* Grid and templates */
+.dsd .pg{max-width:var(--grid-desktop-max-width);margin:0 auto;padding-inline:var(--grid-desktop-margin);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--grid-desktop-gutter);row-gap:var(--space-stack-md)}
+.dsd .d-read{grid-column:4/11}
+.dsd .d-wide{grid-column:4/13}
+.dsd .d-full{grid-column:1/13}
+.dsd .lbl{font:var(--type-label);color:var(--color-text-secondary);letter-spacing:.02em}
+.dsd .num{color:var(--color-text-primary)}
+.dsd .acc{color:var(--color-text-link)}
+.dsd .gap-lg{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+
+/* Header and section bar line up with the grid on this page */
+.appbar.dsd-chrome .in,.appbar.dsd-chrome .cbar .in2{max-width:var(--grid-desktop-max-width);padding-inline:var(--grid-desktop-margin)}
+.appbar.dsd-chrome{background:var(--surface-bar-bg,var(--color-background-page));-webkit-backdrop-filter:var(--surface-bar-backdrop);backdrop-filter:var(--surface-bar-backdrop)}
+
+/* ---------- Hero (Split): title 1–5, the device 6–12; title and recording fit one screen ---------- */
+.d-hero{padding-block:var(--space-stack-lg) 0;align-items:center;min-height:calc(100svh - 64px);align-content:center}
+.d-hero .back{grid-column:1/6;grid-row:1;justify-self:start;margin-inline-start:calc(-1 * var(--space-inline-md))}
+.d-hero .kicker{grid-column:1/6;grid-row:2;max-width:30ch}
+#v-case .dsd .mega{grid-column:1/6;grid-row:3;align-self:start;font:var(--font-weight-semibold) clamp(3.5rem,7.4vw,7.5rem)/.9 var(--font-family-display)!important;letter-spacing:-.04em!important;color:var(--color-text-primary)}
+.dsd .mega span{display:block}
+.d-desk{grid-column:6/13;grid-row:1/5;display:grid;justify-items:center;perspective:1100px;perspective-origin:50% 40%}
+/* The device arrives turned (right side away, tilted back) and turns to face you on its own; then the screen zooms once */
+.d-tilt{width:100%;display:grid;justify-items:center;animation:d-face 1.6s var(--easing-liquid) .3s both}
+@keyframes d-face{from{transform:rotateY(26deg) rotateX(9deg) rotateZ(-2deg) scale(.92)}to{transform:none}}
+.d-monitor{width:100%;padding:clamp(8px,1.1vw,14px);border-radius:var(--radius-card);background:var(--color-background-inverse);box-shadow:var(--shadow-5)}
+.d-screen{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:var(--radius-12);background:var(--color-background-surface)}
+.d-screen img{width:100%;height:100%;object-fit:cover;object-position:left top}
+.d-stand{width:18%;height:clamp(20px,3vw,44px);background:linear-gradient(var(--color-background-inverse),var(--color-border-strong));clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.d-base{width:30%;height:8px;border-radius:0 0 8px 8px;background:var(--color-border-strong)}
+
+/* ---------- TL;DR: one glass panel ---------- */
+.dsd .d-tldr{grid-column:1/13;display:grid;grid-template-columns:subgrid;row-gap:var(--space-stack-md);position:relative;padding-block:var(--space-inset-xl);margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+#v-case .dsd .d-tldr h2{grid-column:1/4;font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing);color:var(--color-text-primary)}
+.d-tldr h2 small{display:block;margin-top:var(--space-stack-xs);font:var(--type-caption);color:var(--color-text-secondary)}
+.d-tldr .things{grid-column:4/13;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-desktop-gutter)}
+.d-tldr .things div{display:grid;gap:var(--space-stack-sm);align-content:start;padding-left:var(--space-inset-md);border-left:2px solid var(--color-border-focus)}
+.d-tldr .things p{font:var(--type-body-md)}
+
+/* ---------- The case study starts: intro across the full width, Role / Team / Timeline as small notes ---------- */
+.dsd .d-opening{padding-top:var(--space-stack-xl)}
+.dsd .rule{grid-column:1/13;border-top:var(--border-width-1) solid var(--color-border-default)}
+.d-promise{grid-column:1/13;font:var(--type-heading-lg);letter-spacing:var(--type-heading-lg-letter-spacing);color:var(--color-text-secondary);text-wrap:pretty;max-width:34ch}
+.d-promise b{color:var(--color-text-primary);font-weight:inherit}
+.d-notes{grid-column:1/13;display:grid;grid-template-columns:subgrid;margin:calc(var(--space-stack-lg) - var(--space-stack-md)) 0 0}
+.d-notes div{grid-column:span 3}
+.d-notes dt{font:var(--type-caption);color:var(--color-text-secondary)}
+.d-notes dd{margin:var(--space-stack-xs) 0 0;font:var(--type-body-sm)}
+
+/* ---------- Sections ---------- */
+.dsd .d-sec{padding-top:var(--space-stack-xl);scroll-margin-top:64px}
+.dsd :is(.d-sec,.d-opening)>.rule{margin-bottom:0}
+.d-sec .sec-label{grid-column:1/4;align-self:baseline}
+#v-case .dsd .d-sec .sec-head{grid-column:4/13;align-self:baseline;font:var(--type-heading-lg);letter-spacing:var(--type-heading-lg-letter-spacing);color:var(--color-text-primary);text-wrap:balance;max-width:24ch}
+.d-sec .d-body{grid-column:4/13}
+/* Reading measure: about 65 characters (34em) for every paragraph and list you read */
+#v-case .dsd .d-read,#v-case .dsd .d-sec :is(.d-body,.d-feats) :is(p,li),#v-case .dsd .d-beat p{max-width:34em}
+.dsd .d-eyebrow{display:block;margin-bottom:var(--space-stack-md);font:var(--type-heading-xs);letter-spacing:var(--type-heading-xs-letter-spacing);color:var(--color-text-primary)}
+/* A statement: one sentence that carries the section */
+.dsd .d-statement{grid-column:4/13;margin-block:calc(var(--space-stack-lg) - var(--space-stack-md))}
+.dsd .d-statement p{font:var(--type-heading-md);text-wrap:balance;padding-left:var(--space-inset-lg);border-left:3px solid var(--color-border-focus);max-width:36ch;color:var(--color-text-primary)}
+.dsd .d-statement.is-long p:last-child{font:var(--type-heading-sm);max-width:44ch}
+.dsd .d-statement .d-eyebrow{font:var(--type-heading-xs);padding:0;border:0;color:var(--color-text-primary)}
+
+/* Problem: the pinned scroll story. Counter in the label column (1–3), steps in the reading column (4–10) */
+.d-story{grid-column:1/13;display:grid;grid-template-columns:subgrid}
+.d-pin{grid-column:1/4;position:sticky;top:calc(64px + 52px + var(--space-stack-lg));align-self:start;display:grid;align-content:start;gap:var(--space-stack-sm)}
+.d-counter{font:var(--font-weight-semibold) clamp(6rem,11vw,10rem)/.95 var(--font-family-display);letter-spacing:-.04em;color:var(--color-text-link);font-variant-numeric:tabular-nums;transition:color .4s}
+.d-pin .unit{font:var(--type-heading-sm)}
+.d-pin .lane{font:var(--type-label);color:var(--color-text-secondary)}
+.d-track{display:flex;gap:4px}.d-track i{flex:1;height:4px;border-radius:2px;background:var(--color-border-subtle);transition:background .4s var(--easing-liquid)}
+.d-track i.on{background:var(--color-text-link)}
+.d-beats{grid-column:4/10;display:grid;list-style:none;padding:0;margin:0}
+.d-beat{min-height:55vh;display:grid;align-content:start;gap:var(--space-stack-sm);opacity:.3;transition:opacity .5s var(--easing-liquid)}
+.d-beat:last-child{min-height:30vh}
+.d-beat.on{opacity:1}
+#v-case .dsd .d-beat h3{font:var(--type-heading-md);text-wrap:balance;color:var(--color-text-primary)}
+.d-beat p{font:var(--type-body-md);color:var(--color-text-secondary);max-width:52ch}
+.d-beat .lbl{color:var(--color-text-primary)}
+
+/* Solution: the working prototype, across the grid */
+.dsd .d-proto{grid-column:1/13;margin-block:calc(var(--space-stack-lg) - var(--space-stack-md))}
+.dsd .d-feats{grid-column:4/13}
+.dsd .dsp-more{grid-column:1/13}
+#v-case .dsd .dsp-more{margin-top:0;padding-top:var(--space-stack-md)}
+.dsd .d-end{padding-bottom:var(--space-stack-xl)}
+
+/* ---------- Spacing rhythm (from docs/styles/spacing.md) ----------
+   16 (stack/md) between things in one group · 32 (stack/lg) between groups · 64 (stack/xl) between sections.
+   The grid rows already add 16, so a new group adds 16 more. The older portfolio parts below get the same steps. */
+.dsd .d-body>h3:not(:first-child),.dsd .d-body .dsp-block>h3{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+.dsd .d-body>.dsp-block{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+.dsd .d-body>h3:first-child{margin-top:0}
+.dsd .tbl-plain .tblw{margin:0}
+.dsd .impact-list{display:grid;gap:var(--space-stack-md)}
+.dsd .impact-list li{margin:0}
+#v-case .dsd .howd{margin:0}
+.dsd :is(.dia,.tlwrap){padding:var(--space-inset-lg)}
+.dsd :is(.dia,.tlwrap)>p:first-child{margin:0 0 var(--space-stack-md)}
+.dsd .tl{padding-bottom:0}
+.dsd .proto{gap:var(--space-stack-md)}
+.dsd .proto>*{margin-block:0}
+.dsd .d-feats{display:grid;gap:var(--space-stack-xl)}
+.dsd .d-feats .dsp-feat{padding-block:0}
+.dsd .d-statement:last-child{margin-bottom:0}
+.dsd .d-body>.dsp-grid{margin:0}
+
+/* ---------- Problem: the steps story sits in its own glass container ---------- */
+.dsd .d-storybox{grid-column:1/13;display:grid;grid-template-columns:subgrid;row-gap:var(--space-stack-lg);position:relative;padding-block:var(--space-stack-xl)}
+.dsd .d-storybox::before{content:"";position:absolute;inset:0 calc(-1 * var(--space-inline-xl));z-index:-1;border-radius:var(--radius-card);background:var(--surface-bg);box-shadow:var(--surface-shadow);-webkit-backdrop-filter:var(--surface-backdrop);backdrop-filter:var(--surface-backdrop)}
+.dsd .d-storybox-title{grid-column:1/13}
+.dsd .d-storybox .d-beat:last-child{min-height:0}
+
+/* ---------- Research: the benchmark, side by side in the reading area; the institutional side has an accent outline ---------- */
+.dsd .d-bench{grid-column:1/13;display:grid;grid-template-columns:subgrid;row-gap:var(--space-stack-md);margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+#v-case .dsd .d-bench-head{grid-column:4/13;font:var(--type-heading-sm);color:var(--color-text-primary);text-wrap:balance;max-width:24ch}
+#v-case .dsd .d-bench-ctx{grid-column:4/11;font:var(--type-body-md);color:var(--color-text-secondary);max-width:34em}
+.dsd .d-vs{grid-column:4/13;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:var(--space-stack-md);margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+.dsd .d-side{display:grid;align-content:start;gap:var(--space-stack-md);padding:var(--space-inset-lg);border-radius:var(--radius-card);background:var(--surface-bg);box-shadow:var(--surface-shadow);-webkit-backdrop-filter:var(--surface-backdrop);backdrop-filter:var(--surface-backdrop)}
+.dsd .d-side.is-key{box-shadow:inset 0 0 0 var(--border-width-2,2px) var(--color-border-focus),var(--surface-shadow)}
+#v-case .dsd .d-side h4{margin:0;font:var(--type-heading-sm);color:var(--color-text-primary)}
+.dsd .d-side dl{display:grid;gap:var(--space-stack-md);margin:0}
+.dsd .d-side dt{font:var(--type-label);color:var(--color-text-secondary)}
+.dsd .d-side dd{margin:var(--space-stack-xs) 0 0;font:var(--type-body-md);color:var(--color-text-primary);text-wrap:pretty}
+.dsd .d-vs-mark{align-self:center;font:var(--type-label);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-secondary)}
+
+/* ---------- Results: a dark band across the whole page (the theme's own dark mode) ---------- */
+.dsd .d-dark{margin-top:var(--space-stack-xl);padding-bottom:var(--space-stack-xl);background:var(--color-background-page);box-shadow:0 0 0 100vmax var(--color-background-page);clip-path:inset(0 -100vmax);color:var(--color-text-primary)}
+#v-case .dsd .d-dark :is(.sec-head,p,li,h3){color:var(--color-text-primary)}
+#v-case .dsd .d-dark .sec-label,#v-case .dsd .d-dark .howm{color:var(--color-text-secondary)}
+
+/* ---------- Problem: "The manual process caused" as icon points, two columns in the reading area ---------- */
+.dsd .d-caused{grid-column:4/13}
+.dsd .d-caused .d-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-stack-md) var(--grid-desktop-gutter);padding:0;margin:0;list-style:none}
+#v-case .dsd .d-caused .d-cards li{display:grid;grid-template-columns:var(--space-stack-lg) 1fr;column-gap:var(--space-inline-md);row-gap:var(--space-stack-xs);align-content:start;max-width:none}
+.dsd .d-caused .d-cards li::before{content:none}
+.dsd .d-caused .d-ci{display:grid;place-items:center;grid-row:1/3;width:var(--space-stack-lg);height:var(--space-stack-lg);border-radius:50%;background:var(--color-background-primary-subtle);color:var(--color-text-on-primary-subtle)}
+.dsd .d-caused .d-ci .ds-icon{width:var(--space-stack-md);height:var(--space-stack-md)}
+.dsd .d-caused .d-clead{font:var(--type-body-md);font-weight:var(--font-weight-semibold);color:var(--color-text-primary);align-self:center}
+#v-case .dsd .d-caused .d-cards p{font:var(--type-body-sm);color:var(--color-text-secondary);max-width:none}
+
+/* ---------- Solution: the demo's starting point in the grid; the prototype opens full screen ---------- */
+.dsd .d-demo{grid-column:4/13;display:grid;grid-template-columns:subgrid;align-items:center;margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+.dsd .d-demo-shot{grid-column:1/7;position:relative;display:block;padding:0;border:0;border-radius:var(--radius-card);overflow:hidden;background:var(--color-background-inverse);box-shadow:var(--surface-shadow);cursor:pointer;transition:transform var(--duration-250) var(--easing-liquid),box-shadow var(--duration-250)}
+.dsd .d-demo-shot:hover{transform:translateY(-2px);box-shadow:var(--shadow-5)}
+.dsd .d-demo-shot:focus-visible{outline:var(--border-width-2) solid var(--color-border-focus);outline-offset:var(--space-stack-xs)}
+.dsd .d-demo-shot img{display:block;width:100%;aspect-ratio:1600/833;object-fit:cover}
+.dsd .d-demo-chrome{display:flex;gap:var(--space-stack-xs);padding:var(--space-inset-sm) var(--space-inline-md)}
+.dsd .d-demo-chrome i{width:8px;height:8px;border-radius:50%;background:var(--color-text-secondary);opacity:.6}
+.dsd .d-demo-open{position:absolute;right:var(--space-stack-md);bottom:var(--space-stack-md);display:grid;place-items:center;width:var(--space-48);height:var(--space-48);border-radius:50%;background:var(--color-background-primary);color:var(--color-text-on-primary);box-shadow:var(--shadow-5)}
+.dsd .d-demo-text{grid-column:7/10;display:grid;justify-items:start;gap:var(--space-stack-md)}
+.dsd .d-demo-tasks{display:flex;flex-wrap:wrap;gap:var(--space-inline-sm);padding:0;margin:0;list-style:none}
+#v-case .dsd .d-demo-tasks li{margin:0;max-width:none}
+/* Inside the full-screen dialog: the prototype as big as fits the window */
+.d-demo-dlg .ds-dialog__body{padding-bottom:var(--space-inset-lg)}
+.d-demo-dlg .proto{width:min(100%,calc((100dvh - 15rem) * 1600 / 833));margin:0 auto}
+.d-demo-dlg .proto-top .ds-badge{display:none}
+
+/* ---------- Learnings: "Built with AI" reads like "Decisions I drove" (heading + list), with a small sparkle; no card ---------- */
+#v-case .dsd .d-body .dsp-ai{display:grid;gap:var(--space-stack-md);margin-top:calc(var(--space-stack-lg) - var(--space-stack-md));padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#v-case .dsd .dsp-ai .ds-card__header{display:flex;align-items:center;gap:var(--space-inline-sm);padding:0;margin:0}
+#v-case .dsd .dsp-ai .ds-card__icon{width:auto;height:auto;padding:0;background:none;box-shadow:none;border:0;color:var(--color-text-link)}
+#v-case .dsd .dsp-ai .ds-card__icon .ds-icon{width:var(--space-inline-xl);height:var(--space-inline-xl)}
+#v-case .dsd .dsp-ai .ds-card__title{color:var(--color-text-primary)}
+#v-case .dsd .dsp-ai .dsp-list{display:grid;gap:var(--space-stack-md);margin:0;color:var(--color-text-secondary)}
+#v-case .dsd .dsp-ai .dsp-list li{margin:0}
+
+@media (max-width:767px){
+  .dsd .pg{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:var(--grid-mobile-margin);column-gap:var(--grid-mobile-gutter)}
+  .dsd .pg>*,.d-tldr>*,.d-story>*,.dsd .d-storybox>*,.dsd .d-bench>*{grid-column:1/-1 !important;grid-row:auto !important}
+  .appbar.dsd-chrome .in,.appbar.dsd-chrome .cbar .in2{padding-inline:var(--grid-mobile-margin)}
+  .d-hero{min-height:0}
+  #v-case .dsd .mega{font-size:clamp(3.25rem,17vw,5.5rem)!important}
+  @keyframes d-face{from{transform:rotateY(18deg) rotateX(8deg) rotateZ(-2deg) scale(.94)}to{transform:none}}
+  .d-tldr .things{grid-template-columns:1fr;gap:var(--space-stack-md)}
+  .dsd .d-opening,.dsd .d-sec{padding-top:var(--space-stack-xl)}
+  .d-promise{font:var(--type-heading-md)}
+  .d-notes{grid-template-columns:1fr 1fr;gap:var(--space-stack-md)}.d-notes div{grid-column:auto}
+  .d-pin{top:0;padding:var(--space-inline-md) var(--space-inset-md);margin-inline:calc(-1 * var(--space-inline-lg));background:var(--surface-bar-bg);-webkit-backdrop-filter:var(--surface-bar-backdrop);backdrop-filter:var(--surface-bar-backdrop);z-index:2;grid-template-columns:auto 1fr;align-items:end;gap:var(--space-stack-xs) var(--space-stack-md)}
+  .d-counter{font-size:4.5rem;grid-row:1/3}.d-pin .d-track{grid-column:1/-1}.d-beat{min-height:45vh}
+  .dsd .d-storybox{padding-block:var(--space-stack-lg)}
+  .dsd .d-storybox::before{inset:0 calc(-1 * var(--space-stack-sm))}
+  .dsd .d-vs{grid-template-columns:1fr;grid-column:1/-1}
+  .dsd .d-vs-mark{justify-self:center}
+  .dsd .d-side{padding:var(--space-inset-lg)}
+  #v-case .dsd :is(.d-bench-head,.d-bench-ctx){grid-column:1/-1}
+  .dsd .d-dark{margin-top:var(--space-stack-xl);padding-bottom:var(--space-stack-xl)}
+  .dsd .d-caused .d-cards{grid-template-columns:1fr}
+  .dsd .d-demo{grid-template-columns:1fr}
+  .dsd .d-demo-shot,.dsd .d-demo-text{grid-column:1/-1}
+  .d-demo-dlg .proto{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.d-tilt{animation:none}.dsd .d-demo-shot{transition:none}.d-beat,.d-track i,.d-counter{transition:none}}
+
+
+/* ===================== Editorial pass (2026-12-06) =====================
+   Header (large title) · title, company and badges · TL;DR Glow card · centred intro reveal ·
+   two-column editorial area: sticky section index (cols 1–3) + content (cols 4–12, its own 9-column grid). Clay everywhere. */
+
+/* Header: sticks under the site nav; when the nav slides away on scroll down, it moves to the top */
+.appbar.dsd-chrome .cbar{display:none!important}
+#v-case .dsd:has(.d-header){padding-top:0}
+.dsd .d-header{--header-max-width:var(--grid-desktop-max-width);--header-padding-inline:var(--grid-desktop-margin);top:var(--d-appbar-h,64px);transition:top var(--duration-300) var(--easing-standard),box-shadow var(--duration-200) var(--easing-standard)}
+body:has(.appbar.hdr-off) .dsd .d-header{top:0}
+.dsd .d-header .ds-header__bar{min-height:56px}
+.dsd .d-header .ds-header__title{font:var(--type-heading-xs);letter-spacing:var(--type-heading-xs-letter-spacing)}
+
+/* Hero: title, then the company (code text) and the badges; the device on the right */
+#v-case .dsd .d-hero .mega{grid-row:1;padding:0;margin:0}
+.dsd .d-hero .d-id{grid-column:1/6;grid-row:2;display:grid;gap:var(--space-stack-sm);justify-items:start}
+.dsd .d-badges{display:flex;flex-wrap:wrap;gap:var(--space-inline-xs);list-style:none;padding:0;margin:0}
+#v-case .dsd .d-badges li{margin:0;max-width:none}
+.dsd .d-hero .d-desk{grid-row:1/4}
+
+/* TL;DR: Glow card (bold), on the grid */
+.dsd .d-tldr.ds-card{display:grid;grid-template-columns:subgrid;align-items:start;padding:var(--space-inset-lg) 0;row-gap:var(--space-stack-md)}
+.dsd .d-tldr.ds-card>h2{padding-inline-start:var(--space-inset-lg)}
+.dsd .d-tldr.ds-card .things{padding-inline-end:var(--space-inset-lg)}
+
+/* Intro: centred across the full width; Role / Team / Timeline centred under it. Less space after the TL;DR */
+.dsd .d-opening{padding-top:var(--space-stack-xl);justify-items:center;text-align:center}
+.dsd .d-opening .d-promise{grid-column:2/12;max-width:30ch;color:var(--color-text-primary);text-wrap:balance}
+.dsd .d-opening .d-notes{grid-column:3/11;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--grid-desktop-gutter);width:100%}
+.dsd .d-opening .d-notes div{grid-column:auto}
+.d-split-w{display:inline-block;white-space:nowrap}
+.d-split-w>span{display:inline-block}
+.d-split.is-armed .d-split-w>span{opacity:0;transform:translateY(.45em)}
+.d-split.is-armed.is-in .d-split-w>span{opacity:1;transform:none;transition:opacity var(--duration-500) var(--easing-standard),transform var(--duration-700) var(--easing-liquid);transition-delay:calc(var(--i) * 10ms)}
+
+/* Editorial area */
+.dsd .d-ed{align-items:start;padding-top:var(--space-stack-xl)}
+.dsd .d-index{grid-column:1/4;position:sticky;top:calc(var(--d-appbar-h,64px) + 56px + var(--space-stack-lg));transition:top var(--duration-300) var(--easing-standard)}
+body:has(.appbar.hdr-off) .dsd .d-index{top:calc(56px + var(--space-stack-lg))}
+.dsd .d-index ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-stack-xs);border-inline-start:var(--border-width-1) solid var(--color-border-subtle)}
+#v-case .dsd .d-index li{margin:0;max-width:none}
+.dsd .d-index a{display:flex;gap:var(--space-inline-sm);align-items:baseline;padding:var(--space-inline-xs) var(--space-inline-md);margin-inline-start:calc(-1 * var(--border-width-1));border-inline-start:var(--border-width-2) solid transparent;color:var(--color-text-secondary);text-decoration:none;font:var(--type-body-sm);border-radius:0 var(--radius-small) var(--radius-small) 0;transition:color var(--duration-200) var(--easing-standard),border-color var(--duration-200) var(--easing-standard)}
+.dsd .d-index a:hover{color:var(--color-text-primary)}
+.dsd .d-index a:focus-visible{outline:var(--focus-ring-width) solid var(--color-border-focus);outline-offset:var(--focus-ring-offset)}
+.dsd .d-index-n{font:var(--type-label);font-variant-numeric:tabular-nums}
+.dsd .d-index a[aria-current]{color:var(--color-text-primary);border-inline-start-color:var(--color-border-focus)}
+.dsd .d-index a[aria-current] .d-index-n{color:var(--color-text-link)}
+.dsd .d-ed-main{grid-column:4/13;min-width:0}
+/* Sections inside the content column: 9 columns, no outer margins */
+#v-case .dsd .d-ed .d-sec{max-width:none;margin:0;padding-inline:0;grid-template-columns:repeat(9,minmax(0,1fr));scroll-margin-top:calc(56px + var(--space-stack-lg))}
+#v-case .dsd .d-ed .d-ed-main>.d-sec:first-child{padding-top:0}
+#v-case .dsd .d-ed .d-sec>*{grid-column:1/-1}
+#v-case .dsd .d-ed .d-sec .sec-label{grid-column:1/-1}
+#v-case .dsd .d-ed .d-sec .sec-head{grid-column:1/-1}
+#v-case .dsd .d-ed .d-read{grid-column:1/8}
+#v-case .dsd .d-ed .d-pin{grid-column:1/4;top:calc(var(--d-appbar-h,64px) + 56px + var(--space-stack-lg));transition:top var(--duration-300) var(--easing-standard)}
+body:has(.appbar.hdr-off) #v-case .dsd .d-ed .d-pin{top:calc(56px + var(--space-stack-lg))}
+#v-case .dsd .d-ed .d-beats{grid-column:4/-1}
+#v-case .dsd .d-ed .d-storybox-title{grid-column:1/-1;font-weight:var(--font-weight-semibold)}
+#v-case .dsd .d-ed .d-storybox{padding-inline:var(--space-inset-xl)}
+#v-case .dsd .d-ed .d-storybox::before{inset:0}
+#v-case .dsd .d-ed :is(.d-bench-head,.d-vs){grid-column:1/-1}
+#v-case .dsd .d-ed .d-bench-ctx{grid-column:1/8}
+.dsd .d-pin .lane{justify-self:start}
+
+/* How might we: Glow card */
+.dsd .d-hmw.ds-card{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md));padding:var(--space-inset-xl)}
+.dsd .d-hmw .d-eyebrow{margin:0}
+#v-case .dsd .d-hmw .ds-heading{max-width:30ch;margin:0;text-wrap:balance}
+
+/* Cards that hold a diagram or the timeline: the theme's Card (Clay), the old panel backgrounds off */
+.dsd .d-surface{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+#v-case .dsd .d-surface :is(.dia,.tlwrap){background:none;border:0;padding:0;margin:0;box-shadow:none}
+
+/* Solution: the demo preview with "Try the demo" on top */
+#v-case .dsd .d-ed .d-demo{display:block}
+.dsd .d-demo .d-demo-shot{position:relative;cursor:default}
+.dsd .d-demo .d-demo-shot:hover{transform:none;box-shadow:var(--surface-shadow)}
+.dsd .d-demo .d-demo-shot::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--color-background-inverse) 28%,transparent);pointer-events:none}
+.dsd .d-demo-cta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;box-shadow:var(--shadow-5)}
+.dsd .d-faq{margin:0}
+
+/* "Explore the design decisions": show more (native details on the theme's Card) */
+.dsd .d-explore.ds-card{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md));padding:0;gap:0}
+.dsd .d-explore>summary{display:flex;align-items:center;gap:var(--space-inline-md);padding:var(--space-inset-lg);cursor:pointer;list-style:none;border-radius:inherit}
+.dsd .d-explore>summary::-webkit-details-marker{display:none}
+.dsd .d-explore>summary:focus-visible{outline:var(--focus-ring-width) solid var(--color-border-focus);outline-offset:var(--focus-ring-offset)}
+.dsd .d-explore-text{display:grid;gap:var(--space-stack-xs);flex:1}
+.dsd .d-explore-chev{display:grid;place-items:center;width:var(--size-control-desktop-md);height:var(--size-control-desktop-md);border-radius:50%;background:var(--color-background-primary-subtle);color:var(--color-text-on-primary-subtle);transition:transform var(--duration-300) var(--easing-liquid)}
+.dsd .d-explore[open] .d-explore-chev{transform:rotate(180deg)}
+#v-case .dsd .d-explore .d-feats{padding:0 var(--space-inset-lg) var(--space-inset-lg);gap:var(--space-stack-lg)}
+#v-case .dsd .d-explore .dsp-feat{grid-template-columns:minmax(0,1fr)}
+#v-case .dsd .d-explore .dsp-feat--flip .dsp-feat__text{order:0}
+#v-case .dsd .d-explore .dsp-feat :is(p,li){max-width:none}
+
+/* Banners (Alert): Built with AI in Solution, Looking back at the end */
+.dsd .d-banner{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+.dsd .d-banner .dsp-list{margin:var(--space-stack-xs) 0 0;padding-inline-start:1.25em;display:grid;gap:var(--space-stack-xs)}
+#v-case .dsd .d-banner :is(p,li){max-width:none}
+.dsd .d-closing{padding-block:var(--space-stack-xl) var(--space-stack-xl)}
+
+/* Results: the dark band stays inside the content column, so the index next to it stays readable */
+#v-case .dsd .d-ed .d-dark{margin-top:var(--space-stack-xl);padding:var(--space-stack-xl) var(--space-inset-xl);box-shadow:none;clip-path:none;border-radius:var(--radius-card)}
+
+@media (max-width:767px){
+  .dsd .d-header{--header-padding-inline:var(--grid-mobile-margin)}
+  .dsd .d-index{display:none}
+  .dsd .d-hero .d-id{grid-row:auto}
+  .dsd .d-tldr.ds-card{grid-template-columns:minmax(0,1fr);padding:var(--space-inset-lg)}
+  .dsd .d-tldr.ds-card>h2,.dsd .d-tldr.ds-card .things{padding-inline:0}
+  .dsd .d-opening{padding-top:var(--space-stack-lg)}
+  .dsd .d-opening .d-notes{grid-template-columns:minmax(0,1fr);row-gap:var(--space-stack-md)}
+  #v-case .dsd .d-ed .d-sec{grid-template-columns:minmax(0,1fr)}
+  #v-case .dsd .d-ed .d-sec *{grid-column:1/-1}
+  #v-case .dsd .d-ed .d-pin{top:56px}
+  body:has(.appbar.hdr-off) #v-case .dsd .d-ed .d-pin{top:56px}
+  #v-case .dsd .d-ed .d-dark{padding:var(--space-stack-lg) var(--space-inset-md)}
+  .dsd .d-demo-cta{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.d-split .d-split-w>span{opacity:1!important;transform:none!important;transition:none!important}.dsd .d-header,.dsd .d-index,.dsd .d-explore-chev{transition:none}}
+#v-case .dsd .d-explore>summary::after{content:none;display:none}
+#v-case .dsd .d-explore .d-feats :is(p,li,figcaption){font:var(--type-body-md);letter-spacing:var(--type-body-md-letter-spacing)}
+#v-case .dsd .d-explore .d-feats h4{font:var(--type-heading-xs);letter-spacing:var(--type-heading-xs-letter-spacing);color:var(--color-text-primary);margin:var(--space-stack-md) 0 var(--space-stack-xs)}
+
+
+/* ===================== Dark hero and scroll reveal pass (2026-12-06) =====================
+   Dark stage (hero, TL;DR, intro) → the light layer scrolls up over the pinned dark stage.
+   The site nav, the header, the index and the pinned counter move together, at the nav's own speed. */
+
+/* One offset for everything that sticks under the nav: the nav's height, or 0 once it has slid away */
+.dsd{--hy:var(--d-appbar-h,53px)}
+body:has(.appbar.hdr-off) .dsd{--hy:0px}
+/* The nav slides away by exactly its own height (not 64px more), so nothing opens up between it and the header */
+.appbar.dsd-chrome.hdr-off{transform:translateY(-100%)}
+
+/* Header: no space in the page and not there on arrival; it slides in, under the nav, once the title has scrolled away */
+#v-case .dsd .d-header{position:fixed;left:0;right:0;top:0;z-index:9;transform:translateY(calc(var(--hy) - 100% - var(--space-stack-sm)));visibility:hidden;
+  transition:transform .28s ease,visibility 0s linear .28s,background-color var(--duration-200) var(--easing-standard)}
+#v-case .dsd .d-header[data-collapsed]{transform:translateY(var(--hy));visibility:visible;transition:transform .28s ease,visibility 0s,background-color var(--duration-200) var(--easing-standard),color var(--duration-200) var(--easing-standard)}
+body:has(.appbar.hdr-off) #v-case .dsd .d-header{top:0}
+.dsd .d-index{top:calc(var(--hy) + 56px + var(--space-stack-lg));transition:top .28s ease}
+body:has(.appbar.hdr-off) .dsd .d-index{top:calc(var(--hy) + 56px + var(--space-stack-lg))}
+#v-case .dsd .d-ed .d-pin,body:has(.appbar.hdr-off) #v-case .dsd .d-ed .d-pin{top:calc(var(--hy) + 56px + var(--space-stack-lg));transition:top .28s ease}
+
+/* The page's light background as one layer that can be reused: the light panel paints exactly what's behind the rest of the page */
+.dsd{--d-page-bg:radial-gradient(55% 60% at 80% 25%,color-mix(in srgb,var(--color-background-primary) 46%,transparent),transparent 74%),
+  radial-gradient(48% 55% at 6% 68%,color-mix(in srgb,var(--color-background-accent) 44%,transparent),transparent 72%),
+  radial-gradient(60% 48% at 58% 112%,color-mix(in srgb,var(--color-background-info) 36%,transparent),transparent 72%)}
+
+/* Dark stage */
+.dsd .d-stage{position:relative}
+.dsd .d-stage-dark{position:relative;background:radial-gradient(50% 60% at 82% 22%,color-mix(in srgb,var(--color-background-primary) 30%,transparent),transparent 72%),
+  radial-gradient(45% 50% at 4% 80%,color-mix(in srgb,var(--color-background-accent) 22%,transparent),transparent 70%),var(--color-background-page);
+  color:var(--color-text-primary);padding-bottom:var(--space-stack-xl)}
+#v-case .dsd .d-stage-dark .mega{color:var(--color-text-primary)}
+.dsd .d-stage-dark .d-monitor{background:#0b0d12;box-shadow:0 0 0 var(--border-width-1) color-mix(in srgb,var(--color-text-primary) 16%,transparent),var(--shadow-5)}
+.dsd .d-stage-dark .d-stand{background:linear-gradient(#0b0d12,color-mix(in srgb,var(--color-text-primary) 22%,#0b0d12))}
+.dsd .d-stage-dark .d-base{background:color-mix(in srgb,var(--color-text-primary) 22%,#0b0d12)}
+
+/* Light Introduction, the text on the reading column */
+#v-case .dsd .d-intro .d-eyebrow{margin:0}
+/* Pinned (set by script, skipped with Reduce motion): the dark hero sticks while the light layer scrolls up over it.
+   The runway is one screen of the stage that the light layer overlaps, so the hero unpins as soon as it is covered. */
+.dsd .d-stage-runway{display:none}
+.dsd .d-stage.is-pinned .d-stage-dark{position:sticky}
+.dsd .d-stage.is-pinned .d-stage-runway{display:block;height:100lvh}
+.dsd .d-stage.is-pinned+.d-lightlayer{margin-top:-100lvh}
+/* One layer for everything light. Its background stays still and is clipped to the layer, so it wipes up with the content */
+.dsd .d-lightlayer{position:relative;z-index:1;clip-path:inset(0)}
+.dsd .d-lightlayer::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--d-page-bg),var(--color-background-page)}
+.dsd .d-ed{padding-top:var(--space-stack-xl)}
+
+/* Research */
+.dsd .d-sec .d-sub{grid-column:1/-1;margin-top:calc(var(--space-stack-xl) - var(--space-stack-md));font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing);color:var(--color-text-primary);text-wrap:balance;max-width:30ch}
+#v-case .dsd .d-sec .d-sub{font:var(--type-heading-sm)}
+#v-case .dsd .d-ed .d-sec .d-statement{margin-block:calc(var(--space-stack-lg) - var(--space-stack-md)) 0}
+#v-case .dsd .d-ed .d-vs{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+/* The steps box: closer to the page (a soft tint, no raised card), revealed from the left as it scrolls in */
+#v-case .dsd .d-ed .d-storybox::before{background:linear-gradient(180deg,color-mix(in srgb,var(--color-background-primary-subtle) 55%,transparent),color-mix(in srgb,var(--color-background-primary-subtle) 25%,transparent));
+  box-shadow:inset 0 0 0 var(--border-width-1) color-mix(in srgb,var(--color-border-subtle) 60%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Each new step comes in through a gradient as it scrolls up (index.html sets --q from 0 to 1) */
+/* (2026-12-07) The gradient sits on the step's text only (not the tall scroll area), and upcoming steps aren't dimmed:
+   a new step is invisible, then appears top to bottom through a soft gradient edge as it rises to the reading line.
+   Steps already read dim to 30%. */
+.dsd .d-beat-in{display:grid;gap:var(--space-stack-sm);align-content:start}
+.dsd .d-story.is-masked .d-beat{opacity:1}
+.dsd .d-story.is-masked .d-beat.past{opacity:.3}
+.dsd .d-story.is-masked .d-beat-in{--_m:linear-gradient(180deg,#000 0,#000 calc(var(--q,1) * 170% - 70%),transparent calc(var(--q,1) * 170%));-webkit-mask-image:var(--_m);mask-image:var(--_m)}
+/* The conclusion after the steps */
+#v-case .dsd .d-conclusion{grid-column:1/-1;margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+
+/* Problem: the five points as one list in the reading column, the same width as the paragraphs */
+#v-case .dsd .d-ed .d-caused{grid-column:1/8;margin:0}
+.dsd .d-caused .d-cards{grid-template-columns:minmax(0,1fr);gap:var(--space-stack-lg)}
+#v-case .dsd .d-caused .d-cards li{max-width:34em}
+#v-case .dsd .d-caused .d-cards p{font:var(--type-body-md);letter-spacing:var(--type-body-md-letter-spacing)}
+
+/* How might we: one sentence, a line per clause on wide screens */
+#v-case .dsd .d-hmw .ds-heading{max-width:none;text-wrap:pretty}
+.dsd .d-hmw-lead{color:var(--color-text-link)}
+@media (max-width:1023px){.dsd .d-hmw .d-br{display:none}}
+
+/* Solution: "Try the demo" sits in a centring layer, so the button's own press styles can't move it */
+.dsd .d-demo .d-demo-shot::after{content:none}
+.dsd .d-demo-over{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:color-mix(in srgb,var(--color-background-inverse) 64%,transparent)}
+#v-case .dsd .d-demo-cta{position:static;transform:none;box-shadow:var(--shadow-5)}
+#v-case .dsd .d-demo-cta:is(:hover,:active,[data-pressed]){transform:none}
+
+/* Explore the design decisions: stills of the dialogs */
+.dsd .d-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-stack-md);align-items:start}
+.dsd .d-shot{margin:0;display:grid;gap:var(--space-stack-xs)}
+.dsd .d-shot img{width:100%;height:auto;border-radius:var(--radius-12);box-shadow:var(--surface-shadow)}
+#v-case .dsd .d-shot figcaption{font:var(--type-caption);color:var(--color-text-secondary)}
+#v-case .dsd .d-explore .d-feat .dsp-feat__media{max-width:none}
+#v-case .dsd .d-explore .dsp-feat__media .d-shot:only-child{max-width:28rem}
+
+/* Timeline: Badges */
+#v-case .dsd .d-tl .tl .d-tl-badge{margin:var(--space-stack-xs) 0 0}
+
+/* Results: "How it was measured" — the theme's hover on the dark band, and the note at reading width */
+#v-case .dsd .d-dark .howd summary{color:var(--color-text-primary);border-radius:var(--radius-full,999px)}
+#v-case .dsd .d-dark .howd summary:hover{background:var(--color-background-hover)}
+#v-case .dsd .d-dark .howd summary:focus-visible{outline:var(--focus-ring-width) solid var(--color-border-focus);outline-offset:var(--focus-ring-offset)}
+#v-case .dsd .d-dark .howd p.howm{max-width:34em;font:var(--type-body-md);color:var(--color-text-secondary)}
+
+/* More case studies: "Read case study" on the right of every card */
+#v-case .dsd .dsp-more .dsp-more-cta{align-self:flex-end;justify-self:end;margin-inline-start:auto}
+
+/* Demo page (#demo-…, opened in a new tab): only the prototype, as big as the window */
+#demo-root{display:none}
+body.demo-mode>:not(#demo-root){display:none!important}
+body.demo-mode #demo-root{display:block}
+body.demo-mode{margin:0;background:#0b0d12}
+.demo-page .proto-top .ds-badge{display:none}
+
+@media (max-width:767px){
+  .dsd .d-intro>*{grid-column:1/-1}
+  #v-case .dsd .d-intro-text{font:var(--type-heading-sm)}
+  #v-case .dsd .d-ed .d-caused{grid-column:1/-1}
+  .dsd .d-shots{grid-template-columns:minmax(0,1fr)}
+  .dsd .d-ed{padding-top:var(--space-stack-xl)}
+}
+@media (prefers-reduced-motion:reduce){#v-case .dsd .d-header,.dsd .d-index,#v-case .dsd .d-ed .d-pin{transition:none}}
+#v-case .dsd .d-tldr .things p{color:var(--color-text-primary)}
+#v-case .dsd .d-intro-text{font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing);max-width:36em}
+.dsd .d-intro{row-gap:var(--space-stack-md)}
+#v-case .dsd .d-conclusion{max-width:none}
+#v-case .dsd .d-hmw .ds-heading{font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing)}
+@media (max-width:767px){
+  #v-case .dsd .d-intro-text{font:var(--type-body-lg);letter-spacing:normal}
+  #v-case .dsd .d-hmw .ds-heading{font:var(--type-heading-xs)}
+}
+
+/* Key finding: a quiet callout at reading size (2026-12-06) */
+#v-case .dsd .d-statement .d-eyebrow{font:var(--type-label);letter-spacing:var(--type-label-letter-spacing,normal);color:var(--color-text-link);margin:0 0 var(--space-stack-xs);padding-left:calc(var(--space-inset-md) + 3px)}
+#v-case .dsd .d-statement p:last-child,#v-case .dsd .d-statement.is-long p:last-child{font:var(--type-body-lg);font-weight:var(--font-weight-medium);letter-spacing:normal;padding-left:var(--space-inset-md);max-width:34em}
+
+/* Demo page (2026-12-06): no container, the prototype fills the window like the real platform.
+   Task choice in a slim bar on top; the guide sits only in the footer, next to the steps. */
+.demo-page{height:100dvh;display:block;background:var(--color-background-page);color:var(--color-text-primary)}
+.demo-page .proto.ds-card{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.demo-page .proto-top,.demo-page .proto-bar{margin:0;padding:var(--space-stack-sm) var(--grid-desktop-margin);background:var(--surface-bar-bg);-webkit-backdrop-filter:var(--surface-bar-backdrop);backdrop-filter:var(--surface-bar-backdrop)}
+.demo-page .proto-top{box-shadow:0 var(--border-width-1) 0 var(--color-border-subtle)}
+.demo-page .proto-bar{box-shadow:0 calc(-1 * var(--border-width-1)) 0 var(--color-border-subtle);flex-wrap:nowrap;gap:var(--space-inline-md);min-height:56px;box-sizing:border-box}
+.demo-page .proto-win{display:grid;place-items:center;min-height:0;border-radius:0;box-shadow:none;background:var(--color-background-page)}
+.demo-page .proto-chrome{display:none}
+.demo-page .proto-win{container-type:size}
+.demo-page .proto-stage{width:min(100cqw,calc(100cqh * 1600 / 833));height:auto;aspect-ratio:1600/833}
+.demo-page .proto-dots{order:-2;flex:none}
+.demo-page .proto-hint{order:-1;flex:1 1 auto;margin:0;font:var(--type-body-md);color:var(--color-text-primary)}
+.demo-page .proto-hint b{color:var(--color-text-link);font:var(--type-label);margin-inline-end:var(--space-inline-sm)}
+.demo-page .proto-dots i{background:var(--color-border-default)}
+.demo-page .proto-dots i.on{background:var(--color-background-primary)}
+@media (max-width:767px){.demo-page .proto-top,.demo-page .proto-bar{padding-inline:var(--grid-mobile-margin)}.demo-page .proto-bar{flex-wrap:wrap}}
+
+/* Explore the design decisions: heading levels (2026-12-06). Summary = heading-md, each area = heading-sm,
+   its parts (Cost basis in bulk / one deposit) = heading-xs. Text on the left, still on the right. */
+#v-case .dsd .d-explore .d-explore-h{font:var(--type-heading-md);letter-spacing:var(--type-heading-md-letter-spacing)}
+.dsd .d-feats{display:grid;gap:var(--space-stack-xl)}
+.dsd .d-feat{display:grid;gap:var(--space-stack-sm);align-content:start}
+.dsd .d-feat>*{margin:0}
+#v-case .dsd .d-feat .d-feat-h{font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing);color:var(--color-text-primary);margin:0;text-wrap:balance}
+#v-case .dsd .d-feat .d-feat-sub{font:var(--type-heading-xs);letter-spacing:var(--type-heading-xs-letter-spacing);color:var(--color-text-primary);margin:0}
+#v-case .dsd .d-feat p{color:var(--color-text-secondary);max-width:34em;margin:0}
+.dsd .d-frow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-inline-xl);align-items:start;margin-top:var(--space-stack-md)}
+.dsd .d-feat>.d-frow:first-child{margin-top:0}
+.dsd .d-frow-text{display:grid;gap:var(--space-stack-sm);align-content:start}
+.dsd .d-frow-text>*{margin:0}
+@media (max-width:767px){.dsd .d-frow{grid-template-columns:minmax(0,1fr)}}
+/* Heading levels across the page */
+#v-case .dsd .d-beat h3{font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing)}
+#v-case .dsd .d-side h4,#v-case .dsd .dsp-grid .ds-heading{font:var(--type-heading-xs);letter-spacing:var(--type-heading-xs-letter-spacing)}
+#v-case .dsd #intro-h{font:var(--type-label);letter-spacing:normal}
+
+/* Diagram notes: never under 12px (2026-12-06) */
+#v-case .dsd .flow .box small{font:var(--type-caption);font-size:max(12px,var(--font-size-desktop-minus-2))}
+
+/* Round 2 (2026-12-06). The index lives in a rail that spans the Introduction and the sections, so the Introduction
+   sits in the same layout. The rail scrolls in with the light layer, then stays pinned. */
+.dsd .d-flow{position:relative}
+.dsd .d-index-rail{position:sticky;top:0;height:100lvh;margin-bottom:-100lvh;z-index:2;pointer-events:none}
+.dsd .d-index-rail .pg{height:100%;align-items:start}
+.dsd .d-index-rail .d-index{position:static;pointer-events:auto;margin-top:calc(var(--hy) + 56px + var(--space-stack-lg));transition:margin-top .28s ease}
+/* Introduction: top-aligned like every section, its label level with the index */
+.dsd .d-intro{padding-top:var(--space-stack-lg);row-gap:var(--space-stack-md)}
+.dsd .d-intro>.rule{grid-column:4/13;margin-top:calc(-1 * var(--space-stack-md))}
+.dsd .d-intro>*{grid-column:4/13}
+#v-case .dsd #intro-h{margin:0;font:var(--type-label)}
+@media (max-width:767px){.dsd .d-index-rail{display:none}.dsd .d-intro>*,.dsd .d-intro>.rule{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.dsd .d-index-rail .d-index{transition:none}}
+
+/* Banners use their full width (2026-12-06, round 2) */
+#v-case .dsd .d-banner :is(p,li,ul){max-width:none}
+/* Built with AI: its two points side by side */
+@media (min-width:768px){#v-case .dsd .d-banner .dsp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-stack-lg);row-gap:var(--space-stack-sm)}}
+/* The 7 steps warning: one line on desktop, even if it runs past the grid */
+@media (min-width:1024px){#v-case .dsd .d-conclusion .d-banner{width:max-content;min-width:100%;box-sizing:border-box}#v-case .dsd .d-conclusion .d-banner p{white-space:nowrap}}
+/* How might we: the question fills the card (heading-md on wide screens) */
+#v-case .dsd .d-hmw .ds-heading{font:var(--type-heading-md);letter-spacing:var(--type-heading-md-letter-spacing);max-width:none;text-wrap:wrap}
+@media (max-width:1023px){#v-case .dsd .d-hmw .ds-heading{font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing)}}
+@media (max-width:767px){#v-case .dsd .d-hmw .ds-heading{font:var(--type-heading-xs)}}
+/* Explore the design decisions is a show-more, not a section: summary = heading-xs, areas = body-lg semibold, their parts = body-md semibold */
+#v-case .dsd .d-explore .d-explore-h{font:var(--type-heading-xs);letter-spacing:var(--type-heading-xs-letter-spacing)}
+#v-case .dsd .d-feat .d-feat-h{font:var(--type-body-lg);font-weight:var(--font-weight-semibold);letter-spacing:normal}
+#v-case .dsd .d-feat .d-feat-sub{font:var(--type-body-md);font-weight:var(--font-weight-semibold);letter-spacing:normal}
+
+/* Results: the page turns dark (index.html nights()) */
+.dsd .d-night{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--color-background-page);opacity:0;transition:opacity .6s var(--easing-standard)}
+.dsd.is-night .d-night{opacity:1}
+.dsd>article,.dsd>.pg{position:relative;z-index:1}
+.dsd.is-shifting .d-ed :is(p,li,h2,h3,h4,dt,dd,a,strong,b,.ds-text,.ds-heading,.sec-label,.lbl),.dsd.is-shifting .d-index-rail a{transition:color .6s var(--easing-standard),border-color .6s var(--easing-standard)}
+#v-case .dsd.is-night .d-ed .d-dark{background:transparent;box-shadow:none;transition:background-color .6s var(--easing-standard)}
+@media (prefers-reduced-motion:reduce){.dsd .d-night{transition:none}.dsd.is-shifting .d-ed *{transition:none!important}}
+/* Results content lines up with the reading column; its dark card reaches out into the gutter instead */
+@media (min-width:768px){#v-case .dsd .d-ed .d-dark{padding-inline:var(--space-inset-lg);margin-inline:calc(-1 * var(--space-inline-xl))}}
+@media (max-width:767px){#v-case .dsd .d-ed .d-dark{padding-inline:var(--grid-mobile-margin);margin-inline:calc(-1 * var(--grid-mobile-margin))}}
+
+/* Key findings: same width as the paragraphs (the reading width) and lines fill it, instead of being balanced shorter (2026-12-07) */
+#v-case .dsd .d-statement p:last-child,#v-case .dsd .d-statement.is-long p:last-child{max-width:34rem;text-wrap:pretty}
+/* 2026-12-07: key findings use the full content width, like the banners */
+#v-case .dsd .d-statement p:last-child,#v-case .dsd .d-statement.is-long p:last-child{max-width:none}
+/* How might we: the same size as the key findings (body-lg, medium); the lead on its own line, the question flows across the card */
+#v-case .dsd .d-hmw .ds-heading,#v-case .dsd .d-hmw .ds-heading *{font:var(--type-body-lg);font-weight:var(--font-weight-medium);letter-spacing:normal}
+#v-case .dsd .d-hmw .d-hmw-lead{font-weight:var(--font-weight-semibold)}
+#v-case .dsd .d-hmw .d-br{display:none}
+.dsd .d-hmw.ds-card{padding:var(--space-inset-lg) var(--space-inset-xl)}
+/* Index rail (2026-12-07): it spans the whole case study and only its inner layer is pinned, so the index leaves with the
+   case study instead of staying over More case studies */
+.dsd .d-index-rail{position:absolute;inset:0;height:auto;margin:0}
+.dsd .d-index-rail .pg{position:sticky;top:0;height:100lvh}
+
+/* Content after the steps: hidden until step 7 is in, then the same gradient reveal (index.html stories()) */
+.dsd .d-sec>.d-after{--_m:linear-gradient(180deg,#000 0,#000 calc(var(--q,1) * 170% - 70%),transparent calc(var(--q,1) * 170%));-webkit-mask-image:var(--_m);mask-image:var(--_m)}
+
+/* Hero: Try the demo under the tags; a scroll cue after Role / Team / Timeline (2026-12-07) */
+.dsd .d-hero .d-hero-cta{margin-top:var(--space-stack-sm)}
+.dsd .d-scrollcue{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:var(--space-inline-sm);margin:var(--space-stack-xl) 0 0;font:var(--type-label);color:var(--color-text-secondary)}
+.dsd .d-scrollcue .ds-icon{width:16px;height:16px;animation:d-cue 1.8s var(--easing-standard) infinite}
+@keyframes d-cue{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.dsd .d-scrollcue .ds-icon{animation:none}}
+
+/* Results (2026-12-07): no dark page, no black container; the 4 impact cards are dark (Bluechip dark, Clay) and choreographed */
+.dsd .dsp-impact.is-armed .d-impact-card{opacity:0;transform:translateY(28px) scale(.97);transition:opacity .5s var(--easing-standard),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0) * 160ms)}
+.dsd .dsp-impact.is-armed.is-in .d-impact-card{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.dsd .dsp-impact .d-impact-card{opacity:1!important;transform:none!important;transition:none!important}}
+
+/* ---------- Site nav and footer as DS parts (2026-12-07) ----------
+   Every page: Header data-variant="site" and Footer data-variant="simple" are in the markup.
+   These rules switch off the portfolio's own nav/footer styling so the DS components show through. */
+.appbar.ds-header{border-bottom:0;box-shadow:0 var(--border-width-1) 0 var(--color-border-subtle);color:var(--color-text-primary)}
+.appbar.ds-header .ds-header__bar{height:auto;min-height:64px;gap:var(--space-inline-sm);padding-block:var(--space-inline-xs);margin-inline:auto}
+.appbar.ds-header .ds-header__brand{margin-right:auto;min-height:0;padding:0;gap:var(--space-inline-sm);font:var(--type-heading-xs);letter-spacing:var(--type-heading-sm-letter-spacing);color:var(--color-text-primary);border-radius:var(--radius-small)}
+.appbar.ds-header .ds-header__brand:hover{background:none}
+.appbar.ds-header .ds-header__brand .bavatar{width:32px;height:32px;border-radius:4px}
+.appbar.ds-header .ds-header__nav{display:flex;gap:var(--space-inline-xs);margin-inline-start:auto}
+.appbar.ds-header .ds-header__nav a{min-height:var(--size-control-desktop-md);padding:0 var(--space-inline-md);border-radius:var(--radius-control);font:var(--type-label);letter-spacing:normal;color:var(--color-text-primary);background:none}
+.appbar.ds-header .ds-header__nav a:hover{background:var(--color-background-hover)}
+.appbar.ds-header .ds-header__nav a[aria-current="page"]{background:none;color:var(--color-text-primary)}
+/* Phones: the three links stay in the bar (they fit), so no menu drawer is needed */
+@media (max-width:599px){
+  .appbar.ds-header .ds-header__nav a{min-height:var(--size-touch-target,44px);padding:0 var(--space-inline-sm)}
+}
+
+/* Footer: one short row. "Let's talk!" on the left, email and LinkedIn on the right */
+.sitefoot.ds-footer{padding:var(--space-stack-md) 0;padding-bottom:max(var(--space-stack-md),env(safe-area-inset-bottom));margin:0;border-top:var(--border-width-1) solid var(--color-border-subtle);background:var(--color-background-page);color:var(--color-text-secondary)}
+.sitefoot.ds-footer .ds-footer__bottom{max-width:var(--grid-desktop-max-width);margin:0 auto;padding:0 var(--grid-desktop-margin);border-top:0;justify-content:space-between;gap:var(--space-inline-sm) var(--space-inline-lg)}
+.sitefoot.ds-footer .ft-h{font:var(--type-heading-xs);letter-spacing:var(--type-heading-sm-letter-spacing);color:var(--color-text-primary)}
+/* Email (copies it) and LinkedIn are DS ghost Buttons: text and icon are one target, so the hover covers both */
+.sitefoot.ds-footer .ftds-acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-inline-xs)}
+.sitefoot.ds-footer .ftds-acts .ds-button:last-child{margin-inline-end:calc(var(--space-inline-xs) - var(--_px,16px))}
+.sitefoot.ds-footer .ft-i-ok{display:none}
+.sitefoot.ds-footer .ok .ft-i-ok{display:inline-block}
+.sitefoot.ds-footer .ok .ft-i-copy{display:none}
+@media (max-width:767px){
+  .sitefoot.ds-footer .ds-footer__bottom{padding-inline:var(--grid-mobile-margin);flex-direction:row;align-items:center}
+  .sitefoot.ds-footer .ftds-acts{margin-inline-start:calc(var(--space-inline-xs) - var(--_px,16px))}
+  .sitefoot.ds-footer .ftds-acts .ds-button:last-child{margin-inline-end:0}
+}
+
+/* The name in the nav uses the theme's display font, like the page title (it had the old site font) */
+.appbar.ds-header .ds-header__brand :is(.bn-full,.bn-short){font:inherit!important;letter-spacing:inherit!important;color:inherit!important}
+/* The name is a step bolder than page titles (700 vs 600), so the two don't read as the same level */
+.appbar.ds-header .ds-header__brand,.appbar.ds-header .ds-header__brand :is(.bn-full,.bn-short){font-weight:var(--font-weight-bold,700)!important}
+/* Nav background on every page (the case page already had this) */
+.appbar.ds-header{background:var(--surface-bar-bg,var(--color-background-page));-webkit-backdrop-filter:var(--surface-bar-backdrop);backdrop-filter:var(--surface-bar-backdrop)}
+/* Footer width: the site's 1100px column on most pages, the 12-column grid on layout-D case pages (same as the nav) */
+.sitefoot.ds-footer .ds-footer__bottom{max-width:var(--grid-desktop-max-width);padding-inline:var(--grid-desktop-margin)}
+@media (max-width:767px){.sitefoot.ds-footer .ds-footer__bottom,.sitefoot.ds-footer.dsd-chrome .ds-footer__bottom{padding-inline:var(--grid-mobile-margin)}}
+.sitefoot.ds-footer.dsd-chrome .ds-footer__bottom{max-width:var(--grid-desktop-max-width);padding-inline:var(--grid-desktop-margin)}
+@media (max-width:767px){.sitefoot.ds-footer.dsd-chrome .ds-footer__bottom{padding-inline:var(--grid-mobile-margin)}}
+
+/* Demo page (2026-12-07): no top bar. The three flows sit in the footer, after the steps and the hint, before Restart. */
+.demo-page .proto-bar .proto-tasks{flex:none;display:flex;flex-wrap:nowrap;gap:var(--space-inline-sm)}
+@media (max-width:1100px){.demo-page .proto-bar{flex-wrap:wrap}.demo-page .proto-bar .proto-hint{flex-basis:calc(100% - 120px)}.demo-page .proto-bar .proto-tasks{flex-wrap:wrap}}
+
+/* ===================== Updates 2026-12-07 ===================== */
+/* Introduction text: the same size and width as the other text blocks */
+#v-case .dsd .d-intro-text{font:400 1rem/1.55 var(--font-family-body,"DM Sans",system-ui,sans-serif);letter-spacing:normal;max-width:34em;color:var(--color-text-secondary)}
+/* Steps counter label on one line */
+#v-case .dsd .d-pin .unit{font:var(--type-body-md);font-weight:var(--font-weight-semibold);white-space:nowrap}
+/* Step 7 holds in place, fully visible, for about a screen of scrolling before the page moves on */
+#v-case .dsd .d-story.is-masked .d-beat:last-child{display:block;min-height:100vh}
+.dsd .d-story.is-masked .d-beat:last-child .d-beat-in{position:sticky;top:30vh}
+/* Data diagram: no outer card; every point has its own container, with a clear title and description */
+.dsd .d-dia{margin-top:calc(var(--space-stack-lg) - var(--space-stack-md))}
+#v-case .dsd .d-dia .dia{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
+#v-case .dsd .d-dia .flow .box{padding:var(--space-inset-md);border-radius:var(--radius-12);background:var(--color-background-surface);box-shadow:inset 0 0 0 var(--border-width-1) var(--color-border-subtle),var(--surface-shadow);font:var(--type-body-md);font-weight:var(--font-weight-semibold);color:var(--color-text-primary)}
+#v-case .dsd .d-dia .flow .box small{display:block;margin-top:var(--space-stack-sm);font:var(--type-body-sm);font-weight:var(--font-weight-regular,400);color:var(--color-text-secondary);opacity:1}
+#v-case .dsd .d-dia .flow .box.hub{background:var(--color-background-primary);box-shadow:var(--surface-shadow);color:var(--color-text-on-primary)}
+#v-case .dsd .d-dia .flow .box.hub small{color:var(--color-text-on-primary)}
+/* Upload feedback: a small radius, inside the image's own margin, so the banner is never clipped */
+#v-case .dsd .dsp-state img.cbimg{max-width:100%;height:auto;border-radius:var(--radius-12)}
+/* How it was measured: the same size and width as the other text blocks */
+#v-case .dsd .howd p.howm{max-width:34em;font-size:1rem;line-height:1.55;color:var(--color-text-secondary)}
+/* Phones: the counter is a bar across the top, so step 7 holds below it */
+@media (max-width:767px){.dsd .d-story.is-masked .d-beat:last-child .d-beat-in{top:320px}}
+/* Upload feedback: the descriptions use the same width as the other text blocks */
+#v-case .dsd .dsp-state :is(p.ds-text,figcaption){max-width:34rem}
+
+/* ===================== Scalable fees framework and invoices (2026-12-07): Poster hero =====================
+   The outcome is the headline, three giant numbers, both products side by side; the TL;DR overlaps their lower edge. */
+.dsd .d-poster{padding-top:var(--space-stack-xl);row-gap:var(--space-stack-lg)}
+.dsd .d-poster>*{grid-column:1/13}
+#v-case .dsd .d-poster h1{display:grid;gap:var(--space-stack-md);margin:0;padding:0}
+#v-case .dsd .d-poster .d-pname{font:var(--type-heading-sm);letter-spacing:var(--type-heading-sm-letter-spacing);color:var(--color-text-secondary);padding:0;margin:0}
+#v-case .dsd .d-poster .d-state{font:var(--font-weight-semibold) clamp(2.5rem,5.6vw,5rem)/1 var(--font-family-display);letter-spacing:-.03em;color:var(--color-text-primary);text-wrap:balance;max-width:19ch}
+.dsd .d-state em{font-style:normal;color:var(--color-text-link)}
+.dsd .d-pid{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-inline-md)}
+.dsd .d-nums{display:grid;grid-template-columns:subgrid;list-style:none;padding:var(--space-inset-lg) 0 0;margin:0;border-top:var(--border-width-1) solid var(--color-border-default)}
+#v-case .dsd .d-nums li{grid-column:span 4;display:grid;gap:var(--space-stack-xs);align-content:start;margin:0;max-width:none}
+.dsd .d-nums strong{font:var(--font-weight-semibold) clamp(3rem,6.4vw,5.75rem)/1 var(--font-family-display);letter-spacing:-.04em;color:var(--color-text-primary);white-space:nowrap}
+.dsd .d-nums .dsp-approx{font-family:var(--font-family-text)}
+.dsd .d-nums li>span{font:var(--type-body-md);color:var(--color-text-secondary)}
+/* Both products: back office behind on the left, client product in front on the right, one step lower */
+.dsd .d-pair{display:grid;grid-template-columns:subgrid;align-items:start}
+.dsd .d-pair figure{grid-row:1;display:grid;gap:var(--space-stack-sm);margin:0}
+.dsd .d-pair .is-bo{grid-column:1/8}
+.dsd .d-pair .is-client{grid-column:6/13;margin-top:var(--space-stack-xl);z-index:1}
+.dsd .d-pair .is-client figcaption{justify-self:end}
+.dsd .d-pair figcaption{font:var(--type-body-sm);color:var(--color-text-secondary)}
+.dsd .d-pair figcaption b{color:var(--color-text-primary);margin-inline-end:var(--space-inline-sm)}
+.dsd .d-pair img{width:100%;height:auto;border-radius:var(--radius-12);box-shadow:0 0 0 var(--border-width-1) color-mix(in srgb,var(--color-text-primary) 18%,transparent),var(--shadow-5)}
+.dsd .d-poster>.d-tldr.ds-card{position:relative;z-index:2;margin-top:calc(-1 * var(--space-stack-xl))}
+.dsd .d-pair figure{animation:d-rise 1s var(--easing-liquid) .2s both}
+.dsd .d-pair .is-client{animation-delay:.4s}
+@keyframes d-rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+/* Research: monthly billing as a numbered grid (the fee setup above already has the scroll story) */
+.dsd .d-sec .d-bill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-stack-md);list-style:none;padding:0;margin:0}
+#v-case .dsd .d-bill li{display:grid;gap:var(--space-stack-xs);align-content:start;margin:0;max-width:none;padding:var(--space-inset-md);border-radius:var(--radius-12);background:var(--color-background-surface);box-shadow:var(--surface-shadow)}
+#v-case .dsd .d-bill p{font:var(--type-body-md);color:var(--color-text-primary)}
+#v-case .dsd .d-ed .d-inv .d-story.is-masked .d-beat:not(:last-child){min-height:38vh}
+@media (min-width:1024px){#v-case .dsd .d-inv .d-conclusion .d-banner{width:auto}#v-case .dsd .d-inv .d-conclusion .d-banner p{white-space:normal}}
+/* Solution: the recordings */
+.dsd .d-rec{display:grid;gap:var(--space-stack-sm);margin:0}
+.dsd .d-rec figcaption{font:var(--type-body-md);font-weight:var(--font-weight-semibold);color:var(--color-text-primary)}
+.dsd .d-rec video{width:100%;height:auto;border-radius:var(--radius-12);box-shadow:var(--surface-shadow);background:var(--color-background-surface)}
+/* Plan: three stages, no dates */
+#v-case .dsd .d-tl .tl.d-tl3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#v-case .dsd .d-tl .tl.d-tl3 p{margin-top:var(--space-stack-sm);font:var(--type-body-md)}
+@media (max-width:860px){#v-case .dsd .d-tl .tl.d-tl3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){
+  .dsd .d-nums{grid-template-columns:minmax(0,1fr);row-gap:var(--space-stack-md)}
+  #v-case .dsd .d-nums li{grid-column:auto}
+  .dsd .d-pair{grid-template-columns:minmax(0,1fr);row-gap:var(--space-stack-md)}
+  .dsd .d-pair figure{grid-column:1/-1!important;grid-row:auto;margin-top:0}
+  .dsd .d-pair .is-client figcaption{justify-self:start}
+  .dsd .d-poster>.d-tldr.ds-card{margin-top:0}
+  .dsd .d-sec .d-bill{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.dsd .d-pair figure{animation:none}}
+/* Poster hero: tighter, so both products show on the first screen */
+.dsd .d-poster{padding-top:var(--space-stack-lg);row-gap:var(--space-inline-xl)}
+#v-case .dsd .d-poster h1{gap:var(--space-stack-sm)}
+#v-case .dsd .d-poster .d-state{font-size:clamp(2.5rem,4.8vw,4.25rem);max-width:24ch}
+.dsd .d-nums{padding-top:var(--space-inset-md)}
+.dsd .d-nums strong{font-size:clamp(3rem,5.6vw,5rem)}
+/* Results: the fifth number takes the full row */
+.dsd .d-inv .dsp-impact>.d-impact-card:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Hero animation (2026-12-08): the prototype at 1280×800, scaled into the monitor; a pointer moves between its tabs */
+.dsd .d-live{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;transform:scale(var(--k,.5));pointer-events:none;opacity:0}
+.dsd .d-screen.is-live .d-live{opacity:1}
+.dsd .d-cursor{position:absolute;left:0;top:0;width:22px;height:22px;margin:-3px 0 0 -5px;fill:#fff;stroke:#0b0d12;stroke-width:1.5;stroke-linejoin:round;pointer-events:none;opacity:0;transition:transform .9s var(--easing-liquid)}
+.dsd .d-cursor path{transform-origin:5px 3px;transition:transform .15s}
+.dsd .d-cursor.is-click path{transform:scale(.75)}
+.dsd .d-screen.is-live .d-cursor{opacity:1}
+
+/* Guided demo (2026-12-08): the guide is a light bar above the dark prototype, so it doesn't read as part of the design.
+   Tasks first, then the current step */
+.demo-page .guide{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.demo-page .guide-app{width:100%;height:100%;border:0;background:#000}
+.demo-page .guide-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-inline-sm) var(--space-inline-lg,24px);padding:var(--space-stack-sm) var(--space-inset-lg);background:var(--color-background-primary-subtle);color:var(--color-text-primary);border-bottom:3px solid var(--color-background-primary)}
+.demo-page .guide-bar .proto-tasks{display:flex;flex-wrap:wrap;gap:var(--space-inline-sm)}
+.demo-page .guide-group{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-inline-sm)}
+.demo-page .guide-group+.guide-group{margin-inline-start:var(--space-inline-sm);padding-inline-start:var(--space-inline-lg,24px);border-inline-start:var(--border-width-1) solid var(--color-border-default)}
+.demo-page .guide-surface{font:var(--type-label);color:var(--color-text-secondary)}
+@media (max-width:767px){.demo-page .guide-group+.guide-group{margin:0;padding:0;border:0}}
+.demo-page .guide-steps{flex:1 1 420px;display:flex;align-items:center;gap:var(--space-inline-md);padding-inline-start:var(--space-inline-lg,24px);border-inline-start:var(--border-width-1) solid var(--color-border-default)}
+.demo-page .guide-bar .proto-dots{display:flex;flex:none;gap:5px}
+.demo-page .guide-bar .proto-dots i{width:7px;height:7px;border-radius:50%;background:var(--color-border-strong)}
+.demo-page .guide-bar .proto-dots i.on{background:var(--color-background-primary)}
+.demo-page .guide-hint{flex:1 1 auto;margin:0;font:var(--type-body-md);color:var(--color-text-primary)}
+.demo-page .guide-hint b{color:var(--color-text-link);font:var(--type-label);margin-inline-end:var(--space-inline-sm)}
+.demo-page .guide-bar [hidden]{display:none}
+/* step arrows around the dots; the buttons keep their size however long the hint is */
+.demo-page .guide-nav{display:flex;flex:none;align-items:center;gap:var(--space-inline-sm)}
+.demo-page .guide-bar .ds-button{flex:none}
+.demo-page .guide-nav .proto-dots{order:0}
+/* two tidy rows: the tasks and Restart, then the steps across the full width */
+.demo-page .guide-steps{order:1;flex-basis:100%;padding-inline-start:0;border:0;min-height:var(--space-48)}
+.demo-page .guide-bar>[data-grestart],.demo-page .guide-bar>[data-frestart]{margin-inline-start:auto}
+@media (max-width:900px){.demo-page .guide-steps{padding-inline-start:0;border:0;flex-wrap:wrap}}
+.demo-page .guide-bar .proto-tasks button.ds-tag{background:var(--color-background-surface);box-shadow:inset 0 0 0 var(--border-width-1) var(--color-border-default);color:var(--color-text-primary);cursor:pointer}
+.demo-page .guide-bar .proto-tasks button.ds-tag[aria-pressed="true"]{background:var(--color-background-primary);box-shadow:none;color:var(--color-text-on-primary)}
+
+/* ===== Fees hero, calmer (2026-12-09): the statement on the left, ONE product bleeding off the right edge ===== */
+.dsd .d-poster{min-height:calc(100svh - 64px);align-content:center;row-gap:var(--space-stack-md);padding-top:var(--space-stack-lg)}
+.dsd .d-poster>h1{grid-column:1/7;grid-row:1}
+.dsd .d-poster>.d-pid{grid-column:1/7;grid-row:2;align-self:start}
+.dsd .d-poster>.d-bleed{grid-column:7/13;grid-row:1/3;margin:0;margin-inline-end:calc(-1 * var(--grid-desktop-margin));align-self:center;animation:d-rise 1s var(--easing-liquid) .2s both}
+.dsd .d-bleed img{width:150%;max-width:none;height:auto;border-radius:var(--radius-12) 0 0 var(--radius-12);box-shadow:0 0 0 var(--border-width-1) color-mix(in srgb,var(--color-text-primary) 18%,transparent),var(--shadow-5)}
+.dsd .d-poster>.d-tldr.ds-card{grid-row:3;margin-top:var(--space-stack-lg)}
+#v-case .dsd .d-poster .d-state{font-size:clamp(2.5rem,4.6vw,4.25rem);max-width:none}
+@media (max-width:767px){
+  .dsd .d-poster{min-height:0}
+  .dsd .d-poster>*{grid-row:auto!important;grid-column:1/-1!important}
+  .dsd .d-poster>.d-bleed{margin-inline-end:calc(-1 * var(--grid-mobile-margin))}
+  .dsd .d-bleed img{width:130%}
+}
+@media (prefers-reduced-motion:reduce){.dsd .d-poster>.d-bleed{animation:none}}
+
+/* ===== Fees & invoicing hero (2026-12-09): centred. Title, badges, then a recording of the back office turning into the client product ===== */
+.dsd .d-poster{min-height:0;align-content:start;justify-items:center;text-align:center;row-gap:var(--space-stack-md);padding-top:var(--space-stack-lg)}
+.dsd .d-poster>h1,.dsd .d-poster>.d-pid,.dsd .d-poster>.d-feesdesk{grid-column:1/-1;grid-row:auto}
+#v-case .dsd .d-poster h1{display:block;margin:0}
+#v-case .dsd .d-poster h1 span{display:block;font:var(--font-weight-semibold) clamp(3rem,6.4vw,5.75rem)/1 var(--font-family-display);letter-spacing:-.04em;color:var(--color-text-primary);padding:0}
+.dsd .d-pid{justify-content:center}
+.dsd .d-feesdesk{display:grid;justify-items:center;width:min(100%,50rem);margin:var(--space-stack-sm) 0 0;animation:d-rise 1s var(--easing-liquid) .2s both}
+.dsd .d-feesdesk .d-monitor{width:100%;background:#0b0d12;box-shadow:0 0 0 var(--border-width-1) color-mix(in srgb,var(--color-text-primary) 16%,transparent),var(--shadow-5)}
+.dsd .d-feesdesk .d-stand{background:linear-gradient(#0b0d12,color-mix(in srgb,var(--color-text-primary) 22%,#0b0d12))}
+.dsd .d-feesdesk .d-base{background:color-mix(in srgb,var(--color-text-primary) 22%,#0b0d12)}
+.dsd .d-fscreen .d-fstill{width:100%;height:100%;object-fit:cover;object-position:left top}
+.dsd .d-flive{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;transform:scale(var(--k,.5));pointer-events:none;opacity:0;background:#000}
+.dsd .d-fscreen.is-live .d-flive{opacity:1}
+.dsd .d-fcl{clip-path:circle(0px at var(--cx,50%) var(--cy,50%));transition:clip-path 1.3s var(--easing-liquid)}
+.dsd .d-fscreen.is-cl .d-fcl{clip-path:circle(1700px at var(--cx,50%) var(--cy,50%))}
+.dsd .d-fscreen.is-live .d-cursor{z-index:3}
+.dsd .d-fcap{position:relative;display:grid;margin-top:var(--space-stack-sm);font:var(--type-body-sm);color:var(--color-text-secondary)}
+.dsd .d-fcap span{grid-area:1/1;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s var(--easing-liquid)}
+.dsd .d-fcap span.is-on{opacity:1;transform:none}
+.dsd .d-fcap b{color:var(--color-text-primary);margin-inline-end:var(--space-inline-sm)}
+.dsd .d-poster>.d-tldr.ds-card{grid-row:auto;margin-top:var(--space-stack-lg);text-align:left}
+/* The stage holds half a screen, so the big text and the metadata can be read before the light layer wipes over them */
+.dsd .d-stage.d-hold.is-pinned .d-stage-runway{height:150lvh}
+/* A preview of the live prototype, scaled into its box */
+.dsd .d-pframe{position:relative;aspect-ratio:1280/800;overflow:hidden;background:#000}
+.dsd .d-pframe>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top}
+.dsd .d-pframe>iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;transform:scale(var(--k,.5));pointer-events:none;opacity:0;background:#000}
+.dsd .d-pframe.is-live>iframe{opacity:1}
+.dsd .d-demo-inv .d-demo-shot{grid-column:1/-1}
+.dsd .d-shot .d-pframe{border-radius:var(--radius-12);box-shadow:var(--surface-shadow)}
+@media (max-width:767px){.dsd .d-poster>*{grid-column:1/-1!important}.dsd .d-fcap{text-align:center}}
+@media (prefers-reduced-motion:reduce){.dsd .d-feesdesk{animation:none}.dsd .d-fcap span,.dsd .d-fcl{transition:none}}
+.dsd .d-poster>.d-tldr.ds-card{justify-self:stretch;width:100%}
+
+/* ===== Fees & invoicing hero, version 3 (2026-12-09): two monitors, only one plays at a time ===== */
+.dsd .d-feesdesk{width:min(100%,64rem)}
+/* the one that plays is bigger and in front; the other waits behind it, smaller, dimmed. They swap places with a size change */
+.dsd .d-duo{display:grid;width:100%;perspective:1800px}
+.dsd .d-unit{grid-area:1/1;align-self:center;width:62%;min-width:0;display:grid;justify-items:center;z-index:1;--s:.74;--y:8px;--r:0deg;transform:translate3d(0,var(--y),0) rotateY(var(--r)) scale(var(--s));
+  /* the one stepping back leaves quickly and softly; the one coming forward starts a beat later and lands slowly. They swap layers while they cross */
+  transition:transform 1.05s cubic-bezier(.4,0,.2,1),z-index 0s .5s}
+.dsd .d-unit[data-side=bo]{justify-self:start;transform-origin:0 50%;--r:12deg}
+.dsd .d-unit[data-side=cl]{justify-self:end;transform-origin:100% 50%;--r:-12deg}
+.dsd .d-unit:not(.is-idle){--s:1;--y:0px;--r:0deg;z-index:2;transition:transform 1.6s cubic-bezier(.16,1,.3,1) .12s,z-index 0s .5s}
+
+.dsd .d-mon{width:100%}
+.dsd .d-mon-bezel{background:#0a0a0b;border-radius:clamp(6px,.9vw,12px) clamp(6px,.9vw,12px) 0 0;padding:2.6% 2.2% 2.2%;box-shadow:0 26px 40px -18px rgb(0 0 0/.55)}
+.dsd .d-mon-chin{height:clamp(14px,2.6vw,34px);background:linear-gradient(#dfe1e4,#a9adb3 60%,#c8cbd0);border-radius:0 0 clamp(6px,.9vw,12px) clamp(6px,.9vw,12px)}
+.dsd .d-mon-neck{width:17%;height:clamp(16px,3.2vw,44px);background:linear-gradient(90deg,#8d9197,#d9dbde 45%,#9a9ea4);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.dsd .d-mon-foot{width:28%;height:clamp(5px,.8vw,10px);border-radius:50%/100% 100% 0 0;background:linear-gradient(#cfd2d6,#8d9197)}
+.dsd .d-unit .d-screen{border-radius:2px;background:#000}
+/* the one that waits: darker, like a veil on top, still readable */
+.dsd .d-unit .d-screen::after{content:"";position:absolute;inset:0;z-index:4;background:rgb(6 8 12/.6);opacity:0;pointer-events:none;transition:opacity 1.1s ease-in-out .1s}
+.dsd .d-unit.is-idle .d-screen::after{opacity:1;transition:opacity 1s ease-in-out .25s}
+.dsd .d-unit .d-ucap{margin:var(--space-stack-sm) 0 0;font:var(--type-body-sm);color:var(--color-text-secondary);text-align:center;transition:color .6s,opacity .6s}
+.dsd .d-unit .d-ucap b{display:block;font:var(--font-weight-semibold) var(--type-body-md) var(--font-family-text);color:var(--color-text-primary)}
+.dsd .d-unit.is-idle .d-ucap{opacity:.55}
+@media (max-width:767px){.dsd .d-duo{gap:var(--space-stack-lg)}.dsd .d-duo{perspective:none}.dsd .d-unit,.dsd .d-unit:not(.is-idle){grid-area:auto;transform:none;--y:0px;width:100%;--s:1}}
+
+/* ===== Fees & invoicing, content from the interview deck (2026-12-09): release timeline, goals, results ===== */
+.dsd .d-rel{list-style:none;margin:0;padding:var(--space-stack-lg) 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-gutter,1.5rem);position:relative;--p:1}
+.dsd .d-rel::before,.dsd .d-rel::after{content:"";position:absolute;left:0;right:0;top:calc(var(--space-stack-lg) + 9px);height:2px;background:var(--color-border-subtle)}
+.dsd .d-rel::after{background:var(--color-border-focus);transform-origin:0 50%;transform:scaleX(var(--p,1))}
+.dsd .d-rel li{position:relative;display:flex;flex-direction:column;gap:var(--space-stack-xs);opacity:clamp(0,calc((var(--p,1) - var(--i) * .1) * 5),1);transform:translateY(calc((1 - clamp(0,calc((var(--p,1) - var(--i) * .1) * 5),1)) * 14px))}
+.dsd .d-rel .dot{width:18px;height:18px;border-radius:50%;background:var(--color-background-page);border:2px solid var(--color-border-focus);margin-bottom:var(--space-stack-sm);z-index:1}
+.dsd .d-rel .rn{font:var(--type-code);letter-spacing:.04em;color:var(--color-text-secondary)}
+.dsd .d-rel b{font:var(--font-weight-semibold) var(--type-body-sm) var(--font-family-text);color:var(--color-text-link);text-transform:uppercase;letter-spacing:.04em}
+.dsd .d-rel p{margin:0;font:var(--type-body-sm);color:var(--color-text-primary)}
+.dsd .d-rel .rwhy{margin-top:var(--space-stack-sm);padding:var(--space-inline-md,.75rem);border-radius:var(--radius-12);background:var(--color-background-primary-subtle);color:var(--color-text-link)}
+.dsd .d-rel .rwhy span{display:block;font:var(--font-weight-semibold) .6875rem/1 var(--font-family-text);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.35rem}
+@media (max-width:900px){.dsd .d-rel{grid-template-columns:1fr;padding:0 0 0 var(--space-stack-lg)}.dsd .d-rel::before,.dsd .d-rel::after{left:8px;right:auto;top:0;bottom:0;width:2px;height:auto}.dsd .d-rel::after{transform-origin:50% 0;transform:scaleY(var(--p,1))}.dsd .d-rel .dot{position:absolute;left:calc(-1 * var(--space-stack-lg));top:2px;margin:0}}
+@media (prefers-reduced-motion:reduce){.dsd .d-rel li{opacity:1;transform:none}.dsd .d-rel::after{transform:none}}
+.dsd .d-goals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-stack-md)}
+.dsd .d-goals li{position:relative;display:flex;flex-direction:column;gap:var(--space-stack-sm);justify-content:flex-end;min-height:11rem;padding:var(--space-stack-md);border-radius:var(--radius-card);background:var(--color-background-surface);box-shadow:var(--surface-shadow)}
+.dsd .d-goals li.is-main{box-shadow:inset 0 3px 0 var(--color-border-focus),var(--surface-shadow)}
+.dsd .d-goals .ds-badge{position:absolute;top:var(--space-stack-md);right:var(--space-stack-md)}
+.dsd .d-goals .gn{font:var(--type-code);color:var(--color-text-secondary)}
+.dsd .d-goals b{font:var(--font-weight-semibold) var(--type-heading-xs) var(--font-family-display);letter-spacing:-.01em;color:var(--color-text-primary)}
+@media (max-width:900px){.dsd .d-goals{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.dsd .d-goals{grid-template-columns:1fr}.dsd .d-goals li{min-height:0}}
+.dsd .d-effects{list-style:none;margin:var(--space-stack-md) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-stack-md)}
+.dsd .d-effects li{display:flex;flex-direction:column;gap:var(--space-stack-xs);padding:var(--space-stack-md);border-radius:var(--radius-card);background:color-mix(in srgb,var(--color-border-focus) 9%,var(--color-background-page))}
+.dsd .d-effects b{font:var(--font-weight-semibold) var(--type-heading-md,1.5rem/1.2 var(--font-family-display)) var(--font-family-display);letter-spacing:-.02em;color:var(--color-text-primary)}
+.dsd .d-effects span{font:var(--type-body-sm);color:var(--color-text-secondary)}
+@media (max-width:767px){.dsd .d-effects{grid-template-columns:1fr}}
+
+/* ===== "Before", compact: two numbers side by side ===== */
+#v-case .dsd .d-before{list-style:none;margin:0;padding:0;width:100%;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--space-stack-md)}
+#v-case .dsd .d-before li{margin:0;display:flex;flex-direction:column;gap:var(--space-stack-sm);padding:var(--space-stack-lg);border-radius:var(--radius-card);background:var(--color-background-surface);box-shadow:var(--surface-shadow)}
+#v-case .dsd .d-before li::marker{content:""}
+#v-case .dsd .d-before p{margin:0;max-width:none}
+#v-case .dsd .d-before .d-bstat{font:var(--type-body-md);color:var(--color-text-secondary)}
+#v-case .dsd .d-before .d-bstat b{display:block;font:var(--font-weight-semibold) 4.5rem/1 var(--font-family-display);letter-spacing:-.04em;color:var(--color-text-primary)}
+#v-case .dsd .d-before .d-bnote{font:var(--type-body-md);color:var(--color-text-primary)}
+.dsd .d-btools{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto!important}
+.dsd .d-btools span{padding:.3rem .7rem;border-radius:999px;background:color-mix(in srgb,var(--color-text-primary) 7%,var(--color-background-page));font:var(--type-body-sm);color:var(--color-text-primary)}
+#v-case .dsd .d-before .d-bwhen{font:var(--type-body-sm);color:var(--color-text-secondary);border-top:1px solid var(--color-border-subtle);padding-top:var(--space-stack-sm)}
+@media (max-width:767px){#v-case .dsd .d-before{grid-template-columns:1fr}}
+/* fixes after testing (2026-12-09) */
+#v-case .dsd .d-goals li b{font:var(--font-weight-semibold) 1.125rem/1.3 var(--font-family-display);letter-spacing:-.01em}
+.dsd .d-goals li{min-height:9rem}
+#v-case .dsd .d-effects{max-width:none;width:100%;padding:0}
+#v-case .dsd .d-effects li{margin:0}
+#v-case .dsd .d-effects li b{font:var(--font-weight-semibold) 1.625rem/1.2 var(--font-family-display);letter-spacing:-.02em}
+#v-case .dsd .d-effects li::marker{content:""}
+@media (min-width:901px){.dsd .d-rel{gap:var(--space-inline-md,1rem)}}
+#v-case .dsd .d-effects li b .dsp-approx{font-family:var(--font-family-text);color:inherit;font-size:inherit}
+/* "Before" cards: zoom in past full size, then settle back (once, one after the other) */
+@keyframes d-zoom{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+#v-case .dsd .d-before.is-armed.is-in li{animation:d-zoom .6s cubic-bezier(.3,.7,.3,1) calc(var(--i,0) * 200ms) both}
+
+/* Pack&Go (2026-12-09) */
+#v-case .dsd .d-intro-text .d-alias{display:block;margin-top:var(--space-stack-md);font:var(--type-caption)}
+.dsd .d-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-stack-md);align-items:start}
+.dsd .d-fmt{display:grid;gap:var(--space-stack-sm);justify-items:start;align-content:start}
+.dsd .d-fmt .ds-button{align-self:end}
+.dsd .d-quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-stack-md)}
+.dsd .d-quotes>figure{display:grid;gap:var(--space-stack-md);align-content:space-between;margin:0;padding:var(--space-inset-lg)}
+#v-case .dsd .d-quotes p{margin:0;font:var(--type-body-md);color:var(--color-text-primary)}
+#v-case .dsd .d-quotes figcaption{font:var(--type-caption);color:var(--color-text-secondary)}
+@media (max-width:900px){.dsd .d-trio,.dsd .d-quotes{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1199px){.dsd .d-quotes{grid-template-columns:minmax(0,1fr)}}
+/* The four goals: same story as the Tax center's manual steps, with shorter steps so it moves quickly */
+#v-case .dsd .d-goalstory .d-beat{min-height:28vh}
+#v-case .dsd .d-goalstory .d-story.is-masked .d-beat:last-child{display:grid;min-height:28vh}
+/* Built with AI: one column on Fees & invoicing */
+#v-case .dsd .d-inv .d-banner .dsp-list{grid-template-columns:minmax(0,1fr)}
+/* TL;DR (2026-12-10): a narrow title column, the three answers get the room (text sizes unchanged). Both case studies */
+@media (min-width:768px){
+ #v-case .dsd .d-tldr.ds-card{grid-template-columns:7.5rem minmax(0,1fr);column-gap:var(--space-stack-md)}
+ #v-case .dsd .d-tldr.ds-card>h2{grid-column:1;padding-inline-start:var(--space-stack-md)}
+ #v-case .dsd .d-tldr.ds-card .things{grid-column:2;gap:var(--space-stack-lg);padding-inline-end:var(--space-stack-lg)}
+}
+/* Pack&Go (2026-12-10): the Fees monitor beside the title (never over it), the plan as cards, workshops, slideshow */
+.dsd .d-plan-n{font:var(--type-code);color:var(--color-text-secondary)}
+.dsd .d-shops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-stack-md)}
+.dsd .d-shops>article{display:grid;gap:var(--space-stack-sm);align-content:start;padding:var(--space-inset-md)}
+.dsd .d-shops .d-shot img{aspect-ratio:4/3;object-fit:cover;box-shadow:none}
+.dsd .d-shops h4,.dsd .d-shops p{margin:0}
+.dsd .d-slides .crs{margin:0}
+.dsd .d-slides .crs-slide .fig{background:var(--color-background-surface);border-color:var(--color-border-subtle)}
+#v-case .dsd .d-slides .crs-slide .fig figcaption{color:var(--color-text-primary);max-width:none;text-align:center}
+/* the Introduction is short here, so Research follows it closely */
+.dsd:has(.d-hero-pk) .d-ed{padding-top:var(--space-stack-lg)}
+/* Projects page: the Packaging card plays the monitor's demo */
+.pj .pj-screens>svg{display:block;width:100%;height:100%}
+/* Workshop Kit (2026-12-10): Pack&Go's hero, with a whole kit page on the screen (never cropped) */
+#v-case .dsd .d-hero-wk .d-screen img{width:100%;height:100%;object-fit:contain;background:var(--bg)}
+/* three result cards in one row */
+@media (min-width:900px){#v-case .dsd .d-wk .dsp-impact{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* The plan's arrows */
+
+/* Packaging hero (2026-12-10): title on the left, the packaging line on the right */
+#v-case .dsd .d-hero-pk .mega{grid-column:1/6;grid-row:1;align-self:end;font-size:clamp(2.75rem,5.2vw,5rem)!important}
+.dsd .d-hero-pk .d-id{grid-column:1/6;grid-row:2;align-self:start}
+.dsd .d-line{grid-column:7/13;grid-row:1/3;align-self:center;margin:0;border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--surface-shadow)}
+.dsd .d-line>svg{display:block;width:100%;height:auto}
+/* 7 boxes, 180 apart, travel from behind the screen into the machine: 60 units a second, no visible start or end */
+.d-line .pk-box{transform:translateX(calc(1400px - var(--i) * 180px))}
+.d-line .pk-box{animation:pk-roll 21s linear calc(var(--i) * -3s) infinite}
+.d-line .pk-slats{animation:pk-belt 1.1667s linear infinite}
+.d-line .pk-lamp{animation:pk-lamp 3s ease-in-out infinite}
+.d-line[data-paused] :is(.pk-box,.pk-slats,.pk-lamp){animation-play-state:paused}
+@keyframes pk-roll{from{transform:translateX(1400px)}to{transform:translateX(140px)}}
+@keyframes pk-belt{to{transform:translateX(-70px)}}
+@keyframes pk-lamp{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.d-line :is(.pk-box,.pk-slats,.pk-lamp){animation:none}}
+/* the demo on the monitor: a pointer clicks through the platform's screens */
+.dsd .d-line{position:relative}
+.pk-demo .pk-scr{opacity:0}
+.pk-demo .pk-scr.is-on{opacity:1;transition:opacity .3s ease}
+.pk-demo .pk-ptr{opacity:0;transform:translate(1000px,620px)}
+[data-demo] .pk-demo .pk-ptr{opacity:1;transition:transform .9s cubic-bezier(.45,0,.2,1),opacity .4s ease}
+.pk-demo .pk-hit{fill:#202329;opacity:0;transition:opacity .2s ease}
+.pk-demo .pk-hit.is-hover{opacity:.08}
+.pk-demo .pk-hit.is-down{opacity:.2;transition-duration:.08s}
+.pk-demo .pk-ptr path{transition:transform .08s ease}
+.pk-demo .pk-ptr.is-down path{transform:scale(.85)}
+.pk-demo .pk-tap{fill:#202329;opacity:0;transform-box:fill-box;transform-origin:center}
+.pk-demo .pk-tap.is-on{animation:pk-tap .55s ease-out}
+@keyframes pk-tap{from{opacity:.4;transform:scale(.25)}to{opacity:0;transform:scale(1.3)}}
+@media (max-width:767px){.dsd .d-line{margin-inline:calc(-1 * var(--grid-mobile-margin));border-radius:0}}
+
+@media (max-width:767px){#v-case .dsd .d-hero-pk .mega,.dsd .d-hero-pk .d-id,.dsd .d-line{grid-column:1/-1;grid-row:auto}}
+
+/* Packaging hero starts under the header instead of being centred in the screen */
+#v-case .dsd .d-hero-pk{min-height:0;align-content:start;padding-top:var(--space-inset-xl)}
+
+/* Online sessions: three equal frames, whole screenshot inside each, on the page grid */
+#v-case .dsd .d-online .d-shot img{aspect-ratio:1873/1033;height:auto;object-fit:contain;background:#000}
+
+/* Moodboards: tiles keep their own shape and pack into columns */
+#v-case .dsd .d-mood{display:block;columns:3;column-gap:var(--space-stack-md)}
+#v-case .dsd .d-mood.d-mood-2{columns:2}
+#v-case .dsd .d-mood>.d-shot{display:block;break-inside:avoid;margin:0 0 var(--space-stack-md)}
+#v-case .dsd .d-mood img{display:block;width:100%;height:auto;background:#fff}
+#v-case .dsd .d-mood figcaption{margin-top:var(--space-stack-xs)}
+@media (max-width:767px){#v-case .dsd .d-mood,#v-case .dsd .d-mood.d-mood-2{columns:1}}
+/* Pain points slide in one by one */
+.dsd .d-pains[data-anim] li{opacity:0;transform:translateX(calc(var(--space-stack-lg) * -1));transition:opacity .5s ease var(--wait,0ms),transform .5s cubic-bezier(.2,.7,.2,1) var(--wait,0ms)}
+.dsd .d-pains[data-anim] li .d-ci{transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1) calc(var(--wait,0ms) + .15s)}
+.dsd .d-pains[data-anim] li.is-in{opacity:1;transform:none}
+.dsd .d-pains[data-anim] li.is-in .d-ci{transform:none}
+/* Feedback carousel: one quote at a time, arrows beside it */
+#v-case .dsd .d-qcrs{margin:0}
+.dsd .d-qcrs .crs-track{align-items:stretch}
+.dsd .d-qcrs .crs-slide{display:grid}
+.dsd .d-qcrs figure{display:grid;align-content:center;justify-items:center;gap:var(--space-stack-md);margin:0;padding:var(--space-48) calc(var(--space-stack-xl) + var(--space-inset-xl));text-align:center}
+#v-case .dsd .d-qcrs p{margin:0;max-width:34em;font:var(--type-heading-sm);color:var(--color-text-primary)}
+#v-case .dsd .d-qcrs figcaption{font:var(--type-caption);color:var(--color-text-secondary)}
+.dsd .d-qcrs .crs-btn{top:calc(50% - 24px)!important}
+@media (max-width:767px){.dsd .d-qcrs figure{padding:var(--space-inset-lg) var(--space-inset-lg) calc(var(--space-stack-xl) + var(--space-inset-md))}#v-case .dsd .d-qcrs p{font:var(--type-body-md)}.dsd .d-qcrs .crs-btn{top:auto!important;bottom:var(--space-inline-md)}}
+
+
+
+/* The plan: the "My path so far" level from the About page, without the figure */
+#v-case .dsd .d-level{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#v-case .dsd .d-level button{white-space:normal;min-width:0;border-radius:0;justify-content:stretch;grid-column:auto!important;display:grid;gap:var(--space-stack-xs);align-content:start;justify-items:center;text-align:center;background:none;border:0;border-top:6px solid var(--color-background-accent);padding:var(--space-inset-md) var(--space-inset-sm);cursor:pointer;color:var(--color-text-secondary);font:var(--type-body-md)}
+#v-case .dsd .d-level button[aria-pressed="true"]{border-top-color:var(--color-background-primary);color:var(--color-text-primary)}
+#v-case .dsd .d-level button:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:2px}
+.dsd .d-level-n{font:var(--type-label)}
+#v-case .dsd .d-level-panels{display:grid;margin-top:var(--space-inline-xl)}
+#v-case .dsd .d-level-panel{grid-area:1/1!important;visibility:hidden;opacity:0;transition:opacity .3s ease}
+#v-case .dsd .d-level-panel.is-on{visibility:visible;opacity:1}
+#v-case .dsd .d-level-panel ul{margin:0;padding-left:1.1em;list-style:disc;display:grid;gap:var(--space-stack-xs)}
+#v-case .dsd .d-level-panel li{display:list-item;grid-column:auto!important;max-width:none;margin:0;padding:0;font:var(--type-body-md);color:var(--color-text-secondary)}
+#v-case .dsd .d-level-panel li::before{content:none}
+#v-case .dsd .d-level-panel li::marker{color:var(--color-background-primary)}
+@media (prefers-reduced-motion:reduce){#v-case .dsd .d-level-panel{transition:none}}
+@media (max-width:767px){#v-case .dsd .d-level{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--space-stack-md)}}
+/* the selected phase grows and takes the bar's colour; the buttons keep their height so nothing below moves */
+#v-case .dsd .d-level button{min-height:6rem;transition:color .2s ease}
+#v-case .dsd .d-level button span{transition:font-size .2s ease}
+#v-case .dsd .d-level button[aria-pressed="true"]{color:var(--color-background-primary)}
+#v-case .dsd .d-level button[aria-pressed="true"] .d-level-n{font-size:1rem;font-weight:var(--font-weight-semibold)}
+#v-case .dsd .d-level button[aria-pressed="true"] span:last-child{font-size:1.5rem;line-height:1.25;font-weight:var(--font-weight-semibold)}
+@media (prefers-reduced-motion:reduce){#v-case .dsd .d-level button,#v-case .dsd .d-level button span{transition:none}}
+/* the plan's panel hangs from the timeline: the bar is its top edge */
+#v-case .dsd .d-levelbox{padding:0;border-radius:0 0 var(--radius-card) var(--radius-card);background:var(--color-background-surface)}
+#v-case .dsd .d-level-panels{margin-top:0;padding:var(--space-inset-md) var(--space-inset-xl) var(--space-inset-xl)}
+@media (max-width:767px){#v-case .dsd .d-level-panels{padding:var(--space-inset-md) var(--space-inset-md) var(--space-inset-lg)}}
+/* softer motion: the bar's colour glides from phase to phase, and the bullets drift in one after another */
+#v-case .dsd .d-level button{transition:color .7s ease,border-top-color .8s ease}
+#v-case .dsd .d-level button span{transition:font-size .7s cubic-bezier(.33,0,.2,1)}
+#v-case .dsd .d-level-panel{transition:opacity .35s ease,visibility 0s linear .35s}
+#v-case .dsd .d-level-panel.is-on{transition:opacity .5s ease .25s,visibility 0s linear .25s}
+#v-case .dsd .d-level-panel li{opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform 0s linear .35s}
+#v-case .dsd .d-level-panel.is-on li{opacity:1;transform:none;transition:opacity .8s ease calc(.3s + var(--i,0) * .14s),transform .9s cubic-bezier(.22,.61,.36,1) calc(.3s + var(--i,0) * .14s)}
+#v-case .dsd .d-level-panel li:nth-child(2){--i:1}#v-case .dsd .d-level-panel li:nth-child(3){--i:2}#v-case .dsd .d-level-panel li:nth-child(4){--i:3}
+@media (prefers-reduced-motion:reduce){#v-case .dsd .d-level button,#v-case .dsd .d-level button span,#v-case .dsd .d-level-panel,#v-case .dsd .d-level-panel.is-on,#v-case .dsd .d-level-panel li,#v-case .dsd .d-level-panel.is-on li{transition:none;transform:none}}
+/* no jumping: the selected phase is scaled rather than re-sized, so growing it never changes the layout */
+#v-case .dsd .d-level button{height:6.75rem;min-height:0;overflow:visible}
+#v-case .dsd .d-level button span,#v-case .dsd .d-level button[aria-pressed="true"] span:last-child,#v-case .dsd .d-level button[aria-pressed="true"] .d-level-n{display:block;font-size:1rem;line-height:1.5rem;transform-origin:50% 0;transition:transform .7s cubic-bezier(.33,0,.2,1),font-weight .7s ease}
+#v-case .dsd .d-level button .d-level-n,#v-case .dsd .d-level button[aria-pressed="true"] .d-level-n{font-size:var(--font-size-label,.875rem);transform-origin:50% 100%}
+#v-case .dsd .d-level button[aria-pressed="true"] .d-level-n{transform:scale(1.12)}
+#v-case .dsd .d-level button[aria-pressed="true"] span:last-child{transform:scale(1.45)}
+@media (prefers-reduced-motion:reduce){#v-case .dsd .d-level button span{transition:none!important}}
+/* room between the last pain point and the text that follows */
+#v-case .dsd .d-ed .d-caused.d-pains{margin-bottom:var(--space-stack-lg)}
+/* product screens: every tile the same height, whole screen kept, in even rows */
+#v-case .dsd .d-mood.d-screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-stack-md);align-items:start}
+#v-case .dsd .d-mood.d-screens>.d-shot{grid-column:auto!important;min-width:0}
+#v-case .dsd .d-mood.d-screens img{aspect-ratio:1366/912;height:auto;object-fit:contain;background:#fff}
+@media (max-width:767px){#v-case .dsd .d-mood.d-screens{grid-template-columns:minmax(0,1fr)}}
+
+/* Page top (2026-12-10, user's decision): every page starts 64px under the header */
+#v-projects .pj .pj-head { padding-top: var(--space-stack-xl); }
+#v-case .dsd .d-stage .pg.d-hero, #v-case .dsd .d-stage .pg.d-poster { padding-top: var(--space-stack-xl); }
+/* the Tax center screen gives back the extra space so the hero still fits one screen */
+@media (min-width: 768px) { #v-case .dsd .d-stage .pg.d-hero:not(.d-hero-pk) .d-desk .d-tilt { max-width: max(480px, calc((100svh - 348px) * 1.415)); } }
+/* Workshop Kit hero: centred like Fees & invoicing. Title, company and tags, button, then the Miro board with a zoom tour of its pages */
+.dsd .d-fr{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:var(--space-stack-md);text-align:center}
+#v-case .dsd .d-fr .mega{font:var(--font-weight-semibold) clamp(3rem,6.4vw,5.75rem)/1 var(--font-family-display)!important;letter-spacing:-.04em;margin:0;padding:0;display:block;width:100%;max-width:none;text-align:center}
+#v-case .dsd .d-fr .mega span{display:inline;padding:0;margin:0}
+.dsd .d-fr-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-stack-sm) var(--space-stack-md)}
+.dsd .d-fr-meta>p,.dsd .d-fr-meta .d-badges{margin:0}
+.dsd .d-fr-meta .d-badges{justify-content:center}
+#v-case .dsd .d-fr .d-hero-cta{margin:0}
+/* as wide as lets the whole picture sit on the first screen */
+.dsd .d-zoom{position:relative;margin:var(--space-stack-sm) 0 0;width:min(100%,68rem,max(40rem,(100svh - 350px) * 2))}
+.dsd .d-zoom-view{position:relative;aspect-ratio:2/1;overflow:hidden;border-radius:var(--radius-card);background:#f2f2f2;box-shadow:var(--surface-shadow)}
+.dsd .d-zoom-world{position:absolute;inset:0;transform-origin:0 0}
+#v-case .dsd .d-zoom-world img{display:block;width:100%;height:100%}
+#v-case .dsd .d-zoom-page{position:absolute;display:block;height:auto;max-width:none;transform-origin:0 0;opacity:0;background:var(--bg);border-radius:var(--radius-small);box-shadow:var(--surface-shadow)}
+/* no visible control: the picture itself pauses and resumes the tour (click, tap or keyboard) */
+.dsd .d-zoom-btn{position:absolute;inset:0;width:100%;border:0;padding:0;background:transparent;border-radius:var(--radius-card);cursor:pointer}
+.dsd .d-zoom-btn:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:2px}
+.dsd .d-zoom-btn[hidden]{display:none}
+
+/* the footer is white on every page */
+.sitefoot.ds-footer { background: var(--bg); }
+
+/* the LEGO figure in the header sits on a pale theme blue, so the circle reads */
+img.bavatar[src$="sofia-lego-avatar.png"] { object-fit: cover; object-position: 50% 0; background: var(--color-background-accent); }
+
+/* Workshop Kit, What is inside (2026-12-11): one picture in each card, same frame, bottom-aligned; select to open and zoom. Miro button under the cards. */
+#v-case .dsd .d-kitshot{margin:auto 0 0;padding-top:var(--space-stack-sm);display:grid;gap:var(--space-stack-sm)}
+#v-case .dsd .d-kitshot img{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:contain;background:#fff;border:1px solid var(--color-border-subtle);border-radius:12px}
+#v-case .dsd .d-kitshot figcaption{font:var(--type-caption);color:var(--color-text-secondary)}
+#v-case .dsd .d-kit-cta{justify-self:start;width:max-content;max-width:100%;margin-top:var(--space-stack-md)}
