@@ -56,7 +56,7 @@ main:has(> #v-home:not([hidden])) { max-width: none; padding: 0; }
 #v-home .hm-track::-webkit-scrollbar { display: none; }
 #v-home .hm-track .pj-band { flex: 0 0 calc(100% - 56px); min-width: 0; min-height: 0; box-sizing: border-box; scroll-snap-align: start; padding: var(--space-inset-xl); border-radius: var(--radius-card, 16px); background: var(--color-background-subtle); overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
 #v-home .hm-track .pj-grid { max-width: none; width: 100%; margin: 0; padding: 0; }
-#v-home .hm-track .pj-shot { max-height: none; }
+#v-home .hm-track .pj-shot { max-height: none; border-radius: var(--radius-card); }
 @media (min-width: 1024px) { #v-home .hm-track .pj-vis { margin: 0 calc(-1 * var(--space-stack-lg)) 0 0; } }
 
 /* designing with AI: three quiet columns, each with a small, airy pixel picture */
@@ -133,3 +133,30 @@ main:has(> #v-home:not([hidden])) { max-width: none; padding: 0; }
   #v-home .hm-work, #v-home .hm-sec, #v-home .hm-exp { box-sizing: border-box; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; }
   #v-home .hm-work > *, #v-home .hm-sec > *, #v-home .hm-exp > * { width: 100%; box-sizing: border-box; }
 }
+
+/* featured projects while locked: the product screen plays a tiny round of the game under the hero's pixel field (home-peek.js) */
+#v-home .hm-locked { user-select: none; -webkit-user-select: none; }
+#v-home .hm-locked.is-ready { cursor: pointer; }
+#v-home .hm-locked.is-cover > img { visibility: hidden; }
+#v-home .hm-veil { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+#v-home .hm-veil canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#v-home .hm-lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-stack-sm); padding: var(--space-inset-md); text-align: center; pointer-events: none; }
+/* the message arrives softly, one line after the other */
+#v-home .hm-lock > * { opacity: 0; transform: translateY(16px); }
+#v-home .is-ready .hm-lock > * { opacity: 1; transform: none; transition: opacity .6s ease-out, transform .9s cubic-bezier(.16, 1, .3, 1); }
+#v-home .is-ready .hm-lock > :nth-child(2) { transition-delay: .07s; }
+#v-home .is-ready .hm-lock > :nth-child(3) { transition-delay: .14s; }
+/* the button's twin: same colour, same lock, and they light up together */
+#v-home .hm-lock-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--color-background-primary); color: var(--color-text-on-primary); box-shadow: var(--shadow-2); }
+#v-home .hm-lock-ic .ds-icon { --_size: var(--size-icon-lg); transition: scale .35s cubic-bezier(.34, 1.56, .64, 1); }
+/* light text: the product screens are dark, and so are their pixels */
+#v-home .hm-lock-t { font: var(--type-heading-md); color: var(--color-text-on-primary); text-wrap: balance; }
+#v-home .hm-lock-d { color: var(--color-background-accent); font-weight: var(--font-weight-semibold); text-decoration: underline transparent; text-underline-offset: 4px; }
+#v-home .hm-locks .ds-button__icon { animation: hm-lock-in .5s cubic-bezier(.34, 1.56, .64, 1); transition: scale .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes hm-lock-in { from { scale: 0; } }
+#v-home .is-hot .hm-lock-ic { background: var(--color-background-primary-hover); }
+#v-home .is-hot .hm-locks { background-color: var(--_bg-hover); }
+#v-home .is-hot :is(.hm-lock-ic .ds-icon, .hm-locks .ds-button__icon) { scale: 1.2; }
+#v-home .is-hot .hm-lock-d { text-decoration-color: currentColor; }
+@media (prefers-reduced-motion: reduce) { #v-home .is-ready .hm-lock > *, #v-home .hm-lock-ic .ds-icon, #v-home .hm-locks .ds-button__icon { transition: none; animation: none; } }
+@media (max-width: 767px) { #v-home .hm-lock { gap: var(--space-stack-xs); padding-bottom: 48px; } #v-home .hm-lock-ic { width: 36px; height: 36px; } #v-home .hm-lock-ic .ds-icon { --_size: var(--size-icon-md); } #v-home .hm-lock-t { font: var(--type-heading-xs); } }

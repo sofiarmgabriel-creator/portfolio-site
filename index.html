@@ -1022,6 +1022,13 @@ html.gated{overflow:hidden}
 .gate-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-stack-sm)}
 @media(max-width:599px){.gate{padding-block:var(--space-inset-md) 0}.gate .ds-dialog{margin:auto 0 0}.gate-help{margin-inline:var(--space-inset-md);padding-bottom:var(--space-inset-md)}}
 /* unlocking: a full-screen transition covers the page, unlocks behind it, then leaves (see FX in the script) */
+/* as a pop-up on Home: over the header too, centered, and it can be closed */
+.gate.is-popup{z-index:11;animation:gate-in .3s ease-out}
+.gate.is-popup .ds-dialog{margin-block:auto;animation:gate-pop .45s cubic-bezier(.2,.9,.25,1.15)}
+@media(max-width:599px){.gate.is-popup .ds-dialog{margin-bottom:0}}
+@keyframes gate-in{from{opacity:0}}
+@keyframes gate-pop{from{opacity:0;transform:translateY(28px) scale(.94)}}
+@media(prefers-reduced-motion:reduce){.gate.is-popup,.gate.is-popup .ds-dialog{animation:none}}
 .gate.is-leaving{pointer-events:none}
 .gate-fx{position:fixed;inset:0;z-index:100;overflow:hidden;pointer-events:none;font-family:var(--font-family-display,Syne,sans-serif)}
 .gate-fx>div{position:absolute;inset:0;background:var(--color-text-primary);color:var(--color-white)}
@@ -1189,6 +1196,7 @@ html.gated{overflow:hidden}
       <div class="ds-dialog__header">
         <span class="ds-dialog__icon"><span class="ds-icon" data-icon="lock-simple" aria-hidden="true"></span></span>
         <div class="ds-dialog__titles"><h2 class="ds-dialog__title" id="gate-title">Take a peek inside</h2><p class="ds-dialog__description" id="gate-desc">Enter the password to see the work</p></div>
+        <button class="ds-button ds-icon-button ds-dialog__close" id="gate-close" data-variant="ghost" data-size="sm" type="button" aria-label="Close" hidden><span class="ds-icon ds-button__icon" data-icon="x" aria-hidden="true"></span></button>
       </div>
       <div class="ds-dialog__body">
         <div class="ds-field"><label class="ds-field__label" for="gate-pw">Password</label>
@@ -1890,7 +1898,8 @@ const pjDemo=shot=>{
 shot.classList.add("pj-demo","d-screen");
 shot.innerHTML=`<img src="img/proto/tax-demo-hero.jpg" alt="The Tax center, with its three tabs: Cost basis, Documents and Tax settings"><iframe data-src="tax-demo/index.html#/cost-basis" title="Tax center preview" tabindex="-1" aria-hidden="true" inert></iframe><svg class="d-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.5-6.2 1.2-3.3 5.8z"/></svg>${matchMedia("(prefers-reduced-motion: reduce)").matches?"":'<button class="ds-button pj-play" data-variant="secondary" data-size="sm" type="button"><span class="ds-button__label">Pause</span><span class="ds-visually-hidden"> preview: Tax center</span></button>'}`;
 shot.querySelector("button")?.addEventListener("click",e=>{const off=shot.toggleAttribute("data-paused");e.currentTarget.querySelector(".ds-button__label").textContent=off?"Play":"Pause"});
-addEventListener("load",()=>{const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();shot.querySelector("iframe").classList.add("d-live");window.dsEnhance?.()});io.observe(shot)})};
+const start=()=>{const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();shot.querySelector("iframe").classList.add("d-live");window.dsEnhance?.()});io.observe(shot)};
+document.readyState==="complete"?start():addEventListener("load",start)};
 pjDemo(document.querySelector('[aria-labelledby="pj-anchorage-tax"] .pj-shot'));
 /* Packaging as a Service plays the same clicking demo as the monitor on its case study (2026-12-11). It loads and runs only while on screen */
 {const shot=document.querySelector('[aria-labelledby="pj-hitachi-packngo"] .pj-shot'),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2091,33 +2100,44 @@ window.addEventListener("hashchange",route);route();
 (()=>{const GATE=4175346253,KEY="sg-unlocked";
 const gate=document.getElementById("gate"),form=document.getElementById("gate-form"),pw=document.getElementById("gate-pw"),err=document.getElementById("gate-err");
 const hash=t=>{let h=0x811c9dc5;for(const c of t)h=Math.imul(h^c.charCodeAt(0),0x01000193)>>>0;return h};
-/* A demo opens in a new tab, which has its own session. The link from an unlocked page carries a one-time pass in the address, which is read and removed here. A demo link opened directly has no pass, so it asks. */
-try{const u=new URLSearchParams(location.search).get("u");if(u&&+u===GATE){sessionStorage.setItem(KEY,"1");history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
-let open=false;try{open=sessionStorage.getItem(KEY)==="1"}catch(_){}
+/* The unlock is remembered in this browser for 30 days, in every tab. It is saved with the password's hash, so a new password asks everyone again. */
+const DAYS=30,remember=()=>{try{localStorage.setItem(KEY,GATE+":"+(Date.now()+DAYS*864e5))}catch(_){}};
+const known=()=>{try{const [g,until]=(localStorage.getItem(KEY)||"").split(":");return +g===GATE&&+until>Date.now()}catch(_){return false}};
+/* A demo opens in a new tab. The link from an unlocked page also carries a one-time pass in the address, read and removed here, for browsers that block storage. */
+let pass=false;try{const u=new URLSearchParams(location.search).get("u");if(u&&+u===GATE){pass=true;remember();history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
+let open=pass||known();
 document.addEventListener("click",e=>{const a=e.target.closest?.('a[target="_blank"][href^="#demo-"]');if(!a||!open||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
  e.preventDefault();window.open(location.pathname+"?u="+GATE+a.getAttribute("href"),"_blank","noopener")});
 let locked=false;
+/* asking: the password was asked for from a project on Home. It holds that project's link, opened once unlocked, and the button that was pressed */
+let asking=null;const closeBtn=document.getElementById("gate-close");
+const around=()=>[document.querySelector("a.skip"),document.querySelector("header.appbar"),document.getElementById("main"),document.querySelector("footer.sitefoot")].filter(Boolean);
+const ask=(href,from)=>{if(open){location.hash=href;return}asking={href,from};apply()};
+const dismiss=()=>{if(!asking||gate.classList.contains("is-leaving"))return;const {from}=asking;asking=null;pw.value="";fail("");apply();from?.focus({preventScroll:true})};
+window.siteGate={ask,get open(){return open}};
 const shown=id=>!document.getElementById(id).hidden;
 const behind=()=>[document.getElementById("pj-list"),document.getElementById("v-case"),document.getElementById("cbar"),document.querySelector("footer.sitefoot"),document.getElementById("demo-root")].filter(Boolean);
-const place=()=>{if(!locked)return;const demo=document.body.classList.contains("demo-mode");
+const place=()=>{if(!locked)return;if(asking){gate.style.top="0px";return}const demo=document.body.classList.contains("demo-mode");
  const bottom=sel=>Math.max(0,document.querySelector(sel).getBoundingClientRect().bottom);
  let top=demo?0:bottom(".appbar");
  /* keep the Projects title and intro readable when the box still fits under them */
  if(!demo&&shown("v-projects")){const under=bottom(".pj-head");if(innerHeight-under>=document.getElementById("gate-box").offsetHeight+16)top=under}
  gate.style.top=top+"px"};
 const apply=()=>{const demo=document.body.classList.contains("demo-mode");
- if(!open&&gate.classList.contains("is-leaving")){try{open=sessionStorage.getItem(KEY)==="1"}catch(_){}}
- locked=!open&&(demo||shown("v-projects")||shown("v-case"));
+ if(!open&&gate.classList.contains("is-leaving"))open=known();
+ locked=!open&&(demo||shown("v-projects")||shown("v-case")||!!asking);
+ const popup=locked&&!!asking;gate.classList.toggle("is-popup",popup);closeBtn.hidden=!popup;popup?document.getElementById("gate-box").setAttribute("aria-modal","true"):document.getElementById("gate-box").removeAttribute("aria-modal");
  /* demo pages hide everything outside #demo-root, so the screen moves inside it there */
  const home=demo?document.getElementById("demo-root"):document.body;
  if(gate.parentNode!==home)home.appendChild(gate);
  gate.hidden=!locked;document.documentElement.classList.toggle("gated",locked);
  behind().forEach(el=>el.inert=locked&&el.id!=="demo-root");
  if(demo){const m=document.querySelector("#demo-root>main");if(m)m.inert=locked}
+ around().forEach(el=>el.inert=popup||(locked&&el.matches("footer")));
  if(!locked)return;
  document.querySelectorAll("video").forEach(v=>v.pause());
- window.scrollTo(0,0);place();
- if(matchMedia("(pointer:fine)").matches)pw.focus({preventScroll:true})};
+ if(!popup)window.scrollTo(0,0);place();
+ if(matchMedia("(pointer:fine)").matches)pw.focus({preventScroll:true});else if(popup)closeBtn.focus({preventScroll:true})};
 /* Unlock transition: covers the screen, calls reveal() to unlock underneath, then lifts away. */
 const INOUT="cubic-bezier(.76,0,.24,1)";
 const layer=()=>{const el=document.createElement("div");el.className="gate-fx";el.setAttribute("aria-hidden","true");el.dataset.theme="bluechip";el.dataset.mode="light";document.body.appendChild(el);setTimeout(()=>el.remove(),5000);return el};
@@ -2136,28 +2156,35 @@ form.addEventListener("submit",e=>{e.preventDefault();
  if(!pw.value){fail("Enter the password.");pw.focus();return}
  if(hash(pw.value)!==GATE){fail("That’s not it. Check the spelling, or ask me for it.");pw.focus();pw.select();return}
  if(gate.classList.contains("is-leaving"))return;
- try{sessionStorage.setItem(KEY,"1")}catch(_){}
+ remember();
  fail("");pw.blur();
  document.getElementById("gate-title").textContent="Come on in";
  form.querySelector(".ds-dialog__icon .ds-icon").dataset.icon="check";
  gate.classList.add("is-leaving");
- const done=()=>{if(open)return;open=true;pw.value="";apply();setupVids();document.dispatchEvent(new Event("gate:open"));
+ const done=()=>{if(open)return;const to=asking?.href;asking=null;open=true;pw.value="";apply();setupVids();document.dispatchEvent(new Event("gate:open"));
+  if(to){location.hash=to;return} /* the router shows the case study and moves focus to its title */
   const h1=document.querySelector(".view:not([hidden]) h1, #demo-root h1");if(h1){h1.tabIndex=-1;h1.focus({preventScroll:true})}};
  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(calm){setTimeout(done,250);return}
  setTimeout(()=>FX.hello(done),220);setTimeout(done,4500)});
 pw.addEventListener("input",()=>fail(""));
 document.addEventListener("play",e=>{if(locked)e.target.pause()},true);
-window.addEventListener("hashchange",apply);window.addEventListener("resize",place);
+closeBtn.addEventListener("click",dismiss);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&asking){e.preventDefault();dismiss()}});
+{let onGlass=false;gate.addEventListener("pointerdown",e=>onGlass=e.target===gate);gate.addEventListener("click",e=>{if(onGlass&&e.target===gate)dismiss()})}
+window.addEventListener("hashchange",()=>{if(!gate.classList.contains("is-leaving"))asking=null;apply()});window.addEventListener("resize",place);
 /* a reload can restore the old scroll position: stay at the top while locked */
-window.addEventListener("scroll",()=>{if(locked&&scrollY)scrollTo(0,0)},{passive:true});
+window.addEventListener("scroll",()=>{if(locked&&!asking&&scrollY)scrollTo(0,0)},{passive:true});
 if(document.fonts)document.fonts.ready.then(place);
+/* unlocked in another tab: this one opens too */
+window.addEventListener("storage",e=>{if(e.key!==KEY||open||gate.classList.contains("is-leaving")||!known())return;asking=null;open=true;pw.value="";fail("");apply();setupVids();document.dispatchEvent(new Event("gate:open"))});
 apply()})();
 (()=>{const svg=document.querySelector("svg.hexp");if(!svg)return;const E=[{"id": "e0", "p": "W3", "b": [0, 3, 0.0, 0.62, 2, 3], "s": 0}, {"id": "e1", "p": "W3", "b": [0.2, 0.8, 0.62, 0.8200000000000001, 2.2, 2.8], "s": 1}, {"id": "e2", "p": "W3", "b": [1.2, 1.8, 0.62, 0.8200000000000001, 2.2, 2.8], "s": 1}, {"id": "e3", "p": "W3", "b": [2.2, 2.8, 0.62, 0.8200000000000001, 2.2, 2.8], "s": 1}, {"id": "e4", "p": "W2", "b": [0, 3, 0.0, 0.62, 0, 1], "s": 0}, {"id": "e5", "p": "W2", "b": [0.2, 0.8, 0.62, 0.8200000000000001, 0.2, 0.8], "s": 1}, {"id": "e6", "p": "W2", "b": [1.2, 1.8, 0.62, 0.8200000000000001, 0.2, 0.8], "s": 1}, {"id": "e7", "p": "W2", "b": [2.2, 2.8, 0.62, 0.8200000000000001, 0.2, 0.8], "s": 1}, {"id": "e8", "p": "L3", "b": [0, 1, 0.62, 1.24, 0, 3], "s": 0}, {"id": "e9", "p": "L3", "b": [0.2, 0.8, 1.24, 1.44, 0.2, 0.8], "s": 1}, {"id": "e10", "p": "L3", "b": [0.2, 0.8, 1.24, 1.44, 1.2, 1.8], "s": 1}, {"id": "e11", "p": "L3", "b": [0.2, 0.8, 1.24, 1.44, 2.2, 2.8], "s": 1}, {"id": "e12", "p": "M2", "b": [2, 3, 0.62, 1.24, 0, 3], "s": 0}, {"id": "e13", "p": "M2", "b": [2.2, 2.8, 1.24, 1.44, 0.2, 0.8], "s": 1}, {"id": "e14", "p": "M2", "b": [2.2, 2.8, 1.24, 1.44, 1.2, 1.8], "s": 1}, {"id": "e15", "p": "M2", "b": [2.2, 2.8, 1.24, 1.44, 2.2, 2.8], "s": 1}],OFF={"W3": [0.6, -1.5, 1.7], "W2": [-0.6, 0.2, -2.4], "L3": [-1.25, 0.9, 0.0], "M2": [2.0, 1.0, 1.0]},J=[],U=40,C=34.6410;const P=(x,y,z)=>[(x-y)*C,(x+y)*.5*U-z*U];const host=svg.querySelector("#xels");E.forEach(e=>e.el=svg.querySelector("#"+e.id));const LS=J.map((_,i)=>svg.querySelector("#xl"+i));const io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;const IN={"W3":0,"W2":.12,"L3":.24,"M2":.36},OUT={"M2":0,"L3":.12,"W2":.24,"W3":.36};function ev(t,k){const u=t%3.92,d=IN[k],r=OUT[k];if(u<.1+d)return 1;if(u<1.5+d)return 1-io((u-.1-d)/1.4);if(u<2.06+r)return 0;if(u<3.46+r)return io((u-2.06-r)/1.4);return 1}function off3(k,t){const o=OFF[k],e=ev(t,k);return[o[0]*e,o[1]*e,o[2]*e]}let last="";function draw(t){const O={};for(const k in OFF)O[k]=off3(k,t);const B=E.map(e=>{const o=O[e.p],b=e.b;return[b[0]+o[0],b[1]+o[0],b[2]+o[1],b[3]+o[1],b[4]+o[2],b[5]+o[2]]});const sb=B.map(b=>{let xs=[],ys=[];for(const x of[b[0],b[1]])for(const y of[b[2],b[3]])for(const z of[b[4],b[5]]){const p=P(x,y,z);xs.push(p[0]);ys.push(p[1])}return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]});const n=E.length,hid=E.map(()=>false),eps=1e-3;for(let i=0;i<n;i++)if(E[i].s)for(let j=0;j<n;j++)if(!E[j].s&&E[j].p!==E[i].p){const a=B[i],b=B[j];if(a[0]<b[1]-eps&&a[1]>b[0]+eps&&a[2]<b[3]-eps&&a[3]>b[2]+eps&&a[4]<b[5]-eps&&a[5]>b[4]+eps)hid[i]=true}const behind=(a,b)=>a[1]<=b[0]+eps||a[3]<=b[2]+eps||a[5]<=b[4]+eps;const adj=E.map(()=>[]),indeg=E.map(()=>0);for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const s=sb[i],r=sb[j];if(s[1]<=r[0]||r[1]<=s[0]||s[3]<=r[2]||r[3]<=s[2])continue;if(behind(B[i],B[j])&&!behind(B[j],B[i])){adj[i].push(j);indeg[j]++}}const q=[],ord=[];for(let i=0;i<n;i++)if(!indeg[i])q.push(i);while(q.length){q.sort((a,b)=>(B[a][0]+B[a][2]+B[a][4])-(B[b][0]+B[b][2]+B[b][4]));const i=q.shift();ord.push(i);for(const j of adj[i])if(!--indeg[j])q.push(j)}for(let i=0;i<n;i++)if(!ord.includes(i))ord.push(i);const key=ord.join(",");if(key!==last){ord.forEach(i=>host.appendChild(E[i].el));last=key}E.forEach((e,i)=>{const o=O[e.p],d=P(o[0],o[1],o[2]);e.el.setAttribute("transform",`translate(${d[0].toFixed(2)} ${d[1].toFixed(2)})`);e.el.style.opacity=hid[i]?0:1});J.forEach(([a,b,pt],i)=>{const pa=P(pt[0]+O[a][0],pt[1]+O[a][1],pt[2]+O[a][2]),pb=P(pt[0]+O[b][0],pt[1]+O[b][1],pt[2]+O[b][2]);const l=LS[i];l.setAttribute("x1",pa[0]);l.setAttribute("y1",pa[1]);l.setAttribute("x2",pb[0]);l.setAttribute("y2",pb[1]);l.setAttribute("opacity",Math.min(1,Math.hypot(pa[0]-pb[0],pa[1]-pb[1])/30))})}window.__xdraw=draw;if(matchMedia("(prefers-reduced-motion: reduce)").matches){draw(0);return}const t0=performance.now();(function f(now){draw((now-t0)/1000);requestAnimationFrame(f)})(t0)})();
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("svg.hgrow").forEach(v=>{try{v.pauseAnimations()}catch(_){}});
 </script>
 <script src="pixel-game.js"></script>
 <script src="home-pixels.js"></script>
+<script src="home-peek.js"></script>
 <script src="home.js"></script>
 <script src="home-guide.js"></script>
 <script src="pager.js"></script>

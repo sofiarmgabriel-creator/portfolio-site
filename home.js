@@ -64,8 +64,13 @@
   featured.addEventListener('click', (e) => { if (dragged) { dragged = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
   mark(0);
-  pjDemo(slides[0].querySelector('.pj-shot'));
-  pjVideos(featured);
+  // locked: the product screens show a sneak peek, then blur (home-peek.js). The live recordings only start once the password is in
+  const live = () => { pjDemo(slides[0].querySelector('.pj-shot')); pjVideos(featured); };
+  if (window.siteGate.open) live();
+  else {
+    const veils = slides.map((el, i) => mountPeek(el, { href: `#work-${picks[i].id}` }));
+    document.addEventListener('gate:open', () => { veils.forEach((v) => v.remove()); live(); }, { once: true });
+  }
   featured.addEventListener('click', (e) => { const shot = e.target.closest('.pj-shot'); if (shot && !e.target.closest('button')) shot.querySelector('.pj-play')?.click(); });
 
   const visible = () => !home.hidden && home.getClientRects().length > 0;
