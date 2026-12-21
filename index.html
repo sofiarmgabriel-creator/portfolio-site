@@ -977,7 +977,7 @@ main:has(.dsp-hero){overflow-x:clip}
 /* ===== One project per screen: the title and the first project share the first screen, then each scroll lands on the next ===== */
 @media(min-height:600px){
 html:has(body:not(.demo-mode) #v-projects:not([hidden])){scroll-snap-type:y mandatory;scroll-padding-top:var(--pj-hdr,64px)}
-.pj .pj-head,.pj-band,html:has(#v-projects:not([hidden])) footer.sitefoot{scroll-snap-align:start;scroll-snap-stop:always}
+#v-projects .pj-head,.pj-band,html:has(#v-projects:not([hidden])) footer.sitefoot{scroll-snap-align:start;scroll-snap-stop:always}
 .pj-band:first-child{scroll-snap-align:none}
 html:has(#v-projects:not([hidden])) footer.sitefoot{scroll-snap-align:end}
 .pj .pj-head{padding-block:var(--space-inset-lg)}
@@ -1004,6 +1004,43 @@ html:has(#v-projects:not([hidden])) footer.sitefoot{scroll-snap-align:end}
 @media(max-width:767px) and (max-height:760px){html:has(body:not(.demo-mode) #v-projects:not([hidden])){scroll-snap-type:y proximity}}
 /* With a mouse or trackpad pager.js moves the page one section at a time, so the browser's own snapping steps aside */
 html.paged,html.paged:has(#v-projects:not([hidden])),html.paged:has(body:not(.demo-mode) #v-about:not([hidden])){scroll-snap-type:none!important;scroll-behavior:auto}
+/* ===== Playground (2026-12-21): pixel blocks over the About page's grass. Each project is a block; the pixel girl
+   walks to the one you point at and jumps to hit it, as on About. Fits one screen. Script: the Playground block in index.html ===== */
+#v-playground .pj{display:flex;flex-direction:column;height:calc(100svh - var(--pj-hdr,64px));min-height:480px;background:var(--color-background-page)}
+#v-playground .pj-head{flex:none;background:none;padding-block:var(--space-inset-lg) var(--space-stack-sm)}
+#pg-list{flex:1;min-height:0;display:flex}
+.pl{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;--px:5px;--lane:clamp(110px,20svh,190px)}
+.pl-row{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:clamp(40px,10vw,160px);padding:var(--space-stack-sm) var(--grid-mobile-margin) 0}
+.pl-cards{position:relative;z-index:1;display:flex;align-items:stretch;gap:inherit}
+.pl-lv{display:flex;flex-direction:column;align-items:center;gap:var(--space-stack-xs);width:clamp(220px,21vw,270px);justify-content:space-between;padding:var(--space-inset-md);box-sizing:border-box;border:var(--border-width-1,1px) solid var(--color-border-default);border-radius:var(--radius-card);background:var(--color-background-surface);color:var(--color-text-primary);text-decoration:none;text-align:center;cursor:pointer;font:inherit;transition:transform var(--duration-200) var(--easing-standard),border-color var(--duration-200) var(--easing-standard),box-shadow var(--duration-200) var(--easing-standard)}
+.pl-lv:not(.pl-lock):hover{border-color:var(--color-text-primary);box-shadow:var(--shadow-2);transform:translateY(-4px)}
+.pj .pl-lv p{margin:0}
+.pl-t{white-space:nowrap;font:var(--type-heading-xs);letter-spacing:var(--type-heading-xs-letter-spacing)}
+.pl-k{font:var(--type-label);color:var(--color-text-secondary)}
+.pl-s{font:var(--type-body-sm);color:var(--color-text-secondary);text-wrap:balance}
+.pl-lv canvas{display:block;width:clamp(72px,8vw,112px);height:auto;aspect-ratio:1;margin-block:var(--space-stack-sm);image-rendering:pixelated;transition:transform var(--duration-200) var(--easing-standard)}
+.pl-lv:focus-visible{outline:var(--focus-ring-width,2px) solid var(--color-border-focus);outline-offset:4px}
+.pl-lock{border-style:dashed;background:none}
+.pl-lock .pl-t{color:var(--color-text-secondary)}
+.pl-cta{pointer-events:none}
+.pl-lv:hover .pl-cta{background:var(--color-background-hover,var(--fill-secondary-hover));border-color:var(--color-border-strong,currentColor)}
+.pl-lv:hover .pl-cta .ds-icon{transform:translateX(3px)}
+.pl-cta .ds-icon{transition:transform var(--duration-200) var(--easing-standard)}
+.pl-lv .ds-badge{margin-block:6px}
+.pl-lock{cursor:help}
+.pl-lane{position:relative;z-index:1;flex:none;height:var(--lane);margin-bottom:-30px}
+.pl-ground{position:relative}
+.pl-girl{position:absolute;left:0;bottom:0;width:calc(var(--px) * 11);height:calc(var(--px) * 11);image-rendering:pixelated;will-change:transform}
+.pl-ground{flex:none;display:block;width:100%;height:48px}
+.pl-sky{position:absolute;left:0;right:0;top:0;height:var(--sky,0px);pointer-events:none;overflow:hidden}
+.pl-sky[hidden]{display:none}
+.pl-cloud{position:absolute;width:calc(var(--px) * 16);height:auto;image-rendering:pixelated;opacity:.9;animation:pl-drift var(--d,60s) linear var(--w,0s) infinite}
+@keyframes pl-drift{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+@media(prefers-reduced-motion:reduce){.pl-cloud{animation:none;transform:translateX(var(--x,20vw))}}
+.pl-bit{position:absolute;width:var(--px);height:var(--px);pointer-events:none}
+@media(max-width:767px){.pl{--px:4px;--lane:clamp(64px,10svh,110px)}.pl-row{gap:var(--space-stack-sm)}.pl-lv{width:44vw;padding:var(--space-inset-sm)}.pl-t{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.pl-lv canvas{transition:none}}
+@media(min-width:768px) and (max-height:780px){.pl{--lane:clamp(84px,13svh,110px)}}
 /* ===== Password screen: frosted glass over the locked page, design system Dialog, Field, Input, Button ===== */
 html.gated{overflow:hidden}
 .gate{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;overflow:auto;overscroll-behavior:contain;padding-block:var(--space-inset-lg);font:var(--type-body-md);color:var(--color-text-primary);--gate-sheen:linear-gradient(135deg,rgb(255 255 255/.45),rgb(255 255 255/.08) 32%,rgb(255 255 255/.26) 55%,rgb(255 255 255/.06) 76%,rgb(255 255 255/.28));background:var(--gate-sheen),color-mix(in srgb,var(--color-background-page) 42%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.9);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5)}
@@ -1063,7 +1100,7 @@ html.gated{overflow:hidden}
 <a class="skip" href="#main">Skip to content</a>
 <header class="appbar ds-header" data-variant="site" data-theme="bluechip" data-mode="light"><div class="in ds-header__bar">
   <a class="brand ds-header__brand" href="#home" aria-label="Sofia Gabriel, home"><img class="bavatar" src="img/sofia-lego-avatar.png" alt="" width="36" height="36"><span class="bn-full">Sofia Gabriel</span><span class="bn-short" aria-hidden="true">SG</span></a>
-  <nav class="ds-header__nav" aria-label="Main"><a data-nav="home" href="#home">Home</a><a data-nav="about" href="#about">About</a><a data-nav="projects" href="#projects">Projects</a></nav>
+  <nav class="ds-header__nav" aria-label="Main"><a data-nav="home" href="#home">Home</a><a data-nav="about" href="#about">About</a><a data-nav="projects" href="#projects">Work</a><a data-nav="playground" href="#playground">Playground</a></nav>
 </div><div class="cbar" id="cbar" hidden></div></header>
 
 <main id="main" tabindex="-1" style="outline:none">
@@ -1181,8 +1218,16 @@ html.gated{overflow:hidden}
 <!-- PROJECTS -->
 <div class="view" id="v-projects" hidden>
   <div class="pj" data-theme="bluechip" data-mode="light" data-surface="clay">
-    <header class="wrap pj-head"><h1 class="ds-heading" data-size="display">Selected work</h1><p class="ds-text" data-role="body-lg" data-tone="secondary">A curated list of some projects I’ve worked on</p></header>
+    <header class="wrap pj-head"><h1 class="ds-heading" data-size="display">Selected work</h1><p class="ds-text" data-role="body-lg" data-tone="secondary">Selected work, real problems and thoughtful solutions. A look at the products I’ve helped shape and the impact behind them.</p></header>
     <div id="pj-list"></div>
+  </div>
+</div>
+
+<!-- PLAYGROUND: personal projects, open to everyone (no password) -->
+<div class="view" id="v-playground" hidden>
+  <div class="pj" data-theme="bluechip" data-mode="light" data-surface="clay">
+    <header class="wrap pj-head"><h1 class="ds-heading" data-size="display">Playground</h1><p class="ds-text" data-role="body-lg" data-tone="secondary">A space for curiosity, side projects and ideas that turn into something. Things I build, explore and experiment with just because I can.</p></header>
+    <div id="pg-list"></div>
   </div>
 </div>
 
@@ -1393,7 +1438,7 @@ wk.overview=[
 const tabsHTML=(c,cur)=>c.pages?`<nav class="tabs" aria-label="${c.title} sections"><a href="#work-${c.id}"${cur===""?' aria-current="page"':""}>Overview</a>${Object.entries(c.pages).map(([k,p])=>`<a href="#work-${c.id}--${k}"${cur===k?' aria-current="page"':""}>${p.label}</a>`).join("")}</nav>`:"";
 const areaCards=(c,ex,h)=>c.pages?`<h2 style="font-size:1.5rem;margin:32px 0 12px">${h||"Explore each area"}</h2><div class="pager">${Object.entries(c.pages).filter(([k])=>k!==ex).map(([k,p])=>`<a class="card case-card" href="#work-${c.id}--${k}"><div class="body"><h3>${p.label}</h3><p>${p.blurb}</p><p class="cp"><b>Problem:</b> ${p.cprob}</p><p class="cp"><b>Solution:</b> ${p.csol}</p><div class="mm"><div><b>${p.km[0]}</b><span>${p.km[1]}</span></div></div></div></a>`).join("")}</div>`:"";
 const pagerHTML=c=>`<section class="more-cases" id="s-more"><h3>More case studies</h3>
-<div class="pager">${cases.filter(x=>x.id!==c.id).map(x=>`<a class="card case-card" href="#work-${x.id}"><div class="body"><span class="chip s">${x.co}</span><h3>${x.title}</h3><p class="pdesc">${x.cs}</p></div></a>`).join("")}</div></section>`;
+<div class="pager">${cases.filter(x=>x.id!==c.id&&!x.play).map(x=>`<a class="card case-card" href="#work-${x.id}"><div class="body"><span class="chip s">${x.co}</span><h3>${x.title}</h3><p class="pdesc">${x.cs}</p></div></a>`).join("")}</div></section>`;
 /* TL;DR per case study: [Problem, What I did, Result] */
 const GLANCE={"anchorage-tax": ["New IRS rules, and 7+ manual steps per client to collect tax forms and send 1099s", "Led the design of a self-service Tax center, shipped in steps: automated 1099s, tax certification in onboarding, then cost basis and tax settings", "100% automated tax reporting, ~60% fewer tax support requests, ~70% of clients got their 1099s without asking"], "anchorage-invoices": ["Spreadsheet-based fees and billing caused invoice errors, slow setup and constant questions to Finance", "Led the design of one billing system from both sides: a fee framework for internal teams and invoices clients can find themselves", "~90% fewer invoice errors, ~40% fewer invoice support requests, fee setup from ~20 to ~5 minutes"], "hitachi-packngo": ["A packaging group’s biggest clients were at risk of leaving, because they needed more flexibility and visibility", "Led co-creation workshops with the client, then designed the pilot of a Packaging as a Service platform and its two-year roadmap", "Prototype and two-year roadmap delivered to the client, and presented at Hitachi Design Days in Japan"], "hitachi-workshop-kit": ["Every designer planned workshops from scratch, with no shared templates or guidelines", "Created and owned a living kit of guidelines, agendas, templates and 25 activities, improved after every workshop", "Kit adopted by 10 designers, used in 30+ workshops and taken up by 5+ Hitachi group companies"]};
 const glanceHTML=c=>{const g=GLANCE[c.id];return g?`<section class="glance" aria-label="TL;DR"><p class="glance-h" aria-hidden="true">TL;DR</p><dl><div><dt>Problem</dt><dd>${g[0]}</dd></div><div><dt>What I did</dt><dd>${g[1]}</dd></div><div class="res"><dt>Result</dt><dd>${g[2]}</dd></div></dl></section>`:""};
@@ -1484,7 +1529,7 @@ new MutationObserver(()=>protoInit(document)).observe(document.getElementById("m
 const dsRow=(k,v)=>`<div class="ds-summary__row"><dt>${k}</dt><dd>${v}</dd></div>`;
 const dsGlance=c=>{const g=GLANCE[c.id];return g?`<aside class="ds-card dsp-tldr" data-variant="highlight" aria-labelledby="tldr-title"><h2 class="ds-text" data-role="label" id="tldr-title">TL;DR</h2><dl class="ds-summary" data-layout="stacked">${dsRow("Problem",g[0])}${dsRow("What I did",g[1])}${dsRow("Result",`<strong>${g[2]}</strong>`)}</dl></aside>`:""};
 const dsSection=(x,i)=>`<section class="dsp-sec" id="${slug(x[0])}" aria-labelledby="h-${slug(x[0])}">${x[2]?`<p class="dsp-num">${String(i+1).padStart(2,"0")} · ${x[0]}</p><h2 class="ds-heading" data-size="lg" id="h-${slug(x[0])}">${x[2]}</h2>`:`<h2 class="ds-heading" data-size="lg" id="h-${slug(x[0])}"><span class="dsp-num" aria-hidden="true">${String(i+1).padStart(2,"0")}</span>${x[0]}</h2>`}<div class="dsp-prose">${x[1]}</div></section>`;
-const dsMore=c=>{const others=cases.filter(x=>x.id!==c.id),nx=others[0];return `<section class="dsp-more" aria-labelledby="more-title"><h2 class="ds-heading" data-size="md" id="more-title">More case studies</h2><article class="ds-card dsp-next" data-variant="inverse"><span class="ds-text" data-role="label">${nx.co}</span><h3 class="ds-heading" data-size="lg"><a class="ds-card__link" href="#work-${nx.id}">${nx.title}</a></h3><p class="ds-text" data-role="body-md">${nx.cs}</p><span class="dsp-more-cta ds-text" data-role="label">Read case study ${dsIcon("arrow-right")}</span></article><div class="dsp-grid">${others.slice(1).map(x=>`<article class="ds-card"><div class="ds-card__titles"><span class="ds-text" data-role="caption" data-tone="secondary">${x.co}</span><h3 class="ds-card__title"><a class="ds-card__link" href="#work-${x.id}">${x.title}</a></h3></div><p class="ds-text" data-role="body-sm" data-tone="secondary">${x.cs}</p><span class="dsp-more-cta ds-text" data-role="label">Read case study ${dsIcon("arrow-right")}</span></article>`).join("")}</div></section>`};
+const dsMore=c=>{const others=cases.filter(x=>x.id!==c.id&&!x.play),nx=others[0];return `<section class="dsp-more" aria-labelledby="more-title"><h2 class="ds-heading" data-size="md" id="more-title">More case studies</h2><article class="ds-card dsp-next" data-variant="inverse"><span class="ds-text" data-role="label">${nx.co}</span><h3 class="ds-heading" data-size="lg"><a class="ds-card__link" href="#work-${nx.id}">${nx.title}</a></h3><p class="ds-text" data-role="body-md">${nx.cs}</p><span class="dsp-more-cta ds-text" data-role="label">Read case study ${dsIcon("arrow-right")}</span></article><div class="dsp-grid">${others.slice(1).map(x=>`<article class="ds-card"><div class="ds-card__titles"><span class="ds-text" data-role="caption" data-tone="secondary">${x.co}</span><h3 class="ds-card__title"><a class="ds-card__link" href="#work-${x.id}">${x.title}</a></h3></div><p class="ds-text" data-role="body-sm" data-tone="secondary">${x.cs}</p><span class="dsp-more-cta ds-text" data-role="label">Read case study ${dsIcon("arrow-right")}</span></article>`).join("")}</div></section>`};
 /* The pilot pages' theme and surface (material): change them here and the page, the header and the section bar all follow */
 const DS_THEME="bluechip",DS_SURFACE="clay";
 const dsCaseHTML=c=>`<div class="dsp" data-theme="${DS_THEME}" data-mode="light" data-surface="${DS_SURFACE}">
@@ -1889,8 +1934,78 @@ const pcard=c=>`<article class="pcard" data-cat="${cats[c.id]}">${coverHTML(c)}<
 const PJ_MEDIA={"anchorage-tax":["tax-bulk","Updating cost basis in bulk in the Tax center"],"anchorage-invoices":["fees-setup","Setting up fees for a new agreement"],"hitachi-packngo":["","The Pack&amp;Go production overview","img/pk-overview.jpg"],"hitachi-workshop-kit":["","A two-day agenda page from the Workshop Kit","img/wk-agenda.jpg"]};
 const pjMedia=c=>{const [v,alt,img]=PJ_MEDIA[c.id];return v?`<video src="video/${v}.mp4?v=3" poster="video/${v}-poster.jpg?v=3" muted loop playsinline preload="none" aria-label="Screen recording: ${alt}"></video><button class="ds-button pj-play" data-variant="secondary" data-size="sm" type="button"><span class="ds-button__label">Play</span><span class="ds-visually-hidden"> recording: ${c.title}</span></button>`:`<img src="${img}" alt="${alt}" loading="lazy">`};
 const pjCard=(c,i)=>`<article class="pj-band${i%2?" pj-flip":""}" aria-labelledby="pj-${c.id}"><div class="wrap pj-grid"><div class="pj-copy"><span class="pj-co">${c.co}</span><h2 class="ds-heading" data-size="lg" id="pj-${c.id}">${c.title}</h2><p class="ds-text" data-role="body-lg" data-tone="secondary">${c.cs}</p><div class="pj-nums">${c.cm.map(([v,l])=>`<div class="ds-stat" data-size="lg"><span class="ds-stat__value">${v.replace("~",'<span class="pj-approx">~</span>')}</span><span class="ds-stat__context">${l}</span></div>`).join("")}</div><a class="ds-button" data-variant="primary" href="#work-${c.id}"><span class="ds-button__label">Read case study</span><span class="ds-icon ds-button__icon" data-icon="arrow-right" aria-hidden="true"></span><span class="ds-visually-hidden">: ${c.title}</span></a></div><div class="pj-vis"><div class="pj-shot">${pjMedia(c)}</div></div></div></article>`;
-document.getElementById("pj-list").innerHTML=cases.map(pjCard).join("");
-if("ResizeObserver" in window){const set=()=>{for(const [name,el] of [["--pj-hdr",document.querySelector(".appbar")],["--pj-head",document.querySelector(".pj-head")]])if(el?.offsetHeight)document.documentElement.style.setProperty(name,el.offsetHeight+"px")};
+document.getElementById("pj-list").innerHTML=cases.filter(c=>!c.play).map(pjCard).join("");
+/* Playground: a level select. One block per personal project (a link to its page), then a locked level for what comes next */
+document.getElementById("pg-list").innerHTML=`<div class="pl"><div class="pl-sky" aria-hidden="true">${[[10,70,-10,15],[90,95,-55,55],[45,80,-30,80]].map(([top,d,w,x])=>`<canvas class="pl-cloud" width="16" height="6" style="left:0;top:calc((var(--sky,0px) - var(--px) * 6) * ${top/100});--d:${d}s;--w:${w}s;--x:${x}vw"></canvas>`).join("")}</div><div class="pl-row"><div class="pl-cards">${cases.filter(c=>c.play).map(c=>`<a class="pl-lv" href="#work-${c.id}" data-icon="${c.id}"><p class="pl-k">${c.tag.split(" · ")[0]}</p><p class="pl-t">${c.title}</p><p class="pl-s">${c.plDesc||c.sum.replace(/\.$/,"")}</p><canvas width="12" height="12" aria-hidden="true"></canvas><span class="ds-button pl-cta" data-variant="secondary" data-size="sm"><span class="ds-button__label">Explore</span>${dsIcon("arrow-right","ds-button__icon")}</span></a>`).join("")}<button class="pl-lv pl-lock" type="button" data-icon="lock"><p class="pl-k">Side project</p><p class="pl-t">Next experiment</p><p class="pl-s">Something new is on the way</p><canvas width="11" height="11" aria-hidden="true"></canvas><span class="ds-badge" data-tone="warning">Coming soon</span></button></div></div><div class="pl-lane"><canvas class="pl-girl" width="11" height="11" aria-hidden="true"></canvas></div><canvas class="pl-ground" aria-hidden="true"></canvas></div>`;
+(()=>{const root=document.querySelector("#pg-list .pl");if(!root)return;
+ const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,$$=q=>[...root.querySelectorAll(q)];
+ /* pixel icons, 12 by 12: T tile, W white, L lock */
+ const ICON={molde:[".TTTTTTTTTT.","TTTTTTTTTTTT","TTTTWWWWTTTT","TTTWWTTWWTTT","TTWWTTTTWWTT","TTWTTWWTTWTT","TTWTTWWTTWTT","TTWTTWWTTWTT","TTWTTWWTTWTT","TTWTTTTTTWTT","TTTTTTTTTTTT",".TTTTTTTTTT."],
+  lock:["KKKKKKKKKKK","KYYYYYYYYYK","KYYKKKKKYYK","KYKKYYYKKYK","KYYYYYYKKYK","KYYYYKKKYYK","KYYYYKKYYYK","KYYYYYYYYYK","KYYYYKKYYYK","KYYYYYYYYYK","KKKKKKKKKKK"]};
+ /* Molde's theme colours, read from the design system: the mould changes colour through them */
+ const probe=document.createElement("span");probe.hidden=true;root.appendChild(probe);
+ const tone=t=>{probe.dataset.theme=t;probe.dataset.mode="light";return getComputedStyle(probe).getPropertyValue("--color-background-primary").trim()||"#b8434e"};
+ const TONES=(typeof M_PAL==="undefined"?[]:M_PAL).map(([t])=>tone(t));probe.remove();if(!TONES.length)TONES.push(tone("bluechip"));
+ const paint=(cv,rows,ink,from,wave)=>{const g=cv.getContext("2d");g.clearRect(0,0,12,12);rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch===".")return;g.fillStyle=ch==="W"?"#fff":ch==="K"?"#8A5232":ch==="Y"?"#E8B53A":(from&&x+y>wave?from:ink);g.fillRect(x,y,1,1)}))};
+ const icons=$$(".pl-lv").map(lv=>({lv,cv:lv.querySelector("canvas"),rows:ICON[lv.dataset.icon]||ICON.molde,k:0}));
+ icons.forEach(o=>paint(o.cv,o.rows,TONES[0]));
+ /* hover or focus: the mould sweeps through the themes, a diagonal wave at a time; it stops on Solar when you leave */
+ const sweep=o=>{if(calm||o.rows===ICON.lock||o.t)return;const step=()=>{const from=TONES[o.k%TONES.length],to=TONES[(o.k+1)%TONES.length],t0=performance.now();
+   const run=now=>{const w=Math.min(23,(now-t0)/12);paint(o.cv,o.rows,to,from,w);if(w<23)o.raf=requestAnimationFrame(run);else{o.k++;o.t=setTimeout(()=>{if(o.on||o.k%TONES.length)step();else o.t=0},o.on?520:120)}};o.raf=requestAnimationFrame(run)};step()};
+ /* the girl, the same sprite as Home's guide and the Pixel Collector */
+ const SPRITE=["...HHHHH...","..HHHHHHH..",".HHSSSSSHH.",".HHSESESHH.",".HHSSSSSHH.",".HHSSMSSHH.",".HHHSSSHHH.",".HHJWWWJHH.","..JJWWWJJ..",".SJJJWJJJS.","...JJ.JJ..."],STRIDE="..JJ...JJ..";
+ const INK={H:"#8A5232",S:"#FFD23F",E:"#14121F",M:"#B8434E",J:"#3A3752",W:"#FFFFFF"};
+ const girl=root.querySelector(".pl-girl"),gg=girl.getContext("2d"),lane=root.querySelector(".pl-lane");
+ const draw=leg=>{gg.clearRect(0,0,11,11);SPRITE.forEach((r,y)=>[...(y===10&&leg?STRIDE:r)].forEach((ch,x)=>{if(INK[ch]){gg.fillStyle=INK[ch];gg.fillRect(x,y,1,1)}}))};draw(0);
+ let x=-60,tx=0,lift=0,raf=0,last=0,face=1,cur=null;
+ const put=()=>girl.style.transform=`translate(${Math.round(x)}px,${-Math.round(lift)}px) scaleX(${face})`;
+ const spot=lv=>{const a=lv.getBoundingClientRect(),b=lane.getBoundingClientRect();return a.left-b.left+a.width/2-girl.offsetWidth/2};
+ let arrive=null;
+ const walk=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(cur)tx=spot(cur);const d=tx-x;
+  if(Math.abs(d)<2){x=tx;draw(0);put();raf=0;const f=arrive;arrive=null;f&&f();return}
+  face=d<0?-1:1;x+=Math.sign(d)*Math.min(Math.abs(d),380*dt);draw(Math.floor(now/110)%2);put();raf=requestAnimationFrame(walk)};
+ const busy={v:false};
+ /* like About: wherever the cursor is on screen, she walks to stand under it */
+ const follow=cx=>{if(busy.v||document.getElementById("v-playground").hidden)return;const b=lane.getBoundingClientRect(),mid=girl.offsetWidth/2;cur=null;arrive=null;tx=Math.min(b.width-mid*2-8,Math.max(8,cx-b.left-mid));$$(".pl-lv").forEach(l=>l.toggleAttribute("data-on",false));if(calm){x=tx;put();return}if(!raf){last=performance.now();raf=requestAnimationFrame(walk)}};
+ addEventListener("pointermove",e=>{if(e.pointerType!=="touch")follow(e.clientX)},{passive:true});
+ const go=(lv,then)=>{cur=lv;$$(".pl-lv").forEach(l=>l.toggleAttribute("data-on",l===lv));tx=spot(lv);arrive=then||null;
+  if(calm){x=tx;put();arrive=null;then&&then();return}if(!raf){last=performance.now();raf=requestAnimationFrame(walk)}};
+ /* a jump: up to the block, a bump and a burst of pixels, then down */
+ const burst=lv=>{const b=root.getBoundingClientRect(),a=lv.getBoundingClientRect(),cols=[...TONES.slice(0,4),"#fff"];
+  for(let i=0;i<14;i++){const d=document.createElement("span");d.className="pl-bit";d.style.background=cols[i%cols.length];d.style.left=a.left-b.left+a.width/2+"px";d.style.top=a.top-b.top+"px";root.appendChild(d);
+   const ang=Math.PI*(1+i/13),r=40+Math.random()*50;d.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(ang)*r}px,${Math.sin(ang)*r}px)`,opacity:0}],{duration:520,easing:"cubic-bezier(0,0,.2,1)"}).finished.then(()=>d.remove())}};
+ const jump=(lv,done)=>{if(calm){done&&done();return}const top=lane.getBoundingClientRect().top,hit=lv.getBoundingClientRect().bottom,h=Math.max(16,girl.getBoundingClientRect().top-hit+4)-0;const t0=performance.now(),T=420;
+  const up=now=>{const p=Math.min(1,(now-t0)/T);lift=Math.sin(p*Math.PI)*h;put();if(p>=.5&&!lv._hit){lv._hit=1;lv.animate([{translate:"0 0"},{translate:"0 -10px"},{translate:"0 0"}],{duration:220,easing:"ease-out"});burst(lv)}
+   if(p<1)requestAnimationFrame(up);else{lift=0;put();lv._hit=0;done&&done()}};requestAnimationFrame(up)};
+ $$(".pl-lv").forEach(lv=>{const o=icons.find(i=>i.lv===lv);
+  const on=()=>{o.on=true;sweep(o)},off=()=>{o.on=false};
+  lv.addEventListener("pointerenter",on);lv.addEventListener("focus",()=>{on();if(!busy.v)go(lv)});lv.addEventListener("pointerleave",off);lv.addEventListener("blur",off);
+  lv.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(busy.v)return;busy.v=true;
+   go(lv,()=>jump(lv,()=>{busy.v=false;if(lv.tagName==="A")location.hash=lv.getAttribute("href");else lv.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260})}))})});
+ /* the sky is the space above the cards, so the clouds never cross them; too little room on a short screen: no clouds */
+ const sky=root.querySelector(".pl-sky"),cards=root.querySelector(".pl-cards");
+ new ResizeObserver(()=>{const h=cards.offsetTop-12;root.style.setProperty("--sky",Math.max(0,h)+"px");sky.hidden=h<48}).observe(root);
+ /* pixel clouds, in the theme's pale blue */
+ const CLOUD=["......####......","....########....","..###########...",".##############.","################",".##############."],cloudInk=getComputedStyle(root).getPropertyValue("--color-background-accent").trim()||"#dfe9ef";
+ $$(".pl-cloud").forEach(c=>{const g=c.getContext("2d");CLOUD.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==="#"){g.fillStyle=cloudInk;g.fillRect(x,y,1,1)}}))});
+ /* grass, tufts and a few flowers, drawn the same way as on About */
+ const field=root.querySelector(".pl-ground"),fg=field.getContext("2d"),P=6;
+ new ResizeObserver(()=>{const W=field.clientWidth,H=field.clientHeight,d=devicePixelRatio||1;if(!W)return;field.width=W*d;field.height=H*d;fg.setTransform(d,0,0,d,0,0);
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,cell=(x,y,f,w=1,h=1)=>{fg.fillStyle=f;fg.fillRect(x*P,H-y*P,w*P,h*P)};
+  for(let i=0;i*P<W;i++){cell(i,3,i%5===2||i%7===3?"#7DBB8A":"#4E9A6A");cell(i,2,rnd()<.3?"#4E9A6A":"#8A5232");cell(i,1,rnd()<.2?"#A9714A":"#8A5232");const k=rnd();
+   if(k<.22)cell(i,4,"#7DBB8A");if(k<.08)cell(i,5,"#7DBB8A");
+   if(k>.94){const petal=["#E8B53A","#C97A8C","#FFFFFF","#90B6C9"][Math.floor(rnd()*4)];cell(i,4,"#4E9A6A");cell(i,5,"#4E9A6A");cell(i,7,petal);cell(i-1,6,petal,3);cell(i,6,"#E8B53A")}}}).observe(field);
+ /* she walks in to the first level when the page opens, and keeps her place when the window changes size */
+ const first=()=>root.querySelector(".pl-lv");
+ /* the page fits the screen under the site header, whose height changes with the screen */
+ const hdr=()=>{const h=document.querySelector(".appbar")?.offsetHeight;if(h)document.documentElement.style.setProperty("--pj-hdr",h+"px")};
+ addEventListener("resize",hdr);hdr();addEventListener("load",hdr);
+ const enter=()=>{if(!root.isConnected||document.getElementById("v-playground").hidden)return;hdr();x=calm?spot(first()):-60;put();go(first())};
+ new ResizeObserver(()=>{if(cur&&!raf){x=tx=spot(cur);put()}}).observe(root);
+ window.addEventListener("hashchange",()=>{if(/^#\/?playground$/.test(location.hash))requestAnimationFrame(enter)});
+ if(/^#\/?playground$/.test(location.hash))requestAnimationFrame(enter);
+})();
+if("ResizeObserver" in window){const set=()=>{for(const [name,el] of [["--pj-hdr",document.querySelector(".appbar")],["--pj-head",document.querySelector(".view:not([hidden]) .pj-head")||document.querySelector(".pj-head")]])if(el?.offsetHeight)document.documentElement.style.setProperty(name,el.offsetHeight+"px")};
 const ro=new ResizeObserver(set);addEventListener("load",()=>[".appbar",".pj-head"].forEach(q=>ro.observe(document.querySelector(q))))}
 document.getElementById("pj-list").addEventListener("click",e=>{const shot=e.target.closest(".pj-shot");if(shot&&!e.target.closest("button"))shot.querySelector(".pj-play")?.click()});
 /* Tax center shows the same self-playing prototype as its case study (heroDemos), loaded once it scrolls into view */
@@ -1945,7 +2060,7 @@ function barCheck(){const bar=document.getElementById("cbar");if(bar.hidden)retu
  bar.querySelectorAll(".csecs [data-go]").forEach(b=>{const on=b.dataset.go===cur;b.setAttribute("aria-current",on?"true":"false");if(on){const l=bar.querySelector(".csl");if(l&&l.textContent!==b.textContent)l.textContent=b.textContent}})}
 addEventListener("resize",()=>barCheck());
 let barT=0;addEventListener("scroll",()=>{if(!barT)barT=requestAnimationFrame(()=>{barT=0;barCheck()})},{passive:true});
-const views=["home","about","projects","case"];
+const views=["home","about","projects","playground","case"];
 /* ---- Guided demo (2026-12-08): the working prototype fills the window; a bar above it offers the three tasks and explains
    each step. The bar only reads the prototype's screen to know where the visitor is, so the prototype itself isn't changed. ---- */
 const GUIDE=[
@@ -2079,9 +2194,10 @@ function route(){
   const raw=location.hash.replace(/^#\/?/,"");const h=raw.startsWith("work-")?["work",...raw.slice(5).split("--")]:raw.split("/");
   if(demoMode((raw.match(/^demo-(.+)$/)||[])[1]))return;
   let v="home";
-  const T={home:"Sofia Gabriel – Senior Product Designer",about:"About – Sofia Gabriel",projects:"Projects – Sofia Gabriel",experience:"Experience – Sofia Gabriel",contact:"Contact – Sofia Gabriel"};
+  const T={home:"Sofia Gabriel – Senior Product Designer",about:"About – Sofia Gabriel",projects:"Work – Sofia Gabriel",playground:"Playground – Sofia Gabriel",experience:"Experience – Sofia Gabriel",contact:"Contact – Sofia Gabriel"};
   if(h[0]==="about"||h[0]==="experience")v="about";
   else if(h[0]==="projects")v="projects";
+  else if(h[0]==="playground")v="playground";
   else if(h[0]==="work"){const c=cases.find(x=>x.id===h[1]);if(c){v="case";const pg=c.pages&&c.pages[h[2]];document.getElementById("v-case").innerHTML=pg?pageHTML(c,h[2]):c.ds?(c.layout==="D"?dsCaseD(c):dsCaseHTML(c)):caseHTML(c);document.title=(pg?pg.title:c.title)+" – Sofia Gabriel";}}
   views.forEach(n=>document.getElementById("v-"+n).hidden=n!==v);
   const ab=document.querySelector(".appbar"),dsOn=v==="case"&&!!cases.find(x=>x.id===h[1])?.ds&&!h[2];ab.classList.toggle("dsp-chrome",dsOn);ab.classList.toggle("dsd-chrome",dsOn&&cases.find(x=>x.id===h[1])?.layout==="D");ab.dataset.theme=DS_THEME;ab.dataset.mode="light"
@@ -2089,7 +2205,7 @@ function route(){
   { const ft=document.querySelector("footer.sitefoot"); if(ft) ft.classList.toggle("dsd-chrome",ab.classList.contains("dsd-chrome")); }
   const onC=v==="case";const cb=document.getElementById("cbar");cb.hidden=!onC;cb.classList.remove("show");if(onC)caseBar(cases.find(x=>x.id===h[1]));
   if(v!=="case")document.title=T[v];
-  document.querySelectorAll("[data-nav]").forEach(a=>{const on=a.dataset.nav===(v==="case"?"projects":v);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+  document.querySelectorAll("[data-nav]").forEach(a=>{const on=a.dataset.nav===(v==="case"?(cases.find(x=>x.id===h[1])?.play?"playground":"projects"):v);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
   if(h[0]==="contact"){const c=document.getElementById("contact");requestAnimationFrame(()=>c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));return}
   window.scrollTo(0,0);setupVids();setupCar();setupCrs();showHdr();lastY=0;
   const hd=document.querySelector("#v-"+v+" h1");if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}
@@ -2125,7 +2241,9 @@ const place=()=>{if(!locked)return;if(asking){gate.style.top="0px";return}const 
  gate.style.top=top+"px"};
 const apply=()=>{const demo=document.body.classList.contains("demo-mode");
  if(!open&&gate.classList.contains("is-leaving"))open=known();
- locked=!open&&(demo||shown("v-projects")||shown("v-case")||!!asking);
+ /* Playground and its projects are open to everyone */
+ const playCase=!!cases.find(x=>x.id===location.hash.replace(/^#\/?work-/,"").split("--")[0])?.play;
+ locked=!open&&(demo||shown("v-projects")||(shown("v-case")&&!playCase)||!!asking);
  const popup=locked&&!!asking;gate.classList.toggle("is-popup",popup);closeBtn.hidden=!popup;popup?document.getElementById("gate-box").setAttribute("aria-modal","true"):document.getElementById("gate-box").removeAttribute("aria-modal");
  /* demo pages hide everything outside #demo-root, so the screen moves inside it there */
  const home=demo?document.getElementById("demo-root"):document.body;
