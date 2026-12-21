@@ -1,0 +1,264 @@
+/* Molde page (2026-12-18), laid out like the Molde docs (Design system/docs/site.css). Theme roles and tokens only,
+   so the Style Controller can re-theme everything. Markup and behaviour: the Molde block in index.html. */
+
+/* ---------- Shared: the logo mark and the "cast" (one small product in one theme). Also used on the Projects page ---------- */
+:is(.mp,.m-pj) .molde-mark{--s:48px;position:relative;display:inline-block;flex:none;width:var(--s);height:var(--s);border-radius:28%;background:var(--color-background-primary);transition:background-color var(--duration-300) var(--easing-standard)}
+:is(.mp,.m-pj) .molde-mark::before{content:"";position:absolute;inset:0;background:var(--color-text-on-primary);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 46V29Q16 15 30 15H34Q48 15 48 29V46' fill='none' stroke='black' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 46V29Q16 15 30 15H34Q48 15 48 29V46' fill='none' stroke='black' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+:is(.mp,.m-pj) .molde-mark::after{content:"";position:absolute;left:39.06%;top:34.38%;width:21.88%;height:42.19%;border-radius:43%/22%;background:var(--color-text-on-primary)}
+/* carries the theme only: no background of its own, or a band of the theme's page colour shows around dark cards */
+.m-frame{display:grid;min-width:0;color:var(--color-text-primary);text-align:start}
+.m-cast{display:grid;gap:var(--space-stack-sm);padding:var(--space-inset-md);min-width:0}
+.m-cast-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-inline-sm)}
+.m-cast-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-inline-md)}
+.m-cast .ds-button,.mp-canvas .ds-button{pointer-events:none}
+:is(.m-cast,.mp-canvas,.mp-world) .ds-switch__track{background:var(--color-background-primary);border-color:transparent}
+:is(.m-cast,.mp-canvas,.mp-world) .ds-switch__thumb{transform:translateX(calc(var(--size-control-desktop-md) - var(--size-icon-lg)))}
+.m-cast-name{font:var(--type-caption);color:var(--color-text-secondary);margin:0}
+/* Projects page card: four casts side by side */
+/* Playground card (2026-12-21): one theme at a time, in full colour. The card springs out, then the camera dives into its logo
+   and comes out in the next theme. A short run, then it rests on Solar; press it for the next themes. Script: mPj in index.html */
+.m-pj{position:relative;width:100%;height:100%;min-height:180px;overflow:hidden;background:var(--color-background-primary);contain:paint}
+.m-w{position:absolute;inset:0;background:var(--color-background-primary)}
+.m-w-in{position:absolute;inset:0}
+.m-w-fit{position:absolute;left:50%;top:50%;width:640px;height:380px;margin:-190px 0 0 -320px;scale:var(--k,1)}
+.m-w-card{position:absolute;left:170px;top:50%;width:300px;translate:0 -50%}
+.m-w .m-cast{padding:18px;gap:10px;box-shadow:var(--shadow-3)}
+.m-w .m-cast-row .ds-switch,.m-w .m-cast-name{display:none}
+.m-w .mp-tile{position:absolute;box-shadow:var(--shadow-3)}
+.m-w-t1{right:0;top:28px}
+.m-w-t2{right:12px;bottom:28px}
+.m-w-n{position:absolute;left:0;bottom:4px;margin:0;font:600 40px/1 "Fredoka",var(--font-family-display),sans-serif;color:var(--color-text-on-primary);white-space:nowrap}
+.m-w *{pointer-events:none}
+.m-w .ds-switch__track{background:var(--color-background-primary);border-color:transparent}
+.m-w .ds-switch__thumb{transform:translateX(calc(var(--size-control-desktop-md) - var(--size-icon-lg)))}
+.m-pj-go{position:absolute;inset:0;z-index:2;width:100%;border:0;padding:0;background:none;cursor:pointer}
+.m-pj-go:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:-4px}
+
+/* ---------- Page ---------- */
+#v-case:has(.mp){max-width:none;padding:0;margin:0}
+.dsp.mp{--mp-drawer:256px;padding:0;clip-path:none;box-shadow:none;background:var(--surface-page,var(--color-background-page));color:var(--color-text-primary);transition:background-color var(--duration-300) var(--easing-standard)}
+.mp :is(h1,h2,h3,p,ul,ol,figure){margin:0}
+.mp :is(ul,ol){padding:0;list-style:none}
+.mp-ctas{display:flex;flex-wrap:wrap;gap:var(--space-inline-md)}
+
+/* ---------- Hero: the docs' home. It is also the first thing the camera dives into ---------- */
+.mp-hero{position:relative;overflow:hidden;height:calc(100svh - var(--mp-bar,64px));min-height:600px;max-height:900px;contain:paint}
+.mp-home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-stack-sm);padding:var(--space-inset-lg);text-align:center;transform-origin:0 0;background:var(--surface-page,var(--color-background-page))}
+.mp-replay{border:0;padding:0;background:none;cursor:pointer;border-radius:30%;outline:var(--focus-ring-width,2px) solid transparent;outline-offset:var(--focus-ring-offset,2px);transition:scale var(--duration-300) var(--easing-liquid)}
+.mp-replay:not([data-landed]):hover{scale:1.05}
+.mp-replay:focus-visible{outline-color:var(--color-border-focus)}
+.mp-home .molde-mark{--s:clamp(168px,min(19vw,27svh),240px);display:block;box-shadow:var(--shadow-3)}
+#v-case .mp .mp-word{font:600 clamp(4.5rem,11vw,8.5rem)/1 "Fredoka",var(--font-family-display),sans-serif!important;letter-spacing:0!important;color:var(--color-text-primary);outline:none}
+.mp-tag{color:var(--color-text-primary)}
+.mp .mp-lead{max-width:38em;text-wrap:balance}
+.mp-home .mp-ctas{justify-content:center;margin-top:var(--space-stack-xs)}
+/* no will-change: with it the browser keeps a cropped, zoomed-in picture of the hero, and on the way back out the text and buttons are missing until the very end */
+.mp-worlds{position:absolute;inset:0;pointer-events:none}
+.mp-world{position:absolute;inset:0;background:var(--color-background-primary)}
+.mp-world-in{position:absolute;inset:0;transform-origin:0 0}
+.mp .mp-mould{--s:var(--S);position:absolute;left:50%;top:50%;margin:calc(var(--S)/-2) 0 0 calc(var(--S)/-2);background:none}
+.mp .mp-mould::after{content:none}
+.mp-mould i{position:absolute;left:39.06%;top:34.38%;width:21.88%;height:42.19%;border-radius:43%/22%;background:var(--color-background-primary)}
+.mp-mould i:not([data-theme]){background:var(--color-text-on-primary)}
+.mp-piece{position:absolute}
+.mp-tile{display:inline-flex;padding:var(--space-inset-md);border-radius:var(--radius-card);background:var(--color-background-surface);color:var(--color-text-primary);white-space:nowrap}
+.mp-piece .m-cast-name{display:none}
+.mp-p1{left:4%;top:20%;width:290px}
+.mp-p2{right:7%;top:22%;scale:1.5;transform-origin:100% 0}
+.mp-p3{right:5%;bottom:22%;scale:1.5;transform-origin:100% 100%}
+.mp-world-n{position:absolute;left:4%;bottom:6%;font:600 clamp(2rem,4vw,3.5rem)/1 "Fredoka",var(--font-family-display),sans-serif;color:var(--color-text-on-primary)}
+
+/* ---------- Drawer + pages, like the docs ---------- */
+.mp-shell{display:grid;grid-template-columns:var(--mp-drawer) minmax(0,1fr)}
+.mp-drawer{background:var(--color-background-subtle);border-inline-end:1px solid var(--color-border-subtle)}
+.mp-drawer-in{position:sticky;top:var(--mp-bar,64px);padding:var(--space-inset-lg) 12px;transition:top var(--duration-300) var(--easing-standard)}
+body:has(.appbar.hdr-off) .mp-drawer-in{top:0}
+.mp-drawer-t{font:var(--type-heading-sm);margin:var(--space-stack-sm) 16px!important}
+.mp-drawer :is(li a,.mp-back){display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:22px;color:var(--color-text-primary);font:var(--type-body-sm);font-weight:var(--font-weight-medium);text-decoration:none;outline:var(--focus-ring-width,2px) solid transparent;outline-offset:-3px}
+.mp-drawer .mp-back{color:var(--color-text-secondary)}
+.mp-drawer :is(li a,.mp-back):hover{background:var(--color-background-hover)}
+.mp-drawer :is(li a,.mp-back):focus-visible{outline-color:var(--color-border-focus)}
+.mp-drawer a[aria-current]{background:var(--color-background-primary-subtle);color:var(--color-text-on-primary-subtle);font-weight:var(--font-weight-semibold)}
+.mp-main{display:grid;gap:calc(var(--space-stack-xl)*1.25);width:100%;max-width:1040px;padding:var(--space-inset-xl) var(--space-inset-xl) calc(var(--space-stack-xl)*1.5)}
+.mp-page{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-stack-lg);scroll-margin-top:calc(var(--mp-bar,64px) + 16px)}
+/* header card: surface, title, lead, chips */
+.mp-head{display:grid;gap:var(--space-stack-sm);padding:var(--space-inset-xl);border-radius:calc(var(--radius-card) + 8px);background:var(--surface-bg,var(--color-background-surface));box-shadow:var(--surface-shadow,none)}
+.mp-head h2{outline:none}
+.mp-head-lead{font:var(--type-body-lg);font-size:1.375rem;line-height:1.5;color:var(--color-text-secondary);max-width:38em;text-wrap:pretty}
+.mp-head-lead b{color:var(--color-text-primary)}
+.mp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mp-chips li{padding:2px 8px;border-radius:6px;background:var(--color-background-subtle);font:var(--type-caption);color:var(--color-text-primary)}
+.mp-body{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-stack-md);font:var(--type-body-md)}
+.mp-body>p{max-width:40em}
+.mp-list{display:grid;gap:var(--space-stack-xs)}
+.mp-list li{position:relative;max-width:40em;padding-inline-start:20px}
+.mp-list li::before{content:"";position:absolute;left:4px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--color-background-primary)}
+.mp-fig{display:grid;gap:var(--space-stack-xs)}
+.mp-fig figcaption{font:var(--type-caption);color:var(--color-text-secondary)}
+.mp-canvas{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-inline-md);padding:var(--space-inset-lg);border-radius:var(--radius-card);background:var(--color-background-subtle)}
+.mp-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-inline-lg);margin-block:var(--space-stack-sm) var(--space-24)}
+.mp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-inline-md)}
+.mp-card{display:grid;align-content:start;gap:var(--space-stack-xs);padding:var(--space-inset-lg);border:1px solid var(--color-border-subtle);border-radius:var(--radius-card);background:var(--surface-bg,var(--color-background-surface));box-shadow:var(--surface-shadow,none)}
+.mp-card p{font:var(--type-body-sm);color:var(--color-text-secondary)}
+.mp-step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:var(--space-inline-lg);padding-block:var(--space-stack-lg);border-top:1px solid var(--color-border-subtle)}
+.mp-step:first-child{border:0;padding-top:0}
+.mp-step>div{display:grid;gap:var(--space-stack-sm);min-width:0}
+.mp-step-n{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--radius-control);background:var(--color-background-primary);color:var(--color-text-on-primary);font:600 1.75rem/1 "Fredoka",var(--font-family-display),sans-serif}
+.mp-step .mp-fig{margin-top:var(--space-stack-xs)}
+/* themes */
+.mp-pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-inline-md)}
+.mp-pal{display:grid;gap:10px;padding:10px 10px 12px;border:2px solid var(--color-border-subtle);border-radius:var(--radius-card);background:var(--color-background-surface);color:var(--color-text-primary);font:var(--type-label);text-align:start;cursor:pointer;outline:var(--focus-ring-width,2px) solid transparent;outline-offset:2px;transition:scale var(--duration-300) var(--easing-liquid),border-color var(--duration-150) var(--easing-standard)}
+.mp-pal>span:last-child{padding-inline:4px}
+.mp-pal:hover{scale:1.03}
+.mp-pal:active{scale:.97}
+.mp-pal:focus-visible{outline-color:var(--color-border-focus)}
+.mp-pal[aria-pressed=true]{border-color:var(--color-border-focus)}
+.mp-pal[aria-pressed=true]>span:last-child::after{content:" ✓"/""}
+.mp-pal-c{display:flex;height:88px;overflow:hidden;border-radius:max(calc(var(--radius-card) - 10px),4px)}
+.mp-pal-c i:first-child{flex:2;background:var(--color-background-primary)}
+.mp-pal-c i:last-child{flex:1;background:var(--color-background-accent)}
+/* table, like the docs */
+.mp-table table{width:100%;border-collapse:collapse;font:var(--type-body-sm)}
+.mp-table :is(th,td){padding:14px 16px 14px 0;border-bottom:1px solid var(--color-border-subtle);text-align:start;vertical-align:top;width:33.3%}
+.mp-table th{font:var(--type-label);color:var(--color-text-secondary)}
+.mp-table td:first-child{font-weight:var(--font-weight-semibold)}
+.mp-more{max-width:var(--grid-desktop-max-width);margin-inline:auto;padding:0 var(--grid-desktop-margin) 120px}
+/* Style Controller */
+.mp-fab{position:fixed!important;z-index:33;right:16px;bottom:16px;background:var(--color-background-surface-raised)!important;box-shadow:var(--shadow-3)!important}
+.mp-panel h2{font:var(--type-heading-sm);font-size:18px}
+.mp-panel-p{font:var(--type-body-sm);color:var(--color-text-secondary)}
+.mp-field{display:grid;gap:4px;font:var(--type-caption);color:var(--color-text-secondary)}
+.mp-panel .ds-segment{padding-inline:8px}
+
+@media (max-width:1023px){
+ /* the drawer becomes the docs' row of tabs */
+ .mp-shell{grid-template-columns:minmax(0,1fr)}
+ .mp-drawer{position:sticky;top:var(--mp-bar,64px);z-index:20;border:0;transition:top var(--duration-300) var(--easing-standard)}
+ body:has(.appbar.hdr-off) .mp-drawer{top:0}
+ .mp-drawer-in{position:static;padding:6px}
+ .mp-drawer-t,.mp-drawer .mp-back{display:none}
+ .mp-drawer ul{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+ .mp-drawer li{flex:none}
+ .mp-drawer li a{white-space:nowrap}
+ .mp-page{scroll-margin-top:calc(var(--mp-bar,64px) + 72px)}
+}
+@media (max-width:767px){
+ .mp-hero{min-height:560px}
+ #v-case .mp .mp-word{font-size:clamp(4rem,22vw,6rem)!important}
+ .mp .mp-lead{font:var(--type-body-md)}
+ .mp-main{padding:var(--space-inset-md) var(--grid-mobile-margin) 64px;gap:56px}
+ .mp-head{padding:var(--space-inset-lg)}
+ .mp-head-lead{font-size:1.125rem}
+ .mp-cards,.mp-three{grid-template-columns:1fr}
+ .mp-pals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mp-step{grid-template-columns:minmax(0,1fr);gap:var(--space-stack-sm)}
+ .mp-step-n{width:44px;height:44px;font-size:1.375rem}
+ .mp-more{padding-inline:var(--grid-mobile-margin)}
+ .mp-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .mp-table :is(table,tbody,tr,td){display:block;width:auto}
+ .mp-table tr{padding-block:12px;border-bottom:1px solid var(--color-border-subtle)}
+ .mp-table td{border:0;padding:6px 0}
+ .mp-table td::before{content:attr(data-label);display:block;font:var(--type-caption);color:var(--color-text-secondary)}
+ /* worlds: components above and below the mould */
+ .mp-p1{left:50%;top:3%;width:250px;margin-left:-125px}
+ .mp-p2{display:none}
+ .mp-p3{right:50%;bottom:13%;scale:1.2;translate:50% 0;transform-origin:50% 100%}
+ .mp-world-n{left:0;right:0;bottom:4%;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){.mp,.mp *{transition:none!important;animation:none!important}}
+#v-case .mp .mp-drawer-t{color:var(--color-text-primary)}
+.mp-hero[data-diving] .mp-replay{scale:1;transition:none}
+/* the controller steps aside while the camera moves, and is just its icon on phones */
+.mp-fab{transition:opacity var(--duration-200) var(--easing-standard)}
+.mp:has(.mp-hero[data-diving]) .mp-fab{opacity:0;pointer-events:none}
+
+/* ---------- Colour (2026-12-18): a white page in one theme. Section headers look like the hero's worlds: the theme's main colour, with its accent in the mould ---------- */
+.mp-drawer{background:var(--surface-page,var(--color-background-page))}
+.mp .mp-canvas{background:none;border:1px solid var(--color-border-subtle)}
+.mp .mp-head{grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:var(--space-inline-xl,32px);min-height:280px;background:var(--color-background-primary);color:var(--color-text-on-primary);box-shadow:none;transition:background-color var(--duration-300) var(--easing-standard)}
+.mp .mp-head{align-items:center}
+.mp-head-t{display:grid;gap:var(--space-stack-sm);grid-column:1;min-width:0}
+.mp .mp-head-m{--s:208px;grid-column:2;grid-row:1;background:none;margin:-16px -24px -16px 0}
+.mp .mp-head-m::after{content:none}
+.mp-head-m i{transition:background-color var(--duration-300) var(--easing-standard);position:absolute;left:39.06%;top:34.38%;width:21.88%;height:42.19%;border-radius:43%/22%;background:var(--color-background-accent)}
+@media (max-width:767px){
+ .mp .mp-head{grid-template-columns:minmax(0,1fr);min-height:0}
+ .mp .mp-head-m{--s:112px;grid-column:1;grid-row:auto;margin:-16px 0 -8px -20px}
+}
+
+
+/* Style Controller, the same as the live docs (Design system/docs/site.css, "Style Controller") */
+.mp-panel{position:fixed;inset:auto var(--space-16) 80px auto;width:320px;max-height:calc(100dvh - var(--mp-bar,64px) - 96px);overflow-y:auto;margin:0;padding:var(--space-inset-md);border:1px solid var(--color-border-subtle);border-radius:var(--radius-card);background:var(--color-background-surface-raised);color:var(--color-text-primary);box-shadow:var(--shadow-4);
+ opacity:0;transform:translateY(14px) scale(.98);transform-origin:bottom right;transition:opacity var(--motion-morph-duration) var(--motion-morph-easing),transform var(--motion-morph-duration) var(--motion-morph-easing),overlay var(--motion-morph-duration) allow-discrete,display var(--motion-morph-duration) allow-discrete}
+.mp-panel:popover-open{opacity:1;transform:none}
+@starting-style{.mp-panel:popover-open{opacity:0;transform:translateY(14px) scale(.98)}}
+.mp-panel-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.mp-panel-h h2{white-space:nowrap}
+.mp-mode{margin-left:auto;flex:none}
+.mp-settings{display:flex;flex-direction:column;margin-top:var(--space-16)}
+.mp-group{display:flex;flex-direction:column;gap:var(--space-12);padding-block:var(--space-16);border-top:1px solid var(--color-border-subtle)}
+#v-case .mp .mp-group :is(h3,summary){margin:0;font:var(--type-label);letter-spacing:0;color:var(--color-text-primary)}
+details.mp-group{display:block;padding-bottom:0}
+.mp-group summary{display:flex;align-items:center;justify-content:space-between;min-height:32px;cursor:pointer;list-style:none}
+.mp-group summary::-webkit-details-marker{display:none}
+#v-case .mp .mp-group summary::after{content:none}
+.mp-group[open] summary .ds-icon{rotate:180deg}
+details.mp-group>.mp-field{margin-top:var(--space-12)}
+#mpReset{margin-top:var(--space-12)}
+@media (max-width:599px){.mp-panel{inset:auto var(--space-8) 80px var(--space-8);width:auto;max-height:55dvh}}
+
+/* Why Molde: three products made of the same parts */
+.m-cast-copy{display:grid;gap:4px}
+#v-case .mp .m-cast-title{margin:0;font:var(--type-heading-sm);color:var(--color-text-primary)}
+#v-case .mp .m-cast-text{margin:0;font:var(--type-body-sm);color:var(--color-text-secondary)}
+.mp-three .m-frame{height:100%}
+
+/* How it was made: the small parts, in four labelled groups */
+.mp-kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-inline-md);margin-top:var(--space-stack-xs)}
+.mp-kit-t{display:grid;align-content:start;gap:var(--space-stack-sm);padding:var(--space-inset-lg);border:1px solid var(--color-border-subtle);border-radius:var(--radius-card);background:var(--surface-bg,var(--color-background-surface));box-shadow:var(--surface-shadow,none)}
+#v-case .mp .mp-kit-l{margin:0;font:var(--type-caption);color:var(--color-text-secondary)}
+.mp-kit-in{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-inline-md)}
+@media (max-width:767px){.mp-kit{grid-template-columns:minmax(0,1fr)}}
+
+/* One mould, many looks: the numbers as a bento. The total is the big tile; each part has a tiny picture of what it changes */
+.mp-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-inline-md)}
+.mp-bento li{display:grid;align-content:space-between;gap:var(--space-stack-md);min-height:136px;padding:var(--space-inset-lg);border-radius:var(--radius-card);background:var(--color-background-subtle);color:var(--color-text-primary)}
+.mp-bento .mp-bt-total{grid-column:span 2;grid-row:span 2;background:var(--color-background-primary);color:var(--color-text-on-primary)}
+.mp-bento .mp-bt-wide{grid-column:span 2}
+#v-case .mp .mp-bento p{margin:0;display:grid;gap:4px}
+.mp-bento b{display:block;font:600 2.5rem/1 "Fredoka",var(--font-family-display),sans-serif}
+.mp-bento .mp-bt-total b{font-size:clamp(4rem,9vw,6.5rem);letter-spacing:-.02em}
+.mp-bento span{font:var(--type-body-sm)}
+#v-case .mp .mp-bento .mp-bt-total span{font:var(--type-body-lg);color:var(--color-text-on-primary)}
+.mp-pic{display:flex;align-items:flex-end;gap:4px;height:28px}
+.mp-pic i{display:block;flex:none}
+.mp-dots i{width:14px;height:14px;border-radius:50%;background:var(--color-background-primary)}
+.mp-surf i{width:22px;height:22px;border-radius:6px;background:var(--color-background-surface)}
+.mp-surf i:nth-child(1){box-shadow:var(--shadow-2)}
+.mp-surf i:nth-child(2){background:color-mix(in srgb,var(--color-background-primary) 25%,transparent);box-shadow:inset 0 0 0 1px var(--color-background-surface)}
+.mp-surf i:nth-child(3){box-shadow:inset 0 -4px 6px color-mix(in srgb,var(--color-text-primary) 14%,transparent),var(--shadow-2)}
+.mp-corners i{width:24px;height:24px;border:3px solid var(--color-background-primary);border-right:0;border-bottom:0}
+.mp-corners i:nth-child(2){border-top-left-radius:6px}.mp-corners i:nth-child(3){border-top-left-radius:12px}.mp-corners i:nth-child(4){border-top-left-radius:24px}
+.mp-curve svg{width:72px;height:28px;fill:none;stroke:var(--color-background-primary);stroke-width:3;stroke-linecap:round}
+.mp-pic .ds-button{pointer-events:none}
+@media (max-width:767px){.mp-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-bento li{min-height:120px;padding:var(--space-inset-md)}.mp-bento .mp-bt-total{grid-row:auto}}
+
+/* Hero ending, the same as the docs home: after the last zoom out, the logo lands again. The tile drops in and grows with a liquid overshoot, the mould draws itself from the top, and a drop of material falls in and sets */
+.mp-replay .molde-mark[data-live]{transform-origin:50% 100%;animation:mp-tile 900ms linear both} /* the tile moves like the drop: it grows in, squashes wide, then wobbles and sets. Anchored at its base and never moving down, so it stays clear of the title */
+.mp-replay .molde-mark[data-live]::before{animation:mp-mould 600ms 550ms var(--easing-standard) both}
+.mp-replay .molde-mark[data-live]::after{transform-origin:top;animation:mp-drop 900ms 1000ms linear both}
+@keyframes mp-tile{0%{opacity:0;transform:scale(.55,.5);animation-timing-function:cubic-bezier(.5,0,1,.6)}12%{opacity:1}45%{transform:scale(1.5,.55);animation-timing-function:ease-out}64%{transform:scale(.82,1.18)}80%{transform:scale(1.1,.92)}100%{opacity:1;transform:none}}
+@keyframes mp-mould{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes mp-drop{0%{opacity:0;transform:translateY(75%) scale(.55,.5);border-radius:50%;animation-timing-function:cubic-bezier(.5,0,1,.6)}12%{opacity:1}45%{transform:translateY(0) scale(1.5,.55);animation-timing-function:ease-out}64%{transform:translateY(9%) scale(.82,1.18)}80%{transform:translateY(0) scale(1.1,.92)}100%{opacity:1;transform:none}}
+
+/* Section headers (2026-12-21, option B): a white card, the big logo drawn as a magenta outline on the right, so the page reads white, not magenta */
+.mp .mp-head{background:var(--color-background-surface);color:var(--color-text-primary);border:1px solid var(--color-border-subtle);min-height:240px}
+#v-case .mp .mp-head h2{color:var(--color-text-primary)}
+#v-case .mp .mp-head .mp-head-lead{color:var(--color-text-secondary)}
+#v-case .mp .mp-head .mp-head-lead b{color:var(--color-text-primary)}
+.mp .mp-head .mp-chips li{background:none;border:1px solid var(--color-border-subtle);color:var(--color-text-secondary)}
+.mp .mp-head-m{--s:200px}
+.mp .mp-head-m::before{background:var(--color-background-primary)}
+@media (max-width:767px){.mp .mp-head{min-height:0}.mp .mp-head-m{--s:96px;margin:-8px 0 -8px -12px}}

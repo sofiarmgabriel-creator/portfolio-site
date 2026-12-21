@@ -19,10 +19,12 @@
 <!-- Design system (pilot on the Tax center case study). Copied in by `npm run sync:portfolio` in the Design system folder -->
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/tokens.css?v=1218d">
 <link rel="stylesheet" href="ds/icons.css">
 <link rel="stylesheet" href="ds/web/ds.css">
 <link rel="stylesheet" href="case-d.css">
+<link rel="stylesheet" href="molde.css?v=1221n">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet"> <!-- the Molde wordmark, its page only -->
 <link rel="stylesheet" href="pixel-game.css">
 <link rel="stylesheet" href="home.css">
 <style>
@@ -1529,7 +1531,7 @@ new MutationObserver(()=>protoInit(document)).observe(document.getElementById("m
 const dsRow=(k,v)=>`<div class="ds-summary__row"><dt>${k}</dt><dd>${v}</dd></div>`;
 const dsGlance=c=>{const g=GLANCE[c.id];return g?`<aside class="ds-card dsp-tldr" data-variant="highlight" aria-labelledby="tldr-title"><h2 class="ds-text" data-role="label" id="tldr-title">TL;DR</h2><dl class="ds-summary" data-layout="stacked">${dsRow("Problem",g[0])}${dsRow("What I did",g[1])}${dsRow("Result",`<strong>${g[2]}</strong>`)}</dl></aside>`:""};
 const dsSection=(x,i)=>`<section class="dsp-sec" id="${slug(x[0])}" aria-labelledby="h-${slug(x[0])}">${x[2]?`<p class="dsp-num">${String(i+1).padStart(2,"0")} · ${x[0]}</p><h2 class="ds-heading" data-size="lg" id="h-${slug(x[0])}">${x[2]}</h2>`:`<h2 class="ds-heading" data-size="lg" id="h-${slug(x[0])}"><span class="dsp-num" aria-hidden="true">${String(i+1).padStart(2,"0")}</span>${x[0]}</h2>`}<div class="dsp-prose">${x[1]}</div></section>`;
-const dsMore=c=>{const others=cases.filter(x=>x.id!==c.id&&!x.play),nx=others[0];return `<section class="dsp-more" aria-labelledby="more-title"><h2 class="ds-heading" data-size="md" id="more-title">More case studies</h2><article class="ds-card dsp-next" data-variant="inverse"><span class="ds-text" data-role="label">${nx.co}</span><h3 class="ds-heading" data-size="lg"><a class="ds-card__link" href="#work-${nx.id}">${nx.title}</a></h3><p class="ds-text" data-role="body-md">${nx.cs}</p><span class="dsp-more-cta ds-text" data-role="label">Read case study ${dsIcon("arrow-right")}</span></article><div class="dsp-grid">${others.slice(1).map(x=>`<article class="ds-card"><div class="ds-card__titles"><span class="ds-text" data-role="caption" data-tone="secondary">${x.co}</span><h3 class="ds-card__title"><a class="ds-card__link" href="#work-${x.id}">${x.title}</a></h3></div><p class="ds-text" data-role="body-sm" data-tone="secondary">${x.cs}</p><span class="dsp-more-cta ds-text" data-role="label">Read case study ${dsIcon("arrow-right")}</span></article>`).join("")}</div></section>`};
+const dsMore=c=>{const others=cases.filter(x=>x.id!==c.id&&!x.play),nx=others[0];return `<section class="dsp-more" aria-labelledby="more-title"><h2 class="ds-heading" data-size="md" id="more-title">More case studies</h2><article class="ds-card dsp-next" data-variant="inverse"><span class="ds-text" data-role="label">${nx.co}</span><h3 class="ds-heading" data-size="lg"><a class="ds-card__link" href="#work-${nx.id}">${nx.title}</a></h3><p class="ds-text" data-role="body-md">${nx.cs}</p><span class="dsp-more-cta ds-text" data-role="label">${nx.cta||"Read case study"} ${dsIcon("arrow-right")}</span></article><div class="dsp-grid">${others.slice(1).map(x=>`<article class="ds-card"><div class="ds-card__titles"><span class="ds-text" data-role="caption" data-tone="secondary">${x.co}</span><h3 class="ds-card__title"><a class="ds-card__link" href="#work-${x.id}">${x.title}</a></h3></div><p class="ds-text" data-role="body-sm" data-tone="secondary">${x.cs}</p><span class="dsp-more-cta ds-text" data-role="label">${x.cta||"Read case study"} ${dsIcon("arrow-right")}</span></article>`).join("")}</div></section>`};
 /* The pilot pages' theme and surface (material): change them here and the page, the header and the section bar all follow */
 const DS_THEME="bluechip",DS_SURFACE="clay";
 const dsCaseHTML=c=>`<div class="dsp" data-theme="${DS_THEME}" data-mode="light" data-surface="${DS_SURFACE}">
@@ -1642,16 +1644,16 @@ const dCaseSections=c=>c.dOverview.map((x,i)=>{
  if(x[0]==="Results")return dSec(x,i,dBody(x[1].replace(/<article class="ds-card" data-variant="tinted"/g,`<article class="ds-card d-impact-card" data-variant="tinted" data-theme="${DS_THEME}" data-mode="dark" data-surface="clay"`)),"d-results");
  return dSec(x,i,dBody(x[1]));}).join("");
 /* The sticky section index (left column): numbers + names; the active one is highlighted while you scroll */
-const dIndex=c=>`<nav class="d-index" aria-label="Sections"><ol><li><a href="#introduction" data-index-go="introduction"><span class="d-index-n">01</span><span class="d-index-t">Introduction</span></a></li>${c.dOverview.map((x,i)=>`<li><a href="#${slug(x[0])}" data-index-go="${slug(x[0])}"><span class="d-index-n">${String(i+2).padStart(2,"0")}</span><span class="d-index-t">${short[x[0]]||x[0]}</span></a></li>`).join("")}</ol></nav>`;
+const dIndex=c=>`<nav class="d-index" aria-label="Sections"><ol><li><a href="#introduction" data-index-go="introduction"><span class="d-index-n">01</span><span class="d-index-t">${c.dIntroLabel||"Introduction"}</span></a></li>${c.dOverview.map((x,i)=>`<li><a href="#${slug(x[0])}" data-index-go="${slug(x[0])}"><span class="d-index-n">${String(i+2).padStart(2,"0")}</span><span class="d-index-t">${short[x[0]]||x[0]}</span></a></li>`).join("")}</ol></nav>`;
 /* Intro: a centred split-text reveal; screen readers get the plain sentence */
 const dSplit=t=>{let n=0;return `<span class="ds-visually-hidden">${t}</span><span class="d-split" aria-hidden="true">${t.split(" ").map(w=>`<span class="d-split-w">${[...w].map(ch=>`<span style="--i:${n++}">${ch}</span>`).join("")}</span>`).join(" ")}</span>`};
 taxCase.dOverview=dOverview(taxCase);
-const dsCaseD=c=>{const body=(c.dSections||dCaseSections)(c);return `<div class="dsp dsd" data-theme="${DS_THEME}" data-mode="light" data-surface="clay">
-<header class="ds-header d-header" data-variant="large" data-theme="${DS_THEME}" data-mode="${c.dLight?"light":"dark"}" data-surface="clay"><div class="ds-header__bar"><a class="ds-button ds-icon-button" data-variant="ghost" href="#projects" aria-label="All projects">${dsIcon("arrow-left","ds-button__icon")}</a><span class="ds-header__title" aria-hidden="true">${c.title}</span></div></header>
+const dsCaseD=c=>{const body=(c.dSections||dCaseSections)(c),TH=c.dTheme||DS_THEME;return `<div class="dsp dsd" data-theme="${TH}" data-mode="light" data-surface="clay">
+<header class="ds-header d-header" data-variant="large" data-theme="${TH}" data-mode="${c.dLight?"light":"dark"}" data-surface="clay"><div class="ds-header__bar"><a class="ds-button ds-icon-button" data-variant="ghost" href="#projects" aria-label="All projects">${dsIcon("arrow-left","ds-button__icon")}</a><span class="ds-header__title" aria-hidden="true">${c.title}</span></div></header>
 <article aria-labelledby="case-title">
 <div class="d-flow">
 <div class="d-stage${c.dHold?" d-hold":""}">
-<div class="d-stage-dark" data-theme="${DS_THEME}" data-mode="${c.dLight?"light":"dark"}" data-surface="clay">
+<div class="d-stage-dark" data-theme="${TH}" data-mode="${c.dLight?"light":"dark"}" data-surface="clay">
 ${c.dHero?c.dHero(c):`<div class="pg d-hero">
 <h1 class="mega ds-header__large" id="case-title"><span>${c.title.split(" ")[0]}</span> <span>${c.title.split(" ").slice(1).join(" ")}</span></h1>
 <div class="d-id"><p class="ds-text" data-role="code" data-tone="info"><strong>${c.co}</strong></p><ul class="d-badges" aria-label="Tags">${c.dBadges.map(b=>`<li><span class="ds-badge" data-tone="primary">${b}</span></li>`).join("")}</ul><a class="ds-button d-hero-cta" data-variant="primary" href="#demo-${c.id}" target="_blank" rel="noopener"><span class="ds-button__label">Try the demo</span>${dsIcon("arrow-square-out","ds-button__icon")}<span class="ds-visually-hidden"> (opens in a new tab)</span></a></div>
@@ -1659,13 +1661,13 @@ ${c.dHero?c.dHero(c):`<div class="pg d-hero">
 <section class="ds-card d-tldr" data-variant="glow" aria-labelledby="tldr-h"><h2 id="tldr-h">TL;DR<small>The project in 30 seconds</small></h2><div class="things">${c.dTldr.map(([k,v])=>`<div><span class="lbl">${k}</span><p>${v.replace(/\.$/,"")}</p></div>`).join("")}</div></section>
 </div>`}
 <section class="pg d-opening" aria-label="Overview"><p class="d-promise">${dSplit(c.dPromise)}</p>
-<dl class="d-notes"><div><dt>Role</dt><dd>${c.role}</dd></div><div><dt>Team</dt><dd>${c.team}</dd></div><div><dt>Timeline</dt><dd>${c.time}</dd></div></dl><p class="d-scrollcue">Scroll to read the case study<span class="ds-icon" data-icon="arrow-down" aria-hidden="true"></span></p></section>
+<dl class="d-notes"><div><dt>Role</dt><dd>${c.role}</dd></div><div><dt>Team</dt><dd>${c.team}</dd></div><div><dt>Timeline</dt><dd>${c.time}</dd></div></dl><p class="d-scrollcue">Scroll to read the ${c.readAs||"case study"}<span class="ds-icon" data-icon="arrow-down" aria-hidden="true"></span></p></section>
 </div>
 <div class="d-stage-runway" aria-hidden="true"></div>
 </div>
 <div class="d-lightlayer"><div class="d-index-rail"><div class="pg">${dIndex(c)}</div></div>
-<section class="d-stage-light" id="introduction" aria-labelledby="intro-h"><div class="pg d-intro"><div class="rule"></div><h2 class="lbl sec-label" id="intro-h"><span class="num">01</span> · Introduction</h2><p class="d-intro-text">${c.dIntro}</p></div></section>
-<div class="pg d-ed"><div class="d-ed-main">${body}<div class="d-closing">${dBanner("clock","Looking back",c.dClosing||"<p>I’d push to evaluate Taxbit’s SDK before building certification in-house. It would have saved a full rebuild.</p>")}</div></div></div>
+<section class="d-stage-light" id="introduction" aria-labelledby="intro-h"><div class="pg d-intro"><div class="rule"></div><h2 class="lbl sec-label" id="intro-h"><span class="num">01</span> · ${c.dIntroLabel||"Introduction"}</h2><p class="d-intro-text">${c.dIntro}</p>${c.dIntroVis||""}</div></section>
+<div class="pg d-ed"><div class="d-ed-main">${body}${c.dClosing===false?"":`<div class="d-closing">`+dBanner("clock","Looking back",c.dClosing||"<p>I’d push to evaluate Taxbit’s SDK before building certification in-house. It would have saved a full rebuild.</p>")+`</div>`}</div></div>
 </div></div>
 </article>
 <div class="pg"><div class="d-full" id="s-more">${dsMore(c)}</div></div>
@@ -1925,6 +1927,208 @@ wk.dSections=c=>{const get=n=>c.overview.find(x=>x[0]===n)[1];
   dBody(`<div class="dsp-grid">${c.dec2.map(([t,h,x])=>`<article class="ds-card" data-variant="outlined"><span class="ds-badge" data-tone="primary">${t}</span><h3 class="ds-heading" data-size="sm">${h}</h3><p class="ds-text" data-tone="secondary">${x}</p></article>`).join("")}</div>`),
   dBody(`<p>${paras(res)[0]}</p>`)+dBody(`${impact}${how2}<h3 class="ds-heading" data-size="sm">Tested before release</h3><ul class="impact-list">${items(get("Testing")).map(t=>`<li>${t}</li>`).join("")}</ul>`)];
  return c.dOverview.map((x,i)=>dSec(x,i,body[i],i===4?"d-results d-wk":"d-wk")).join("")};
+/* ---- Molde (2026-12-18): the design system behind Sofia's side projects. A project page, not a case study, laid out like the
+   Molde docs: a drawer of pages, header cards, tables and a Style Controller that re-themes the page. Styles: molde.css (layout "M").
+   The docs are their own site, published from the molde repo (MOLDE_DOCS). ---- */
+const MOLDE_REPO="https://github.com/sofiarmgabriel-creator/molde",MOLDE_DOCS="https://sofiarmgabriel-creator.github.io/molde/docs/#/";
+const mLink=(href,label,variant)=>`<a class="ds-button" data-variant="${variant}" href="${href}" target="_blank" rel="noopener"><span class="ds-button__label">${label}</span>${dsIcon("arrow-square-out","ds-button__icon")}<span class="ds-visually-hidden"> (opens in a new tab)</span></a>`;
+/* the page's starting palette: change it here only */
+const M_THEME="solar";
+const M_PAL=[["solar","Solar"],["blue-orange","Blue & orange"],["bluechip","Bluechip"],["electric-blue","Electric blue"],["ember","Ember"],["indigo-olive","Indigo & olive"],["neon-night","Neon night"],["sunset-heat","Sunset heat"],["violet-dusk","Violet dusk"]];
+const mName=t=>(M_PAL.find(p=>p[0]===t)||[t,t])[1];
+/* A "cast": the same small product (real Molde components), in one theme */
+const mCast=(theme,mode,round,surface)=>`<div class="m-frame" data-theme="${theme}" data-mode="${mode}" data-roundness="${round}" data-surface="${surface}"><div class="m-cast ds-card">
+<div class="m-cast-top"><span class="molde-mark" style="--s:40px" aria-hidden="true"></span><span class="ds-badge" data-tone="success">Paid</span></div>
+<div class="ds-stat" data-size="md"><span class="ds-stat__label">Total balance</span><span class="ds-stat__value">€12,480</span></div>
+<div class="m-cast-row"><span class="ds-button" data-variant="primary" data-size="sm"><span class="ds-button__label">Send money</span></span>${mSwitch("Alerts")}</div>
+<p class="m-cast-name">${mName(theme)} · ${mode} · ${round} · ${surface}</p></div></div>`;
+const mSwitch=l=>`<span class="ds-switch"><span class="ds-switch__track"><span class="ds-switch__thumb"></span></span><span class="ds-switch__text"><span class="ds-switch__label">${l}</span></span></span>`;
+const molde={id:"molde",play:true,plDesc:"A white-label design system that can adapt to any brand",ds:true,layout:"M",co:"Personal project",tag:"Design system · White-label · Web + app",title:"Molde",cta:"Explore the project",
+ cp:"I want to build side projects, and for me a good design system is essential.",
+ cs:"The design system I made for my side projects: the same parts, a different look for each one.",
+ cm:[["38","components, web and app"],["9","palettes, light and dark"],["2,160","looks from the same parts"]],
+ sum:"The design system I made for my side projects.",role:"Creator and owner",team:"Just me, designing with AI",time:"November – December 2026, ongoing",note:"",overview:[]};
+/* Playground card: one world per theme, the same card and parts in each. Starts and rests on the page's theme (Solar) */
+const M_PJ=[[M_THEME,"light","round","flat"],["neon-night","dark","pill","flat"],["sunset-heat","light","sharp","flat"],["violet-dusk","light","round","flat"],["indigo-olive","dark","soft","clay"],["electric-blue","light","soft","clay"],["ember","light","round","flat"],["blue-orange","light","pill","flat"],["bluechip","light","round","clay"]];
+const mPjWorld=([t,m,r,s])=>`<div class="m-w" data-theme="${t}" data-mode="${m}" data-roundness="${r}" data-surface="${s}" aria-hidden="true"><div class="m-w-in"><div class="m-w-fit">
+<div class="m-w-card">${mCast(t,m,r,s)}</div>
+<span class="mp-tile m-w-t1">${mSwitch("Alerts")}</span>
+<span class="mp-tile m-w-t2"><span class="ds-button" data-variant="primary"><span class="ds-button__label">Send money</span></span></span>
+<p class="m-w-n">${mName(t)}</p></div></div></div>`;
+molde.pjHTML=`<div class="m-pj" data-theme="${M_THEME}" data-mode="light">${mPjWorld(M_PJ[0])}</div>`;
+/* Each step: spring in, hold, dive into the logo, come out in the next theme */
+const mPj=stage=>{if(!stage)return;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const fit=()=>{const k=Math.min(1,stage.clientWidth/680,stage.clientHeight/400);stage.style.setProperty("--k",k.toFixed(3))};fit();
+ if("ResizeObserver" in window)new ResizeObserver(fit).observe(stage);
+ if(calm)return;
+ const IN=750,HOLD=650,DIVE=520;
+ const pop=(w,d0)=>{const q=s=>w.querySelector(s),o={fill:"both"};
+  q(".m-w-card").animate([{transform:"translateY(40%) scale(.5,.45)",opacity:0,easing:"cubic-bezier(.5,0,1,.6)"},{opacity:1,offset:.15},{transform:"translateY(0) scale(1.12,.86)",offset:.45,easing:"ease-out"},{transform:"translateY(3%) scale(.95,1.06)",offset:.68},{transform:"none",opacity:1}],{...o,duration:IN,delay:d0});
+  [".m-w-t1",".m-w-t2"].forEach((s,i)=>q(s).animate([{transform:"scale(0)",opacity:0},{transform:"scale(1.15)",opacity:1,offset:.6},{transform:"none",opacity:1}],{...o,duration:480,delay:d0+260+i*110,easing:"cubic-bezier(.32,.72,0,1)"}));
+  q(".m-w-n").animate([{transform:"translateY(60%)",opacity:0},{transform:"none",opacity:1}],{...o,duration:420,delay:d0+180,easing:"cubic-bezier(0,0,0,1)"})};
+ const dive=(from,to)=>{const inn=from.querySelector(".m-w-in"),mk=from.querySelector(".m-cast .molde-mark").getBoundingClientRect(),r=inn.getBoundingClientRect();
+  inn.style.transformOrigin=`${mk.left-r.left+mk.width/2}px ${mk.top-r.top+mk.height*.55}px`;
+  stage.insertBefore(to,from);pop(to,DIVE*.55);
+  const z=Math.max(r.width,r.height)/mk.width*2.2;
+  inn.animate([{transform:"scale(1)"},{transform:`scale(${z})`}],{duration:DIVE,easing:"cubic-bezier(.55,0,.8,.2)",fill:"forwards"});
+  return from.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:DIVE,fill:"forwards"}).finished.then(()=>from.remove())};
+ const add=i=>{const t=document.createElement("div");t.innerHTML=mPjWorld(M_PJ[i]);return t.firstElementChild};
+ /* It loops through every theme while it's on screen. It pauses while the tile is hovered or focused, off screen and in a hidden tab */
+ let at=0,going=false,paused=false,seen=false;const sleep=ms=>new Promise(r=>setTimeout(r,ms)),cur=()=>stage.querySelector(".m-w"),hold=stage.closest("a")||stage;
+ const ok=()=>seen&&!paused&&!document.hidden&&stage.isConnected;
+ const loop=async()=>{if(going)return;going=true;while(ok()){await sleep(IN+HOLD);if(!ok())break;at=(at+1)%M_PJ.length;await dive(cur(),add(at))}going=false};
+ pop(cur(),0);
+ const still=v=>()=>{paused=v;loop()};
+ hold.addEventListener("pointerenter",still(true));hold.addEventListener("pointerleave",still(false));hold.addEventListener("focusin",still(true));hold.addEventListener("focusout",still(false));
+ document.addEventListener("visibilitychange",loop);
+ if("IntersectionObserver" in window){new IntersectionObserver(es=>es.forEach(e=>{seen=e.isIntersecting;loop()}),{threshold:.6}).observe(stage)}};
+/* Why Molde: the same components as three different products (portfolio, fintech app, whatever comes next) */
+/* Built like the DS Card: header (title, subtitle, a badge on the right), body, and the footer as an actions group: at the bottom, aligned right, same size, the main action last */
+const mFrame=(t,m,r,s,html,label)=>`<div class="m-frame" data-theme="${t}" data-mode="${m}" data-roundness="${r}" data-surface="${s}"><article class="ds-card mp-trio-card" role="img" aria-label="${label}">${html}</article></div>`;
+const mBtn=(l,v,i)=>`<span class="ds-button" data-variant="${v}" data-size="sm"><span class="ds-button__label">${l}</span>${i?dsIcon(i,"ds-button__icon"):""}</span>`;
+const mHead=(title,sub,badge)=>`<header class="ds-card__header"><div class="ds-card__titles"><h3 class="ds-card__title">${title}</h3><p class="ds-card__subtitle">${sub}</p></div>${badge}</header>`;
+const mTrio=()=>[
+ mFrame("bluechip","light","round","clay",`${mHead("Tax center","Case study · From 7 manual steps to one self-service flow",`<span class="ds-badge" data-tone="primary">New</span>`)}<div class="ds-card__body m-cast-row"><span class="ds-tag">Fintech</span><span class="ds-tag">2025</span></div><div class="ds-card__footer">${mBtn("Read case study","primary","arrow-right")}</div>`,"A portfolio: a case study card"),
+ mFrame("neon-night","dark","pill","flat",`<header class="ds-card__header"><span class="molde-mark" style="--s:40px" aria-hidden="true"></span><span class="mp-trio-gap"></span><span class="ds-badge" data-tone="success">Paid</span></header><div class="ds-card__body"><div class="ds-stat" data-size="md"><span class="ds-stat__label">Total balance</span><span class="ds-stat__value">€12,480</span></div></div><div class="ds-card__footer">${mBtn("Add money","secondary")}${mBtn("Send money","primary")}</div>`,"A fintech app: a balance card"),
+ mFrame("sunset-heat","light","sharp","flat",`${mHead("Pottery for beginners","Sat 14 Feb · 10:00 · Two hours at the wheel",`<span class="ds-badge" data-tone="warning">3 spots left</span>`)}<div class="ds-card__footer">${mBtn("Save","secondary")}${mBtn("Book a spot","primary")}</div>`,"Whatever comes next: a class booking card")].join("");
+/* How it was made: the small parts, grouped, and real (they can be pressed and switched) */
+const mKit=(t,html)=>`<div class="mp-kit-t"><p class="mp-kit-l">${t}</p><div class="mp-kit-in">${html}</div></div>`;
+const mList=a=>`<ul class="mp-list">${a.map(t=>`<li>${t}</li>`).join("")}</ul>`;
+const mFig=(cls,html,cap)=>`<figure class="${cls}" data-visual>${html}<figcaption>${cap}</figcaption></figure>`;
+const mParts=()=>`<div class="mp-kit">${[
+ mKit("Buttons",`<button class="ds-button" data-variant="primary" type="button"><span class="ds-button__label">Continue</span></button><button class="ds-button" data-variant="secondary" type="button"><span class="ds-button__label">Cancel</span></button><button class="ds-button" data-variant="ghost" type="button">${dsIcon("plus","ds-button__icon")}<span class="ds-button__label">Add</span></button>`),
+ mKit("Toggles and choices",`<label class="ds-switch" data-label="start"><input class="ds-switch__input" type="checkbox" role="switch" checked><span class="ds-switch__track" aria-hidden="true"><span class="ds-switch__thumb"></span></span><span class="ds-switch__text"><span class="ds-switch__label">Notifications</span></span></label><label class="ds-choice"><input class="ds-choice__input" type="checkbox" checked><span class="ds-choice__control" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ds-choice__check" d="M5 12.5l4.5 4.5L19 7.5"/><path class="ds-choice__dash" d="M6.5 12h11"/></svg></span><span class="ds-choice__text"><span class="ds-choice__label">Remember me</span></span></label>`),
+ mKit("Pick one",`<div class="ds-segmented" role="radiogroup" aria-label="Period" data-size="sm">${["Day","Week","Month"].map((o,i)=>`<label class="ds-segment"><input class="ds-segment__input" type="radio" name="mp-kit-period" value="${o}"${i===1?" checked":""}>${o}</label>`).join("")}</div>`),
+ mKit("Status",`<span class="ds-badge" data-tone="success">Paid</span><span class="ds-badge" data-tone="warning">Pending</span><span class="ds-badge" data-tone="primary">New</span><span class="ds-tag">Design</span><span class="ds-tag">Motion</span>`)].join("")}</div>`;
+const M_PROCESS=[
+ ["Benchmark",["Studied the leading systems, with Material 3 Expressive and Apple’s guidelines as the main references: what they do well, not how they look","Kept a list of AI-default looks to avoid unless chosen on purpose"]],
+ ["Concept",["Wrote down the vision, how people should feel and what the system must never be: boring, complex, hard to use, ugly or silent","Made a moodboard and six colour palettes, each checked for contrast","Explored surface styles (glass, aurora, clay, soft and flat) and decided not to pick one: <b>the surface is a theme setting</b>, so each project chooses its own","Explored motion in a motion playground and defined three personalities: <b>Liquid</b>, the signature, flows and then lands with a small bounce; <b>Crisp</b> is quick and exact; <b>Playful</b> has a clear bounce"]],
+ ["Foundations as tokens",["Turned every decision into <b>tokens</b>: named values for colour, type, spacing, shape and motion, written once and used everywhere","Split them into two layers. <b>Raw values</b> (a specific blue, 16px) and <b>roles</b> (main action, text on surface, space between groups). Components only ever use roles, which is what makes a new look possible without touching them.","One script turns the tokens into styles for the website and for the app, so both always match"]],
+ ["Designed in code",["The system is designed and tested directly in code","The docs site is where I work: every component has a <b>sandbox</b> with live controls, desktop and phone views, and every theme"]],
+ ["Components, small to large",["Built <b>38 components</b>, from atoms (button, checkbox, tag) to larger parts (header, dialog, tab bar, charts)","Every component has a phone version, every state, motion with a reduced-motion version, and written guidelines: when to use it, when not to, and accessibility","<b>Accessibility target: WCAG 2.2 AA</b>, which European law also requires for banking products. Every colour pair is checked automatically each time the tokens are built, and the colours are fixed until they pass."],mParts],
+ ["Tested on fictional products",["Every component was tested in <b>reference scenarios</b>: send money, onboarding, a dashboard, settings, a list and detail, and a landing page","These run in several contrasting themes, to make sure the same parts work for very different projects"]],
+ ["The first real product",["This portfolio became the pilot. It moves onto the system page by page, starting with one case study.","That page showed what was missing: rules for <b>building whole pages</b>, not just components. So the system gained a page-building guide: the shape of a page, one grid with five layout templates, ways to create a wow moment, and rules for phones.","Fixes always happen in the system first, then flow into the portfolio, so every project gets them"]]];
+const M_WANT=[["Wow that works","Impact and usability weigh the same. Neither wins by default."],["Minimum lovable products","Not minimum viable ones: simple, elegant solutions that take care of every small detail"],["Easy for everyone","Good UX and WCAG 2.2 AA accessibility, so anyone can use it with confidence"],["Motion that says something","Motion signals what changed, not just style"],["Original","It shouldn’t look like Material, Apple or a typical AI-generated interface"],["And to learn","How to work with AI as a designer, and how to do it sustainably: using it where it helps and replacing it with plain scripts wherever a job repeats"]];
+const mTable=(h,rows)=>`<div class="mp-table"><table><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td data-label="${h[i]}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+/* id, drawer label, title, lead, chips, body */
+const M_PAGES=()=>[
+ ["why","Why Molde","Why Molde","I created Molde because I want to build more side projects, and having a solid design system in place is essential to making that happen",["Personal project"],
+  `<p>My projects are quite different from one another: a portfolio to showcase my work, a bold fintech app for iOS and Android, and whatever comes next. Each has its own identity, but they all share the same underlying needs: buttons, forms, patterns, interactions and motion that feel consistent and work seamlessly.</p><p>I didn’t want to rebuild those foundations every time I started something new. Instead, I wanted a shared system I could build on, adapt and shape to fit each project, including the small details that bring interfaces to life through motion.</p><p>There are plenty of great design systems out there. <b>Molde is my own.</b> Built around the way I work, the things I want to create, and the freedom to give every project its own identity without starting from scratch.</p>`+
+  mFig("mp-fig",`<div class="mp-three">${mTrio()}</div>`,"Same components, three very different projects")],
+ ["wanted","What I wanted","What I wanted","Six things I wrote down before building anything",[],
+  `<div class="mp-cards">${M_WANT.map(([t,d])=>`<div class="mp-card"><h3 class="ds-heading" data-size="sm">${t}</h3><p>${d}</p></div>`).join("")}</div>`],
+ ["made","How it was made","How it was made","From the first benchmark to the first real page, in seven steps",[],
+  `<ol class="mp-steps">${M_PROCESS.map(([t,b,v],i)=>`<li class="mp-step"><span class="mp-step-n" aria-hidden="true">${i+1}</span><div><h3 class="ds-heading" data-size="sm">${t}</h3>${mList(b)}${v?v():""}</div></li>`).join("")}</ol>`],
+ ["themes","One mould, many looks","One mould, many looks","Pick a palette and this whole page changes with it. Mode, surface, roundness, icons and motion are in the <b>Style Controller</b>.",[],
+  `<div class="mp-pals" role="group" aria-label="Palette for this page">${M_PAL.map(([t,n])=>`<button type="button" class="mp-pal" data-pal="${t}" aria-pressed="${t===M_THEME}"><span class="mp-pal-c" data-theme="${t}" data-mode="light" aria-hidden="true"><i></i><i></i></span><span>${n}</span></button>`).join("")}</div>
+  <ul class="mp-bento"><li class="mp-bt-total"><b>2,160</b><span>looks from the same parts</span></li>${[
+ [`<span class="mp-pic mp-dots">${["solar","violet-dusk","ember","neon-night","bluechip"].map(t=>`<i data-theme="${t}" data-mode="light"></i>`).join("")}</span>`,"9","palettes, light and dark"],
+ [`<span class="mp-pic mp-surf"><i></i><i></i><i></i></span>`,"5","surfaces"],
+ [`<span class="mp-pic mp-corners"><i></i><i></i><i></i><i></i></span>`,"4","roundness levels"],
+ [`<span class="mp-pic mp-curve"><svg viewBox="0 0 72 28"><path d="M2 26C20 26 22 4 44 4c10 0 12 6 26 2"/></svg></span>`,"3","motion styles"],
+ [`<span class="mp-pic">${["heart","star","bell"].map(i=>dsIcon(i)).join("")}</span>`,"56","icons, outline and filled"],
+ [`<span class="mp-pic"><span class="ds-button" data-variant="primary" data-size="sm"><span class="ds-button__label">Button</span></span></span>`,"38","components, web and app"]
+].map(([pic,n,l],i)=>`<li class="${i>3?"mp-bt-wide":""}">${pic.replace('class="mp-pic','aria-hidden="true" class="mp-pic')}<p><b>${n}</b><span>${l}</span></p></li>`).join("")}</ul>`],
+ ["ai","How AI was used","How AI was used","AI suggests options. The look is always my call.",[],
+  mTable(["Me","AI","Plain scripts, no AI"],[["Concept, moodboard, palettes, type, motion personality","Research drafts, generating scales, checks, documentation drafts","Building tokens for web and app"],["Every aesthetic and UX decision","Building components to the system’s rules","Contrast check of every colour pair"],["Final review","Reviewing projects against the system","Catching hardcoded values in components"]])+
+  mList(["<b>Scripts over prompts.</b> Anything repeatable became a script that costs nothing to run again.","<b>Rules written once.</b> Page building and project reviews became reusable instructions, so they never need re-explaining."])],
+ ["now","Where it is now","Where it is now","38 components, live in this portfolio, page by page",[],
+  `<p><b>Next:</b> keep evolving Molde and testing it with real projects</p><div class="mp-ctas">${mLink(MOLDE_DOCS,"Explore the design system","primary")}${mLink(MOLDE_REPO,"See the GitHub repo","secondary")}</div>`]];
+/* The hero's dive: each world is the logo again, in another theme, with real components around it. The next world waits inside the mould. */
+const M_WORLDS=[["neon-night","dark","pill","flat"],["sunset-heat","light","sharp","flat"],["violet-dusk","light","round","flat"],["electric-blue","light","soft","clay"],["ember","light","round","flat"],["indigo-olive","dark","soft","clay"],["blue-orange","light","pill","flat"],["bluechip","light","round","clay"]];
+const M_HOPS=3;
+const mWorld=([t,m,r,s],next)=>`<div class="mp-world" data-theme="${t}" data-mode="${m}" data-roundness="${r}" data-surface="${s}"><div class="mp-world-in">
+<span class="molde-mark mp-mould">${next?`<i data-theme="${next[0]}" data-mode="${next[1]}"></i>`:"<i></i>"}</span>
+<div class="mp-piece mp-p1">${mCast(t,m,r,s)}</div>
+<div class="mp-piece mp-p2"><span class="mp-tile">${mSwitch("Alerts")}</span></div>
+<div class="mp-piece mp-p3"><span class="mp-tile"><span class="ds-button" data-variant="primary"><span class="ds-button__label">Send money</span></span></span></div>
+<p class="mp-world-n">${mName(t)}</p></div></div>`;
+const mSeg=(name,label,opts,val)=>`<div class="mp-field"><span aria-hidden="true">${label}</span><div class="ds-segmented" role="radiogroup" aria-label="${label}" data-size="sm" data-fill>${opts.map(o=>`<label class="ds-segment"><input class="ds-segment__input" type="radio" name="${name}" value="${o}"${o===val?" checked":""}>${o[0].toUpperCase()+o.slice(1)}</label>`).join("")}</div></div>`;
+const mSel=(name,label,opts,val)=>`<label class="mp-field">${label}<span class="ds-input" data-size="sm"><select class="ds-input__field" name="${name}">${opts.map(([v,n])=>`<option value="${v}"${v===val?" selected":""}>${n}</option>`).join("")}</select></span></label>`;
+/* The Style Controller copies the live one (Design system/docs: index.html, site.js, fonts.js). Update both together. */
+const M_DEF={theme:M_THEME,mode:"light",roundness:"round",motion:"liquid",iconStyle:"outline",surface:"theme",displayFont:"syne",headingWeight:"600",headingSpacing:"tight"};
+const M_GF=q=>`https://fonts.googleapis.com/css2?family=${q}&display=swap`,M_FS=q=>`https://api.fontshare.com/v2/css?f[]=${q}&display=swap`;
+const M_FONTS=[["syne","Syne",M_GF("Syne:wght@500;600;700")],["geist","Geist",M_GF("Geist:wght@500;600;700")],["space-mono","Space Mono",M_GF("Space+Mono:wght@400;700")],["clash-display","Clash Display",M_FS("clash-display@500,600")],["cabinet-grotesk","Cabinet Grotesk",M_FS("cabinet-grotesk@500,700,800")],["satoshi","Satoshi",M_FS("satoshi@500,700")],["general-sans","General Sans",M_FS("general-sans@500,600")],["space-grotesk","Space Grotesk",M_GF("Space+Grotesk:wght@500;600;700")],["bricolage","Bricolage Grotesque",M_GF("Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700")],["unbounded","Unbounded",M_GF("Unbounded:wght@500;600;700")],["bebas-neue","Bebas Neue",M_GF("Bebas+Neue")],["fraunces","Fraunces",M_GF("Fraunces:opsz,wght@9..144,600;9..144,700")],["instrument-serif","Instrument Serif",M_GF("Instrument+Serif")],["dm-serif-display","DM Serif Display",M_GF("DM+Serif+Display")]];
+/* headings on this page only: font, weight and letter spacing, like the docs' preview */
+const mHeadings=d=>{let el=document.getElementById("mp-headings");if(!el){el=document.createElement("style");el.id="mp-headings"}
+ if(d.displayFont==="syne"&&d.headingWeight==="600"&&d.headingSpacing==="tight"){el.remove();return}
+ const f=M_FONTS.find(x=>x[0]===d.displayFont)||M_FONTS[0],w=d.headingWeight,sp=d.headingSpacing==="relaxed"?["-0.01em","-0.01em","0em","0em"]:["-0.03em","-0.03em","-0.015em","-0.015em"];
+ if(!document.querySelector(`link[data-font="${f[0]}"]`)){const l=document.createElement("link");l.rel="stylesheet";l.href=f[2];l.dataset.font=f[0];document.head.append(l)}
+ const R=[["display",6,"tight"],["heading-lg",4,"tight"],["heading-md",3,"snug"],["heading-sm",2,"snug"]],block=k=>R.map(([r,n,lh])=>`--type-${r}:${w} var(--font-size-${k}-${n})/var(--line-height-${lh}) var(--font-family-display);`).join("");
+ el.textContent=`.dsp.mp{--font-family-display:"${f[1]}","DM Sans",sans-serif;${block("desktop")}${R.map(([r],i)=>`--type-${r}-letter-spacing:${sp[i]};`).join("")}--ds-display-weight:${w};--ds-display-tracking:${sp[1]}}@media(max-width:599px){.dsp.mp{${block("mobile")}}}`;document.head.append(el)};
+const dsCaseM=c=>{const pages=M_PAGES();return `<div class="dsp mp" ${Object.entries(M_DEF).map(([k,v])=>`data-${k.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())}="${v}"`).join(" ")}>
+<article aria-labelledby="case-title">
+<div class="mp-hero"><div class="mp-home">
+<button class="mp-replay" type="button" aria-label="Dive into the logo again"><span class="molde-mark" aria-hidden="true"></span></button>
+<h1 class="mp-word" id="case-title">Molde</h1>
+<p class="ds-heading mp-tag" data-size="sm">One mould. Every possibility.</p>
+<p class="ds-text mp-lead" data-role="body-lg" data-tone="secondary">A flexible, white-label design system built for my side projects across web and mobile. One shared foundation, multiple visual identities. Each theme brings its own personality through color, shape, motion, icons and surfaces, while the underlying structure remains consistent.</p>
+<div class="mp-ctas">${mLink(MOLDE_DOCS,"Explore the design system","primary")}${mLink(MOLDE_REPO,"See the GitHub repo","secondary")}</div>
+</div><div class="mp-worlds" aria-hidden="true"></div></div>
+<div class="mp-shell">
+<nav class="mp-drawer" aria-label="Sections"><div class="mp-drawer-in"><a class="mp-back" href="#playground">${dsIcon("arrow-left")}Playground</a><p class="mp-drawer-t" aria-hidden="true">Molde</p><ul>${pages.map(([id,l])=>`<li><a href="#s-${id}" data-mp="${id}">${l}</a></li>`).join("")}</ul></div></nav>
+<div class="mp-main">${pages.map(([id,,t,lead,chips,body])=>`<section class="mp-page" id="s-${id}" aria-labelledby="h-${id}"><header class="mp-head"><span class="molde-mark mp-head-m" aria-hidden="true"><i></i></span><div class="mp-head-t"><h2 class="ds-heading" data-size="lg" id="h-${id}">${t}</h2><p class="mp-head-lead">${lead}</p>${chips.length?`<ul class="mp-chips">${chips.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div></header><div class="mp-body">${body}</div></section>`).join("")}</div>
+</div></article>
+<button class="ds-button mp-fab" data-variant="secondary" type="button" popovertarget="mpPanel">${dsIcon("pencil-simple","ds-button__icon")}<span class="ds-button__label">Style Controller</span></button>
+<div class="mp-panel" id="mpPanel" popover role="dialog" aria-labelledby="mpPanelT"><div class="mp-panel-h"><h2 id="mpPanelT">Style Controller</h2><div class="ds-segmented mp-mode" role="radiogroup" aria-label="Color mode" data-size="sm">${[["light","sun","Light"],["dark","moon","Dark"]].map(([v,i,n])=>`<label class="ds-segment"><input class="ds-segment__input" type="radio" name="mode" value="${v}" form="mpSettings" aria-label="${n}"${v==="light"?" checked":""}>${dsIcon(i)}</label>`).join("")}</div><button class="ds-button ds-icon-button" data-variant="ghost" data-size="sm" type="button" popovertarget="mpPanel" popovertargetaction="hide" aria-label="Close Style Controller">${dsIcon("x","ds-button__icon")}</button></div>
+<p class="mp-panel-p">Changes this whole page</p><form class="mp-settings" id="mpSettings" aria-label="Style settings" autocomplete="off">
+<div class="mp-group" role="group" aria-labelledby="mpG1"><h3 id="mpG1">Color and surface</h3>${mSel("theme","Palette",M_PAL.map(([v,n])=>[v,v===M_THEME?n+" (default)":n]),M_THEME)}${mSel("surface","Surface",[["theme","Flat (default)"],["clay","Clay"],["glass","Glass"],["skeuo","Skeuo"],["soft","Soft"]],"theme")}</div>
+<div class="mp-group" role="group" aria-labelledby="mpG2"><h3 id="mpG2">Shape and motion</h3>${mSeg("roundness","Roundness",["sharp","soft","round","pill"],"round")}${mSeg("iconStyle","Icons",["outline","filled"],"outline")}${mSeg("motion","Motion",["liquid","crisp","playful"],"liquid")}</div>
+<details class="mp-group"><summary>Headings (preview)${dsIcon("caret-down")}</summary>${mSel("displayFont","Font",M_FONTS.map(f=>[f[0],f[1]]),"syne")}${mSel("headingWeight","Weight",[["500","Medium (500)"],["600","Semibold (600)"]],"600")}${mSel("headingSpacing","Letter spacing",[["tight","Tight (current)"],["relaxed","Relaxed"]],"tight")}</details>
+<button class="ds-button" data-variant="secondary" data-size="sm" type="button" id="mpReset"><span class="ds-button__label">Reset to defaults</span></button></form></div>
+</div>`};
+cases.push(molde);
+/* Page behaviour: the dive, the drawer highlight and the Style Controller */
+const moldeRun=()=>{const root=document.querySelector("#v-case .mp:not([data-ready])");if(!root)return;root.dataset.ready="";
+ const calmM=matchMedia("(prefers-reduced-motion: reduce)").matches,$=q=>root.querySelector(q),bar=document.querySelector(".appbar");
+ const setH=()=>root.style.setProperty("--mp-bar",bar.offsetHeight+"px");setH();
+ /* Style Controller: one state for the page, the panel and the palette buttons */
+ const panel=$(".mp-panel"),form=$(".mp-panel form");
+ const wear=o=>{Object.assign(root.dataset,o); /* this page only: the site nav keeps the site's own theme */
+  Object.keys(M_DEF).forEach(k=>form.elements[k].value=root.dataset[k]);mHeadings(root.dataset);root.querySelectorAll(".mp-pal").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pal===root.dataset.theme))};
+ panel.addEventListener("change",e=>wear({[e.target.name]:e.target.value}));$("#mpReset").addEventListener("click",()=>wear(M_DEF));mHeadings(M_DEF);form.addEventListener("submit",e=>e.preventDefault());
+ root.addEventListener("click",e=>{const b=e.target.closest(".mp-pal");if(b)wear({theme:b.dataset.pal});
+  const a=e.target.closest("[data-mp]");if(a){e.preventDefault();const s=document.getElementById("s-"+a.dataset.mp),h=s.querySelector("h2");s.scrollIntoView({behavior:calmM?"auto":"smooth"});h.tabIndex=-1;h.focus({preventScroll:true})}});
+ /* drawer: the page you're reading */
+ const links=[...root.querySelectorAll("[data-mp]")],secs=links.map(a=>document.getElementById("s-"+a.dataset.mp)),strip=$(".mp-drawer ul");let cur=-1;
+ const pick=()=>{if(!root.isConnected)return removeEventListener("scroll",pick);let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)k=i});if(k===cur)return;cur=k;
+  links.forEach((a,i)=>i===k?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current"));strip.scrollTo({left:links[k].offsetLeft-strip.clientWidth/2+links[k].offsetWidth/2,behavior:calmM?"auto":"smooth"})};
+ addEventListener("scroll",pick,{passive:true});pick();
+ /* The dive. z is how deep the camera is: 0 is the hero, 1 is the first world inside the mould, and so on. It dives in, theme by theme,
+    then flies back out. Under 5 seconds of movement, then it rests; press the logo for the next set of themes. Reduce motion: no dive. */
+ const hero=$(".mp-hero"),home=$(".mp-home"),box=$(".mp-worlds"),mark=$(".mp-replay .molde-mark"),btn=$(".mp-replay");
+ if(calmM){btn.replaceWith(mark);return}
+ let raf=0,set=0,layers=[],wins=[],W,H,tile;
+ const pill=(x,y,s)=>({w:s*.2188,h:s*.4219,x:x+s*.5,y:y+s*.5547,rx:s*.2188*.43,ry:s*.4219*.22});
+ const measure=()=>{const r=hero.getBoundingClientRect(),b=btn.getBoundingClientRect(),d=parseFloat(getComputedStyle(mark).width),m={left:b.left+b.width/2-d/2,top:b.top+b.height/2-d/2,width:d};tile={x:m.left-r.left+d/2,y:m.top-r.top+d/2,d};W=r.width;H=r.height;const S=Math.min(H*.92,W*.96);box.style.setProperty("--S",S+"px");
+  const inner=pill((W-S)/2,(H-S)/2,S);wins=[pill(m.left-r.left,m.top-r.top,m.width),...Array(M_HOPS-1).fill(inner)]};
+ const put=(el,w,Z,x,y)=>el.style.transform=`translate(${x-Z*w.x}px,${y-Z*w.y}px) scale(${Z})`;
+ const render=z=>{const k=Math.min(Math.floor(z),M_HOPS-1),p=z-k,w=wins[k],Zm=1.1*Math.max(W/w.w,H/w.h),Z=Math.exp(p*Math.log(Zm)),q=(1-1/Z)/(1-1/Zm),x=w.x+(W/2-w.x)*q,y=w.y+(H/2-w.y)*q;
+  home.style.visibility=k===0?"visible":"hidden";
+  layers.forEach((l,i)=>{const on=i===k-1||i===k;l.style.visibility=on?"visible":"hidden";if(!on)return;const inn=l.firstElementChild;
+   if(i===k-1){l.style.clipPath="none";l.style.opacity=1;put(inn,w,Z,x,y)}
+   else{const a=w.w*Z/2,b=w.h*Z/2;l.style.clipPath=`inset(${y-b}px ${W-x-a}px ${H-y-b}px ${x-a}px round ${w.rx*Z}px / ${w.ry*Z}px)`;l.style.opacity=k===0?Math.max(0,Math.min(1,(p-.1)*6)):1;const s=Z/Zm;inn.style.transform=`translate(${x-s*W/2}px,${y-s*H/2}px) scale(${s})`}});
+  if(k===0)put(home,w,Z,x,y)};
+ const rest=()=>{cancelAnimationFrame(raf);raf=0;hero.removeAttribute("data-diving");box.innerHTML="";layers=[];home.style.cssText=""};
+ const inOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,HOP=700,HOLD=110,BACK=1250;
+ /* the ending: the camera zooms out of every theme the same way, back to the page. Then the logo lands again exactly as on the docs home: the tile drops in and grows, the mould draws itself, a drop of material falls in */
+ const land=()=>{mark.removeAttribute("data-live");void mark.offsetWidth;mark.setAttribute("data-live","")};
+ const dive=wait=>{rest();mark.removeAttribute("data-live");const w=Array.from({length:M_HOPS},(_,i)=>M_WORLDS[(set+i)%M_WORLDS.length]);set+=M_HOPS;
+  box.innerHTML=w.map((x,i)=>mWorld(x,w[i+1])).join("");layers=[...box.children];measure();layers.forEach(l=>l.style.visibility="hidden");
+  const t0=performance.now()+wait,end=M_HOPS*(HOP+HOLD);
+  const step=now=>{if(!root.isConnected)return;const t=now-t0;if(t>0){hero.dataset.diving="";
+    if(t<end){const i=Math.floor(t/(HOP+HOLD));render(i+inOut(Math.min(1,(t-i*(HOP+HOLD))/HOP)))}
+    else if(t<end+BACK)render(M_HOPS*(1-inOut((t-end)/BACK)));
+    else{btn.toggleAttribute("data-landed",btn.matches(":hover"));rest();land();return}}
+   raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ btn.addEventListener("click",()=>{if(!raf)dive(0)});btn.addEventListener("pointerleave",()=>btn.removeAttribute("data-landed"));
+ /* anyone who wants to act or leave doesn't have to wait for it */
+ hero.addEventListener("pointerdown",()=>{if(hero.hasAttribute("data-diving"))rest()});
+ hero.addEventListener("focusin",e=>{if(raf&&e.target.closest("a"))rest()});
+ addEventListener("resize",()=>{setH();if(raf)rest()});
+ const gate=document.getElementById("gate");if(!gate||gate.hidden||!gate.offsetParent&&getComputedStyle(gate).display==="none")dive(1000);else document.addEventListener("gate:open",()=>dive(700),{once:true});
+};
+new MutationObserver(moldeRun).observe(document.getElementById("v-case"),{childList:true});
 cases.forEach(c=>{const h=PROTO[c.id]?protoHTML(c.id):heroHTML(c.id);if(h)c.hero=h});
 const coverHTML=c=>{const m=MEDIA.covers[c.id];if(m)return m.src?`<img class="cover" src="${m.src}" alt="" loading="lazy" style="${m.fit==="contain"?"object-fit:contain;object-position:center;background:linear-gradient(#e2e5ee,#f2f3f7)":`object-fit:cover;object-position:${m.pos||"top left"}`}">`:phBox("cvr","img",m.ph,m.file);return coverOld(c)};
 const coverOld=c=>c.cover?`<img class="cover" src="${c.cover}" alt="" loading="lazy"${c.coverStyle?` style="${c.coverStyle}"`:""}>`:`<div class="media brick"><svg width="55" height="66" aria-hidden="true"><use href="#mark"></use></svg></div>`;
@@ -1932,8 +2136,8 @@ const pcard=c=>`<article class="pcard" data-cat="${cats[c.id]}">${coverHTML(c)}<
 /* Home's project cards are rendered in home.js */
 /* Projects page: info panel + one recording per project (design system Card, Stat, Button) */
 const PJ_MEDIA={"anchorage-tax":["tax-bulk","Updating cost basis in bulk in the Tax center"],"anchorage-invoices":["fees-setup","Setting up fees for a new agreement"],"hitachi-packngo":["","The Pack&amp;Go production overview","img/pk-overview.jpg"],"hitachi-workshop-kit":["","A two-day agenda page from the Workshop Kit","img/wk-agenda.jpg"]};
-const pjMedia=c=>{const [v,alt,img]=PJ_MEDIA[c.id];return v?`<video src="video/${v}.mp4?v=3" poster="video/${v}-poster.jpg?v=3" muted loop playsinline preload="none" aria-label="Screen recording: ${alt}"></video><button class="ds-button pj-play" data-variant="secondary" data-size="sm" type="button"><span class="ds-button__label">Play</span><span class="ds-visually-hidden"> recording: ${c.title}</span></button>`:`<img src="${img}" alt="${alt}" loading="lazy">`};
-const pjCard=(c,i)=>`<article class="pj-band${i%2?" pj-flip":""}" aria-labelledby="pj-${c.id}"><div class="wrap pj-grid"><div class="pj-copy"><span class="pj-co">${c.co}</span><h2 class="ds-heading" data-size="lg" id="pj-${c.id}">${c.title}</h2><p class="ds-text" data-role="body-lg" data-tone="secondary">${c.cs}</p><div class="pj-nums">${c.cm.map(([v,l])=>`<div class="ds-stat" data-size="lg"><span class="ds-stat__value">${v.replace("~",'<span class="pj-approx">~</span>')}</span><span class="ds-stat__context">${l}</span></div>`).join("")}</div><a class="ds-button" data-variant="primary" href="#work-${c.id}"><span class="ds-button__label">Read case study</span><span class="ds-icon ds-button__icon" data-icon="arrow-right" aria-hidden="true"></span><span class="ds-visually-hidden">: ${c.title}</span></a></div><div class="pj-vis"><div class="pj-shot">${pjMedia(c)}</div></div></div></article>`;
+const pjMedia=c=>{if(c.pjHTML)return c.pjHTML;const [v,alt,img]=PJ_MEDIA[c.id];return v?`<video src="video/${v}.mp4?v=3" poster="video/${v}-poster.jpg?v=3" muted loop playsinline preload="none" aria-label="Screen recording: ${alt}"></video><button class="ds-button pj-play" data-variant="secondary" data-size="sm" type="button"><span class="ds-button__label">Play</span><span class="ds-visually-hidden"> recording: ${c.title}</span></button>`:`<img src="${img}" alt="${alt}" loading="lazy">`};
+const pjCard=(c,i)=>`<article class="pj-band${i%2?" pj-flip":""}" aria-labelledby="pj-${c.id}"><div class="wrap pj-grid"><div class="pj-copy"><span class="pj-co">${c.co}</span><h2 class="ds-heading" data-size="lg" id="pj-${c.id}">${c.title}</h2><p class="ds-text" data-role="body-lg" data-tone="secondary">${c.cs}</p><div class="pj-nums">${c.cm.map(([v,l])=>`<div class="ds-stat" data-size="lg"><span class="ds-stat__value">${v.replace("~",'<span class="pj-approx">~</span>')}</span><span class="ds-stat__context">${l}</span></div>`).join("")}</div><a class="ds-button" data-variant="primary" href="#work-${c.id}"><span class="ds-button__label">${c.cta||"Read case study"}</span><span class="ds-icon ds-button__icon" data-icon="arrow-right" aria-hidden="true"></span><span class="ds-visually-hidden">: ${c.title}</span></a></div><div class="pj-vis"><div class="pj-shot">${pjMedia(c)}</div></div></div></article>`;
 document.getElementById("pj-list").innerHTML=cases.filter(c=>!c.play).map(pjCard).join("");
 /* Playground: a level select. One block per personal project (a link to its page), then a locked level for what comes next */
 document.getElementById("pg-list").innerHTML=`<div class="pl"><div class="pl-sky" aria-hidden="true">${[[10,70,-10,15],[90,95,-55,55],[45,80,-30,80]].map(([top,d,w,x])=>`<canvas class="pl-cloud" width="16" height="6" style="left:0;top:calc((var(--sky,0px) - var(--px) * 6) * ${top/100});--d:${d}s;--w:${w}s;--x:${x}vw"></canvas>`).join("")}</div><div class="pl-row"><div class="pl-cards">${cases.filter(c=>c.play).map(c=>`<a class="pl-lv" href="#work-${c.id}" data-icon="${c.id}"><p class="pl-k">${c.tag.split(" · ")[0]}</p><p class="pl-t">${c.title}</p><p class="pl-s">${c.plDesc||c.sum.replace(/\.$/,"")}</p><canvas width="12" height="12" aria-hidden="true"></canvas><span class="ds-button pl-cta" data-variant="secondary" data-size="sm"><span class="ds-button__label">Explore</span>${dsIcon("arrow-right","ds-button__icon")}</span></a>`).join("")}<button class="pl-lv pl-lock" type="button" data-icon="lock"><p class="pl-k">Side project</p><p class="pl-t">Next experiment</p><p class="pl-s">Something new is on the way</p><canvas width="11" height="11" aria-hidden="true"></canvas><span class="ds-badge" data-tone="warning">Coming soon</span></button></div></div><div class="pl-lane"><canvas class="pl-girl" width="11" height="11" aria-hidden="true"></canvas></div><canvas class="pl-ground" aria-hidden="true"></canvas></div>`;
@@ -2198,9 +2402,9 @@ function route(){
   if(h[0]==="about"||h[0]==="experience")v="about";
   else if(h[0]==="projects")v="projects";
   else if(h[0]==="playground")v="playground";
-  else if(h[0]==="work"){const c=cases.find(x=>x.id===h[1]);if(c){v="case";const pg=c.pages&&c.pages[h[2]];document.getElementById("v-case").innerHTML=pg?pageHTML(c,h[2]):c.ds?(c.layout==="D"?dsCaseD(c):dsCaseHTML(c)):caseHTML(c);document.title=(pg?pg.title:c.title)+" – Sofia Gabriel";}}
+  else if(h[0]==="work"){const c=cases.find(x=>x.id===h[1]);if(c){v="case";const pg=c.pages&&c.pages[h[2]];document.getElementById("v-case").innerHTML=pg?pageHTML(c,h[2]):c.ds?(c.layout==="M"?dsCaseM(c):c.layout==="D"?dsCaseD(c):dsCaseHTML(c)):caseHTML(c);document.title=(pg?pg.title:c.title)+" – Sofia Gabriel";}}
   views.forEach(n=>document.getElementById("v-"+n).hidden=n!==v);
-  const ab=document.querySelector(".appbar"),dsOn=v==="case"&&!!cases.find(x=>x.id===h[1])?.ds&&!h[2];ab.classList.toggle("dsp-chrome",dsOn);ab.classList.toggle("dsd-chrome",dsOn&&cases.find(x=>x.id===h[1])?.layout==="D");ab.dataset.theme=DS_THEME;ab.dataset.mode="light"
+  const ab=document.querySelector(".appbar"),dsOn=v==="case"&&!!cases.find(x=>x.id===h[1])?.ds&&!h[2];ab.classList.toggle("dsp-chrome",dsOn);ab.classList.toggle("dsd-chrome",dsOn&&/^[DM]$/.test(cases.find(x=>x.id===h[1])?.layout));ab.dataset.theme=(v==="case"&&cases.find(x=>x.id===h[1])?.dTheme)||DS_THEME;ab.dataset.mode="light"
   /* The site nav and footer are the DS Header (site) and Footer (simple) on every page; on layout-D case pages they line up with that grid */
   { const ft=document.querySelector("footer.sitefoot"); if(ft) ft.classList.toggle("dsd-chrome",ab.classList.contains("dsd-chrome")); }
   const onC=v==="case";const cb=document.getElementById("cbar");cb.hidden=!onC;cb.classList.remove("show");if(onC)caseBar(cases.find(x=>x.id===h[1]));
