@@ -25,19 +25,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Get the website files
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Gather only the files the website needs
         run: rsync -a --exclude='.git' --exclude='.github' --exclude='.gitignore' --exclude='README.md' --exclude='_site' ./ _site/
 
       - name: Set up GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Package the website
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
       - name: Publish
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
